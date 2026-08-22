@@ -4,21 +4,11 @@
       
       <div class="logo_text cursor">
 
-        <div style="float: left;">
-          <img style="width: 30px;height: 30px;" src="../../assets/logo_36x36.png"/>
-        </div>
-
-        <div style="margin: 4px 0 0 18px;float: left;">
-          {{ store.state.member.message.user_data.brand_name }}
-        </div>
-
-        <div style="float: left; margin: 8px 0 0 10px;" class="font_size_12">
-          ~您的满意是我们最大的追求！
+        <div style="float: left; margin: 2px 0 0 0;" class="font_size_12">
+          {{ store.state.member.message.user_data.brand_name }}-您的满意是我们最大的追求！
         </div>
       
       </div>
-
-
 
       <div class="font_size_12 cursor right_tips" @click="Login_out">
         <LogoutOutlined style="margin: 0 3px;" />
@@ -32,7 +22,7 @@
 
       <div class="font_size_12 cursor right_tips">
 
-        <div ref="myDiv" id="mytest"></div>
+        <div ref="myDiv" id="mytest" style="font-size: 12px;"></div>
 
       </div>
 
@@ -178,7 +168,7 @@ export default defineComponent({
 
 <style scoped>
 .logo_text{width: 34%; float: left;font-size: 18px;}
-.head{text-align:'center';height: 64px;padding: 16px 10px 0 26px;line-height: '64px';background-color: '#fff';width:100%;border-bottom: 1px #f2f2f2 solid;}
+.head{text-align:'center';height: 44px;padding: 16px 10px 0 26px;line-height: '64px';background-color: '#fff';width:100%;border-bottom: 1px #f2f2f2 solid;}
 .op_component_base_container{height:30px !important}
-.right_tips{float: right; color: dimgray;margin: 16px 20px 0 0;}
+.right_tips{float: right; color: dimgray;margin: 0px 20px 0 0;}
 </style>

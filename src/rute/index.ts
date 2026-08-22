@@ -145,22 +145,6 @@ const routes = [
         }
     },
     {
-        path: '/copyrecords',
-        name: 'copyrecords',
-        component: () => import('../views/AppMarket/DouyinShop/CopyRecords.vue'),    // 视图文件
-        meta:{
-            title:'复制记录',
-        }
-    },
-    {
-        path: '/uploadrecords',
-        name: 'uploadrecords',
-        component: () => import('../views/AppMarket/DouyinShop/UploadRecords.vue'),    // 视图文件
-        meta:{
-            title:'上传记录',
-        }
-    },
-    {
         path: '/sizetemplate',
         name: 'sizetemplate',
         component: () => import('../views/AppMarket/DouyinShop/Sizetemplate.vue'),    // 尺码模板
@@ -305,14 +289,6 @@ const routes = [
         component: () => import('../views/AppMarket/Material/materialupload.vue'),    // 视图文件
         meta:{
             title:'图片去水印',
-        }
-    },
-    {
-        path: '/duplicateproducts',
-        name: 'duplicateproducts',
-        component: () => import('../views/AppMarket/Refine/DuplicateProducts.vue'),    // 视图文件
-        meta:{
-            title:'重复商品检测',
         }
     },
     {

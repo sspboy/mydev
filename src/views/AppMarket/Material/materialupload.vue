@@ -26,54 +26,7 @@
 
         <a-layout-content class="content_border" >
 
-          <h1>素材上传</h1>
-
-          <div>
-            <a-steps :current="current" :items="items" />
-    
-            <!-- 步骤内容区：带淡入淡出动画 -->
-            <div class="steps-content">
-              <transition name="fade" mode="out-in">
-                <component 
-                  :is="stepComponents[current]" 
-                  :key="current"
-                  @next="next"
-                  @prev="prev"
-                  @submit="handleSubmit"
-                />
-              </transition>
-            </div>
-
-            <div class="steps-action">
-              <a-space>
-              <a-button 
-                v-if="current > 0" 
-                style="margin-left: 8px" 
-                @click="prev"
-              >
-                上一步
-              </a-button>
-
-              <a-button 
-                v-if="current < steps.length - 1" 
-                type="primary" 
-                @click="next"
-              >
-                下一步
-              </a-button>
-              <a-button
-                v-if="current === steps.length - 1"
-                type="primary"
-                @click="message.success('Processing complete!')"
-              >
-                Done
-              </a-button>
-              </a-space>
-            </div>
-          </div>
-
-
-          
+          <h1>素材上传</h1>          
 
         </a-layout-content>
 
@@ -95,13 +48,7 @@ import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
 
-// ========== 步骤组件：在 setup 外直接定义好 ==========
-const Step1BaseInfo    = defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/Add_component/pic_title_cate.vue'));
-const Step2Attr        = defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/edit_component/format_cp.vue'));
-const Step3Spec        = defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/Add_component/spec_component.vue'));
-const Step4Delivery    = defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/Add_component/preselltype_component.vue'));
-const Step5Desc        = defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/Add_component/des.vue'));
-const Step6Quality     = defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/Add_component/quality_list_component.vue'));
+
 
 export default {
   name: 'Size_optimization',
@@ -155,15 +102,6 @@ export default {
       { title: '资质规则',   content: 'Last-content' },
     ];
 
-    // 组件容器
-    const stepComponents = [
-      Step1BaseInfo,
-      Step2Attr,
-      Step3Spec,
-      Step4Delivery,
-      Step5Desc,
-      Step6Quality,
-    ];
 
     // 用 computed 更语义化
     const items = computed(() => 
@@ -185,7 +123,7 @@ export default {
     return {
       PAGEDATA,
       store,
-      current,steps,items,next,prev,stepComponents
+      current,steps,items,next,prev
     };
   }
 }

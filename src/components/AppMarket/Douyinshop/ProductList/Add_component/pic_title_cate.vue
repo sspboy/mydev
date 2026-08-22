@@ -4,18 +4,21 @@
 
 -->
  <template>
+
+    <!--当前完善信息提示 ===== 开始-->
     <a-affix :style="{ position: 'absolute', top: '0px', right: '-220px'}">
         <div style="width: 200px;height:500px;">
-
-            <a-card style="width: 100%">
-                <h4>信息完善度提示</h4>
-                <p>白底图</p>
-                <p>主图视频</p>
-                <p>3:4长图</p>
+            <a-card title="Default size card">
+                <template #extra><a href="#">more</a></template>
+                <p>card content</p>
+                <p>card content</p>
+                <p>card content</p>
             </a-card>
-
         </div>
     </a-affix>
+    <!--当前完善信息提示 ===== 结束-->
+
+
     <!-- 动态渲染异步组件--选择素材 -->
     <selectimg 
         v-if="Basedata.selectimg_open" 
@@ -44,6 +47,17 @@
         :data="Basedata" 
         :FormData="CATE"
     />
+
+    <!--基础信息获取值-->
+    <a-divider orientation="left" orientation-margin="0px">
+        <a-button 
+            type="dashed"
+            size="small"
+            @click="console.log('基础信息')"
+        >获取基础信息上传值
+    </a-button>
+
+    </a-divider>
 
     <a-row :gutter="[16,0]">
 
@@ -588,7 +602,8 @@
     <!--主图视频 创建 组件-->
     <main_image_video_component 
         v-on:create_pic_video_callback="pic_video_call_back" 
-        :data="pic_video_data"/>
+        :data="pic_video_data"
+    />
 
 
 
@@ -642,7 +657,6 @@ import * as utils from '@/assets/JS_Model/public_model';
         select_pic_to_video_open:false, // 选择主图视频-抽屉状态
         on_creat_pic_video:()=>{//创建主图视频 开启
             PAGEDATA.select_pic_to_video_open = true;
-            
             // 重置创建视频组件表单信息
             pic_video_data.checkedList=[],// 创建视频的图片列表对象
             pic_video_data.folder_id=undefined// 存储视频的素材文件夹地址
@@ -779,7 +793,6 @@ import * as utils from '@/assets/JS_Model/public_model';
 
 
     // 主图视频 创建方法 ===================开始
-
     const videoformRef = ref(); // 表单验证对象
     const videoformrule = {
         folder_id:[{
@@ -1139,6 +1152,7 @@ import * as utils from '@/assets/JS_Model/public_model';
 
     })
 
+    // 
     const discernment_shop_add_dizhi = () =>{
 
         console.log('发货地址',PageproductRuleOcject.value.fulfillment_rule)
@@ -1150,7 +1164,7 @@ import * as utils from '@/assets/JS_Model/public_model';
         console.log('发货地址-是否支持',enable)
         console.log('发货地址-是否必填',must_select)
 
-     }
+    }
 
 
 

@@ -73,7 +73,6 @@ export class ProductUpdateRule {
     // 商品【履约发货】
 
 }
-const productRule = new ProductUpdateRule() // 初始化 规格调用方法
 // 获取商品发布规则方法===结束、
 
 // 类目预测==开始
@@ -1105,7 +1104,8 @@ export const Basedata = reactive({
 
 })
 
-export const Base_formRef = ref();// 基础信息验证对象
+// 基础信息验证对象
+export const Base_formRef = ref();
 
 // 表单数据绑定
 export const formState = reactive({
@@ -1371,11 +1371,10 @@ export const video_Fun={
     del:()=>{
         video_Fun.PicList.value.length = 0;
     },
+
     // 添加视频
     add:(data)=>{
         console.log(data)
-
-
         var obj = data[0]
         var material_type = obj.material_type; // 对象类型图片、视频
 
@@ -2988,8 +2987,6 @@ export class UploadProduct {
 
             console.log('类目', toRaw(CATE.cate_value.value))
 
-            console.log('描述详情', toRaw(Description.value))
-
 
             // 白底图 必填验证
             if(!whiteimg_Fun.get()){
@@ -3004,7 +3001,7 @@ export class UploadProduct {
             //     tool.Fun_.message('error','主图视频必填-不能为空')
             //     return
             // }
-            console.log('主图视频', toRaw(video_Fun.PicList.value))
+            // console.log('主图视频', toRaw(video_Fun.PicList.value))
 
 
             // 验证基础信息表单
@@ -3012,6 +3009,7 @@ export class UploadProduct {
                 err.formName = '基础信息'
                 throw err
             })
+
             console.log('基本信息', toRaw(formState))
 
 
@@ -3027,9 +3025,7 @@ export class UploadProduct {
 
             // 验证水洗标/吊牌===开始
             var category_pics_list = Select_shuixi_Img.get_img_url();
-            
             var category_obj = {}
-
             // console.log(category_pics_list) // 获取的属性吊牌/水洗标列表
             for (const item of category_pics_list) {
 
@@ -3086,14 +3082,19 @@ export class UploadProduct {
             // 验证SKU库存==开始
 
             // 验证描述详情==开始
+            console.log('描述详情', toRaw(Description.value))
 
             // 商品资质验证==开始
 
+
+            
             this.get_base_info(product_data_obj)// 基础信息获取
 
             this.get_attr_info(product_data_obj)// 属性信息获取
 
             console.log('发布到线上')
+
+
 
         }catch (error) {
             

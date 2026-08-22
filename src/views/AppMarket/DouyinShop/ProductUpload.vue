@@ -11,7 +11,6 @@
         v-on:add_img_callback="PAGEDATA.Add_Callback" 
         :data="PAGEDATA"
     />
-        
 
     <a-layout-content class="content">
 
@@ -35,7 +34,7 @@
             </a-flex>
 
             <!--新建商品 类目id不为空显示-->
-            <a-tabs v-if="CATE.cate_status.value === false" v-model:activeKey="activeKey">
+            <a-tabs v-if="CATE.cate_status.value === false" v-model:activeKey="activeKey" size="largr">
 
                 <!-- <template #leftExtra >
                     <div style="margin: 0 40px 0 10px;font-size:18px;font-weight:bold;">新建商品</div>
@@ -130,9 +129,8 @@
     >
         <div style="width: 400px;">
             <a-space>
-
-            <a-button>上一步</a-button>
-            <a-button>下一步</a-button>
+            <a-button @click="Previous_step">上一步</a-button>
+            <a-button @click="next_on">下一步</a-button>
             </a-space>
 
         </div>
@@ -160,12 +158,6 @@ import * as TOOL from '@/assets/JS_Model/tool';
 import * as TABLE from '@/assets/JS_Model/TableOperate';
 import * as utils from '@/assets/JS_Model/public_model';
 import { Fulfillment, Spec, CATE, UploadProduct, PageproductRuleOcject } from '@/assets/douyinshop/productmanagement/Add';
-
-// 商品管理->编辑操作方法
-// import {
-//     PicFun,
-//     Longimg_Fun
-// } from '@/assets/douyinshop/productmanagement/Add';
 
 // 组件引用=====开始
 export default {
@@ -260,38 +252,6 @@ export default {
         })
 
 
-
-
-
-        // 转移售后服务0-8
-        const after_sale_list = {
-
-            get:(data)=>{
-                var value = "7-"+ data
-                return {"supply_day_return_selector":value}
-            },
-            // {value:0,name:'不支持退换'},
-            // {value:1,name:'支持7天无理由退换'},
-            // {value:2,name:'支持15天无理由退换'},
-            // {value:3,name:'支持30天无理由退换'},
-            // {value:4,name:'支持60天无理由退换'},
-            // {value:5,name:'支持90天无理由退换'},
-            // {value:6,name:'支持180天无理由退换'},
-            // {value:7,name:'支持365天无理由退换'},
-            // {value:8,name:'其他售后服务'}
-        }
-
-        // 选择运费模板==回调方法
-        const selectfreight_callback= (data)=>{
-            // 填充id
-            var f_id = data.id
-            var f_name = data.name
-            // 填充名称
-            formState.freight_id.value = f_id
-            formState.freight_id.name = f_name
-            // console.log(formState.freight_id)
-        }
-
         // 选择尺码模板==回调方法
         const selectsizetemplate_callback= (data)=>{
             // 填充id
@@ -314,6 +274,22 @@ export default {
         // 关闭新建商品按钮
         const closed = () =>{
             window.close()
+        }
+
+        // 下一步
+        const next_on = ()=>{
+            let number = parseInt(activeKey.value)
+            if(number<5){
+                activeKey.value = number + 1 + ''
+            }
+            console.log(number)
+        }
+        // 上一步
+        const Previous_step=()=>{
+            let number = parseInt(activeKey.value)
+            if(number>0){
+                activeKey.value = number - 1 + ''
+            }
         }
         
         // 开启规则抽屉
@@ -339,11 +315,12 @@ export default {
             uploadproduct, // 发布到线上
             // 提交，关闭
             closed,
-            selectfreight_callback,
             selectsizetemplate_callback,
             selectbrand_callback,
             Fulfill,
             PageproductRuleOcject,// 发布规则
+
+            next_on,Previous_step// 下一步\下一步
         }
     }
 }
@@ -369,5 +346,5 @@ export default {
 .custom-radio :deep(.ant-radio + span) {font-size: 12px;}
 
 /*footer*/
-.bottombutton{display: flex; justify-content: center; gap: 18px;border-top: 1px #f2f2f2 dotted;height: 50px;padding: 20px 0 0 0;}
+.bottombutton{display: flex; justify-content: center; gap: 18px;border-top: 2px #f2f2f2 solid;height: 50px;padding: 20px 0 0 0;}
 </style>
