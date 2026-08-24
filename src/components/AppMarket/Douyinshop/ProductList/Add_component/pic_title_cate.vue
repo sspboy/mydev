@@ -7,12 +7,14 @@
 
     <!--当前完善信息提示 ===== 开始-->
     <a-affix :style="{ position: 'absolute', top: '0px', right: '-220px'}">
-        <div style="width: 200px;height:500px;">
-            <a-card title="Default size card">
+        <div style="width: 200px;height:500px;" >
+            <a-card title="信息完善度" class="font_size_12">
                 <template #extra><a href="#">more</a></template>
-                <p>card content</p>
-                <p>card content</p>
-                <p>card content</p>
+                <p>白底图</p>
+                <p>主图视频</p>
+                <p>3:4长图</p>
+                <p>尺码模板</p>
+                <p>发货地址</p>
             </a-card>
         </div>
     </a-affix>
@@ -53,9 +55,9 @@
         <a-button 
             type="dashed"
             size="small"
-            @click="console.log('基础信息')"
+            @click="Basi.get"
         >获取基础信息上传值
-    </a-button>
+        </a-button>
 
     </a-divider>
 
@@ -200,6 +202,7 @@
     <!--白底图验证 提示 === 结束-->
 
 
+
     <!-- 基础信息 -->
     <a-form
         ref="Base_formRef"
@@ -208,13 +211,16 @@
         :rules="rules"
         style="margin-top: 20px;"
     >
-        <a-row :gutter="[16,0]">
 
-            <a-col :span="8">
+        <a-row :gutter="[16,0]">
+            <a-col :span="6">
                 <a-form-item 
-                    label="商品类型" 
                     name="product_type"
                 >
+                    <p>
+                        商品类型
+                        <span v-if="rules.product_type[0].required === true" style="color: red;">--必填</span>
+                    </p>
                     <a-select v-model:value="formState.product_type" placeholder="选择类型">
                         <a-select-option value="0">普通</a-select-option>
                         <a-select-option value="3">虚拟</a-select-option>
@@ -224,11 +230,12 @@
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8">
-                <a-form-item 
-                    label="支付方式" 
-                    name="pay_type"
-                >
+            <a-col :span="6">
+                <a-form-item name="pay_type">
+                    <p>
+                        支付方式
+                        <span v-if="rules.pay_type[0].required === true" style="color: red;">--必填</span>
+                    </p>
                     <a-select v-model:value="formState.pay_type" placeholder="选择支付方式">
                         <a-select-option value="0">货到付款</a-select-option>
                         <a-select-option value="1">在线支付</a-select-option>
@@ -237,20 +244,24 @@
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8">
-                <a-form-item
-                    label="客服电话"
-                    name="mobile"
-                >
+            <a-col :span="6">
+                <a-form-item name="mobile">
+                <p>
+                    客服电话
+                    <span v-if="rules.mobile[0].required === true" style="color: red;">--必填</span>
+                </p>
                     <a-input v-model:value="formState.mobile" placeholder="输入客服电话"/>
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8">
+            <a-col :span="6">
                 <a-form-item
-                    label="运费模板"
                     name="freight_id"
                 >
+                    <p>
+                        运费模板
+                        <span v-if="rules.freight_id[0].required === true" style="color: red;">--必填</span>
+                    </p>
                     <a-input-group compact>
                         <a-input v-model:value="formState.freight_id.name" placeholder="选择运费模板" disabled style="width: calc(74%);padding: 5.5px;" />
                         <a-button class="font_size_12" @click="Basedata.chang_freighttemplate">选择</a-button>
@@ -258,23 +269,15 @@
                 </a-form-item>                                    
             </a-col>
 
-            <a-col :span="8">
+            
+            <a-col :span="6">
                 <a-form-item
-                    label="选择品牌"
-                    name="standard_brand_id"
-                >
-                    <a-input-group compact>
-                    <a-input v-model:value="formState.standard_brand_id.brand_name" placeholder="选择品牌" disabled style="width: calc(74%);padding: 5.5px;" />
-                    <a-button class="font_size_12" @click="Basedata.change_brand_list">选择</a-button>
-                    </a-input-group>
-                </a-form-item>
-            </a-col>
-
-            <a-col :span="8">
-                <a-form-item
-                    label="尺码模板"
                     :name="['size_info_template_id','name']"
                 >
+                    <p>
+                        尺码模板
+                        <span v-if="rules.size_info_template_id.name[0].required === true" style="color: red;">--必填</span>
+                    </p>
                     <a-input-group compact>
                         <a-input v-model:value="formState.size_info_template_id.name" placeholder="请选择尺码模板" disabled style="width: calc(74%);padding: 5.5px;" />
                         <a-button @click="Basedata.chang_sizetemplate">选择</a-button>
@@ -282,11 +285,41 @@
                 </a-form-item>                                    
             </a-col>
 
-            <a-col :span="8">
+            <a-col :span="6">
                 <a-form-item
-                    label="推荐语"
+                    :name="['shipping_origin_info','address']"
+                >
+                    <p>
+                        发货地址
+
+                    </p>
+                    <a-input-group compact>
+                        <a-input v-model:value="formState.shipping_origin_info.address" placeholder="请选择发货地址" disabled style="width: calc(74%);padding: 5.5px;" />
+                        <a-button @click="ShopAddress.selectFunction">选择</a-button>
+                    </a-input-group>
+                </a-form-item>
+            </a-col>
+
+
+            <a-col :span="6">
+                <a-form-item
+                    name="standard_brand_id"
+                >
+                    <p>选择品牌</p>
+                    <a-input-group compact>
+                    <a-input v-model:value="formState.standard_brand_id.brand_name" placeholder="选择品牌" disabled style="width: calc(74%);padding: 5.5px;" />
+                    <a-button class="font_size_12" @click="Basedata.change_brand_list">选择</a-button>
+                    </a-input-group>
+                </a-form-item>
+            </a-col>
+
+
+
+            <a-col :span="6">
+                <a-form-item
                     name="recommend_remark"
                 >
+                    <p>推荐语</p>
                     <a-input v-model:value="formState.recommend_remark" 
                     autoComplete="off" 
                     show-count :maxlength="30" 
@@ -295,20 +328,20 @@
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8">
+            <a-col :span="6">
                 <a-form-item
-                    label="商家备注"
                     name="remark"
                 >
+                    <p>商家备注</p>
                     <a-input v-model:value="formState.remark" autoComplete="off" placeholder="商家可见备注"  show-count :maxlength="30" />
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8" >
+            <a-col :span="6" >
                 <a-form-item 
-                    label="售后服务" 
                     name="after_sale_service"
                 >
+                <p>售后服务</p>
                     <a-select v-model:value="formState.after_sale_service" placeholder="选择方式">
                         <a-select-option value="1">支持7天无理由</a-select-option>
                         <a-select-option value="0">不支持7天无理由</a-select-option>
@@ -316,13 +349,11 @@
                 </a-form-item>
             </a-col>
 
-            
-
-            <a-col :span="8">
+            <a-col :span="6">
                 <a-form-item
-                    label="最少购买"
                     name="minimum_per_order"
                 >
+                <p>用户每次下单最少限购件数</p>
                     <a-input-number placeholder="用户每次下单最少限购件数"
                     style="width: calc(100%);"
                         v-model:value="formState.minimum_per_order"
@@ -331,11 +362,11 @@
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8">
+            <a-col :span="6">
                 <a-form-item
-                    label="最多购买"
                     name="maximum_per_order"
                 >
+                    <p>用户每次下单最多限购件数</p>
                     <a-input-number 
                         placeholder="用户每次下单最多限购件数" 
                         style="width: calc(100%);" 
@@ -346,11 +377,11 @@
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8">
+            <a-col :span="6">
                 <a-form-item
-                    label="累计限购"
                     name="limit_per_buyer"
                 >
+                    <p>每个用户累计限购件数</p>
                     <a-input-number 
                         placeholder="每个用户累计限购件数" 
                         style="width: calc(100%);"
@@ -360,21 +391,10 @@
                 </a-form-item>
             </a-col>
 
-            <a-col :span="8" v-if="ShopAddress.stats">
-
-                <a-form-item
-                    label="发货地址："
-                    :name="['shipping_origin_info','address']"
-                >
-                    <a-input-group compact>
-                        <a-input v-model:value="formState.shipping_origin_info.address" placeholder="请选择发货地址" disabled style="width: calc(74%);padding: 5.5px;" />
-                        <a-button @click="ShopAddress.selectFunction">选择</a-button>
-                    </a-input-group>
-                </a-form-item>
-            </a-col>
-
         </a-row>
+
     </a-form>
+
 
     <!--发货地址选择 抽屉-->
     <template>
@@ -613,8 +633,19 @@
  <script>
  import { defineAsyncComponent,defineComponent, ref, computed, watch, onMounted, reactive } from 'vue'
  import { 
-  Base_formRef,formState,rules,Longimg_Fun,whiteimg_Fun,video_Fun,Basedata,CATE,Pic_Fun,PageproductRuleOcject,ProductUpdateRule
+  PageproductRuleOcject,ProductUpdateRule,CATE,Pic_Fun
 } from '@/assets/douyinshop/productmanagement/Add';
+import{
+    Basi,
+    ShopAddress,// 发货地址
+    Base_formRef, // 表单验证对象
+    formState,// 表单数据绑定对象
+    rules,// 表单规则
+    Longimg_Fun, // 长图方法
+    whiteimg_Fun,// 白底图方法
+    video_Fun,// 视频方法
+    Basedata,
+} from '@/assets/douyinshop/productmanagement/BasicInformation'
 import { DeleteOutlined} from '@ant-design/icons-vue';
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as utils from '@/assets/JS_Model/public_model';
@@ -630,7 +661,6 @@ import * as utils from '@/assets/JS_Model/public_model';
     selectFreightid:defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/templatefreight/selectFreightId.vue')),// 运费模板组件
     selectsizetemplateid:defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/templateSize/selectsizetemplateid.vue')),// 尺码模板组件
     selectbrandid:defineAsyncComponent(()=>import('@/components/AppMarket/Douyinshop/brand/brandlist.vue')),// 商品品牌组件
-
    },
    
    props: {
@@ -1001,170 +1031,7 @@ import * as utils from '@/assets/JS_Model/public_model';
 
      }
     
-    // 判断发货地址是否必填
-    const ShopAddress = reactive({
 
-        // 发货地址是否支持
-        stats:false,
-
-        // 发货地址是否必填
-        required:false,
-
-        // 选择地址-抽屉状态
-        open:false,
-
-        // 发货地址规则
-        address_rule:undefined,
-
-        // 发货地址类型 1-单地址，2-多地址
-        address_type:'1',
-
-        // 单地址对象
-        single_obj:undefined,
-        // 单地址选中值
-        single_value:undefined,
-        // 多地址对象
-        multiple_obj:undefined,
-        // 多地址选中值
-        multiple_value:undefined,
-
-        // 判断发货地址是否支持、是否必填
-        discernment_shop_add_dizhi:(data) =>{
-
-            let enable = PageproductRuleOcject.value.fulfillment_rule.shipping_origin_rule.enable; // 发货地址-是否支持
-            let must_select = PageproductRuleOcject.value.fulfillment_rule.shipping_origin_rule.must_select; // 发货地址-是否必填
-
-            if(enable){// 如果支持
-                ShopAddress.stats = enable
-            }
-
-            // 如果必填
-            if(must_select){
-                data.value.shipping_origin_info = {
-                    address:[{
-                        message:'发货地址必填',
-                        required:must_select,
-                        trigger:'change'
-                    }]
-                }
-            }
-
-            // 地址对象赋值
-            // ShopAddress.address_rule = PageproductRuleOcject.value.fulfillment_rule.shipping_origin_rule
-
-            // 模拟数据
-
-            ShopAddress.address_rule =  {
-                    "enable": true,
-                    "must_select": true,
-                    "options": [
-                        {
-                            "value": "1",
-                            "name": "单一发货地",
-                            "options": [
-                                {"value":"123", "name":"浙江省杭州市余杭区XX大厦"},
-                                {"value":"124", "name":"浙江省杭州市x西湖区YY中心"}
-                            ]
-                        },
-                        {
-                            "value": "2",
-                            "name": "多发货地组合",
-                            "options":[
-                                {"value":"321", "name":"浙江省杭州市多仓"}
-                            ]
-                        }
-                    ]
-            }
-            
-            // 单地址对象赋值
-            ShopAddress.single_obj = ShopAddress.address_rule.options.find(item => item.value === '1');
-            // 多地址对象赋值
-            ShopAddress.multiple_obj = ShopAddress.address_rule.options.find(item => item.value === '2');
-
-        },
-
-        // 开启 选择地址方法
-        selectFunction:()=>{
-            ShopAddress.open = true;
-        },
-
-        // 关闭 选择地址
-        closedFunction:()=>{
-            ShopAddress.open = false;
-        },
-
-        // 确认-验证是否选择值-获取值-将值同步到页面-同步到数据对象
-        confirm:()=>{
-
-            // 获取发货类型1=单个发货地址 2=多个发货地址
-
-            // 验证是否选中
-            if(ShopAddress.address_type === '1'){ // 单个发货地址
-                
-                if(ShopAddress.single_value){
-                    
-                    let v = ShopAddress.single_value
-                    
-                    let res = ShopAddress.single_obj.options.find(item => item.value === v);
-
-                    console.log(ShopAddress.single_value,res) // 选中值
-
-                    // 赋值到表单
-                    formState.shipping_origin_info.address = res.name;
-                    formState.shipping_origin_info.shipping_origin_type = ShopAddress.address_type;
-                    formState.shipping_origin_info.shipping_origin_id = res.value;
-
-                    ShopAddress.open = false;// 关闭抽屉
-
-                }else{
-
-                    tool.Fun_.message('info','请选择发货地址')
-                
-                }
-
-            }else if(ShopAddress.address_type==='2'){ // 多个发货地址
-
-                if(ShopAddress.multiple_value){
-
-                    let v = ShopAddress.multiple_value;
-
-                    let res = ShopAddress.multiple_obj.options.find(item => item.value === v);
-
-                    console.log(ShopAddress.multiple_value, res) // 选中值
-
-                    // 赋值到表单
-                    formState.shipping_origin_info.address = res.name;
-                    formState.shipping_origin_info.shipping_origin_type = ShopAddress.address_type;
-                    formState.shipping_origin_info.shipping_origin_id = res.value;
-
-                    ShopAddress.open = false; // 关闭抽屉
-
-                }else{
-
-                    tool.Fun_.message('info','请选择发货地址')
-                
-                }
-
-            }
-
-        }
-
-
-    })
-
-    // 
-    const discernment_shop_add_dizhi = () =>{
-
-        console.log('发货地址',PageproductRuleOcject.value.fulfillment_rule)
-        // console.log('尺码模板',PageproductRuleOcject.value.component_template_rule)
-        // console.log('表单规则',rules)
-
-        let enable = PageproductRuleOcject.value.fulfillment_rule.shipping_origin_rule.enable; // 发货地址-是否支持
-        let must_select = PageproductRuleOcject.value.fulfillment_rule.shipping_origin_rule.must_select; // 发货地址-是否必填
-        console.log('发货地址-是否支持',enable)
-        console.log('发货地址-是否必填',must_select)
-
-    }
 
 
 
@@ -1199,7 +1066,9 @@ import * as utils from '@/assets/JS_Model/public_model';
 
        // 发货地址
        ShopAddress,
-       discernment_shop_add_dizhi
+
+       // 
+       Basi
      }
    }
  })

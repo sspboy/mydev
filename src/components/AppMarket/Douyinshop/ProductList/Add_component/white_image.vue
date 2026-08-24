@@ -82,7 +82,7 @@ import axios from 'axios';
 
 import { 
   whiteimg_Fun
-} from '@/assets/douyinshop/productmanagement/Add';
+} from '@/assets/douyinshop/productmanagement/BasicInformation';
 export default defineComponent({
   name: '白底图',
   
