@@ -1,5 +1,9 @@
 // 新建商品组件：方法调用
 import { ref,reactive,toRaw,computed,nextTick } from 'vue'
+// 引入数据对象
+import{BasiData}from '@/assets/douyinshop/productmanagement/BasicInformation'
+
+
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as TABLE from '@/assets/JS_Model/TableOperate';
 import * as utils from '@/assets/JS_Model/public_model';
@@ -2583,13 +2587,15 @@ export class UploadProduct {
 
             console.log('类目', toRaw(CATE.cate_value.value))
 
+            console.log('基础信息',BasiData)
+
 
             // 白底图 必填验证
-            if(!whiteimg_Fun.get()){
-                tool.Fun_.message('error','白底图必填-不能为空')
-                return
-            }
-            console.log('白底图', toRaw(whiteimg_Fun.PicList.value))
+            // if(!whiteimg_Fun.get()){
+            //     tool.Fun_.message('error','白底图必填-不能为空')
+            //     return
+            // }
+            // console.log('白底图', toRaw(whiteimg_Fun.PicList.value))
 
 
             // 主图视频 必填验证

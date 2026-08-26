@@ -15,11 +15,12 @@ const API = new utils.A_Patch()         // 请求接口地址合集
 // 每个字段规则明细必须罗列清晰，引导明确
 
 
+// 输出数据对象
+export const BasiData = reactive({
+    info:"hehe"
+})
 
 
-// 基础字段配置
-
-// 规则配置
 
 // 获取基础信息
 export const Basi = reactive({
@@ -55,11 +56,25 @@ export const Basi = reactive({
                 throw err
             })
 
-            console.log('基本信息', toRaw(formState))
 
-            // 转移填写得信息 为上传的数据格式：：
+            // 验证通过：：：必填值都填写了；删除为空的非必填键值
+            Object.keys(formState).forEach(key => {
 
-            //
+                var r_obj = JSON.parse(JSON.stringify(formState))
+
+
+                if(r_obj[key]){
+                    console.log(key, r_obj[key]);
+                }
+
+                // 运费模板id取值
+
+                // 尺码模板取值
+
+                // 发货地址取值
+
+
+            });
 
 
 
@@ -67,7 +82,7 @@ export const Basi = reactive({
 
         }catch(err){// 错误信息
 
-            // console.log(err)
+            console.log(err)
             tool.Fun_.message('info',err.errorFields[0].errors)
 
         }
@@ -80,9 +95,6 @@ export const Basi = reactive({
     // 发货地址
 
     // 品牌id获取
-
-
-
 
 })
 
@@ -190,6 +202,7 @@ export const Base_formRef = ref();
 
 // 表单数据绑定
 export const formState = reactive({
+
     product_type:'0',               // 商品类别
     mobile:'18888888888',           // 客服电话
     name:undefined,                 // 商品标题
@@ -211,6 +224,7 @@ export const formState = reactive({
 
     // 售后保障-7天无理由 "after_sale_service":"{\"supply_day_return_selector\":\"7-0\"}" 
     after_sale_service:"1",
+
     // 发货地址
     shipping_origin_info:{
         "shipping_origin_type":undefined, // 发货地类型 1单地址 2多地址
@@ -278,7 +292,7 @@ export const rules = ref({
     size_info_template_id:{
         name:[{
             message:'尺码模板必填',
-            required:'false',
+            required: false,
             trigger:'change'
         }]
     },
