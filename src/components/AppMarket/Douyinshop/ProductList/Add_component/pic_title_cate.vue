@@ -997,13 +997,22 @@ import * as utils from '@/assets/JS_Model/public_model';
         const productRule = new ProductUpdateRule() // 初始化 规格调用方法
 
         await productRule.get()// 请求发布规则【 需要在 获取分类ID后执行】
-
-        console.log('基础信息 组件已挂载')
-
+        
         discernment_component_template_rule(rules) // 判断 尺码模板是否必填
 
-        // 发货地址是否必填
-        ShopAddress.discernment_shop_add_dizhi(rules)
+        ShopAddress.discernment_shop_add_dizhi(rules)// 发货地址是否必填
+
+        CATE.loadFormat();// 加载对应商品属性列表
+        
+        CATE.Ceck_format()// 迭代预测的属性值到页面
+
+        // 规格渲染
+
+        // 库存发货渲染
+
+        // 描述渲染
+
+        // 资质渲染
 
 
      })

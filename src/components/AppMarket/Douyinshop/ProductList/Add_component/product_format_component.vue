@@ -11,12 +11,32 @@
 
         <!--属性开始-->
         <a-divider orientation="left" orientation-margin="0px">
+            <a-space>
             <a-button 
                 type="dashed"
                 size="small"
                 @click="CATE.Ceck_format"
             >智能预测填充属性
             </a-button>
+
+            <a-button
+                type="dashed"
+                size="small"
+                @click="console.log('吊牌')"
+                >获取吊牌</a-button>
+            
+            <a-button
+                type="dashed"
+                size="small"
+                @click="console.log('面料')"
+                >获取面料材质</a-button>
+
+            <a-button
+                type="dashed"
+                size="small"
+                @click="console.log('属性')"
+                >获取属性</a-button>
+            </a-space>
 
         </a-divider>
 
@@ -31,6 +51,7 @@
                         
                         <!--洗水标 吊牌-->
                         <a-col :span="6" style="margin-bottom: 20px;">
+
                             <p>洗水标/吊牌
                                 <span v-if="item.property_pic_rule.required == true" style="color: red;">--必填</span>
                                 <span v-else-if="item.property_pic_rule.required == false">--非必填</span>
@@ -67,103 +88,101 @@
                         <!--面料材质-->
                         <a-col :span="24" style="margin-bottom: 10px;">
                         
-                        <!-- 内层嵌套 row -->
-                        <p>面料材质 <span v-show="item.required ==1" style="color: red;">--必填</span></p>
+                            <!-- 内层嵌套 row -->
+                            <p>面料材质 <span v-show="item.required ==1" style="color: red;">--必填</span></p>
 
-                        <a-row :gutter="[16,6]">
-                            
-                            
+                            <a-row :gutter="[16,6]">
 
-                            <!--多材质列表 开始-->
-                            <a-col :span="6" v-for="(olist, dIndex) in CATE.format_formRef[item.property_id]">
+                                <!--多材质列表 开始-->
+                                <a-col :span="6" v-for="(olist, dIndex) in CATE.format_formRef[item.property_id]">
 
-                                <a-form-item 
-                                    :name="[item.property_id, dIndex, 'value']"
-                                    :rules="[{ required: true, message: item.property_name + '不能为空！',trigger: 'change',}]"
-                                >
-
-                                    <a-select
-                                        v-model:value="olist.value"
-                                        placeholder="请选择材质"
-                                        style="width: 100%"
-                                        allow-clear
-                                        show-search
-                                        :filter-option="filterOption"
-                                        :options="item.options"
-                                        :field-names="{
-                                            label: 'name',
-                                            value: 'value_id',
-                                        }"
-                                        @focus="CATE.material_change(CATE.format_formRef[item.property_id],item.options)"
+                                    <a-form-item 
+                                        :name="[item.property_id, dIndex, 'value']"
+                                        :rules="[{ required: true, message: item.property_name + '不能为空！',trigger: 'change',}]"
                                     >
 
-                                        <template #dropdownRender="{ menuNode: menu }">
-                                            <component :is="menu" />
-                                            <a-divider style="margin: 4px 0" />
-                                            <a-space style="padding: 4px 8px">
-                                            <a-input ref="inputRef" 
-                                                v-model:value="CATE.diy_name.value" 
-                                                placeholder="自定义面料"
-                                                autoComplete="off"
-                                            />
-                                            <a-button type="text" @click="CATE.addItem(item.options)">
-                                                <template #icon><PlusOutlined /></template>添加
-                                            </a-button>
-                                            </a-space>
-                                        </template>
+                                        <a-select
+                                            v-model:value="olist.value"
+                                            placeholder="请选择材质"
+                                            style="width: 100%"
+                                            allow-clear
+                                            show-search
+                                            :filter-option="filterOption"
+                                            :options="item.options"
+                                            :field-names="{
+                                                label: 'name',
+                                                value: 'value_id',
+                                            }"
+                                            @focus="CATE.material_change(CATE.format_formRef[item.property_id],item.options)"
+                                        >
 
-                                    </a-select>
+                                            <template #dropdownRender="{ menuNode: menu }">
+                                                <component :is="menu" />
+                                                <a-divider style="margin: 4px 0" />
+                                                <a-space style="padding: 4px 8px">
+                                                <a-input ref="inputRef" 
+                                                    v-model:value="CATE.diy_name.value" 
+                                                    placeholder="自定义面料"
+                                                    autoComplete="off"
+                                                />
+                                                <a-button type="text" @click="CATE.addItem(item.options)">
+                                                    <template #icon><PlusOutlined /></template>添加
+                                                </a-button>
+                                                </a-space>
+                                            </template>
 
-                                </a-form-item>
+                                        </a-select>
 
-                                <a-form-item
-                                    :name="[item.property_id, dIndex, 'percentage']"
-                                    :rules="[{ required: true, message:'数值不能为空！',trigger: 'change',}]"
-                                >
-                                    <a-space-compact block size="middle">
-                                        
-                                        <a-input-number
-                                            v-model:value="olist.percentage"
-                                            placeholder="输入百分比"
-                                            suffix="%"
-                                            :min="0"
-                                            :max="100"
-                                            addon-after="%"
-                                            style="width: 100%;"
-                                        ></a-input-number>
+                                    </a-form-item>
 
-                                        <!--删除按钮-->
-                                        <a-button
-                                            v-show="CATE.format_formRef[item.property_id].length > 1"
-                                            type="dashed"
-                                            style="margin-left: 10px;"
-                                            @click="CATE.material_del(dIndex,CATE.format_formRef[item.property_id])"
-                                        >删除</a-button>
-                                    </a-space-compact>
+                                    <a-form-item
+                                        :name="[item.property_id, dIndex, 'percentage']"
+                                        :rules="[{ required: true, message:'数值不能为空！',trigger: 'change',}]"
+                                    >
+                                        <a-space-compact block size="middle">
+                                            
+                                            <a-input-number
+                                                v-model:value="olist.percentage"
+                                                placeholder="输入百分比"
+                                                suffix="%"
+                                                :min="0"
+                                                :max="100"
+                                                addon-after="%"
+                                                style="width: 100%;"
+                                            ></a-input-number>
 
-                                </a-form-item>
+                                            <!--删除按钮-->
+                                            <a-button
+                                                v-show="CATE.format_formRef[item.property_id].length > 1"
+                                                type="dashed"
+                                                style="margin-left: 10px;"
+                                                @click="CATE.material_del(dIndex,CATE.format_formRef[item.property_id])"
+                                            >删除</a-button>
+                                        </a-space-compact>
 
-                            </a-col>
-                            <!--多材质列表 结束-->
+                                    </a-form-item>
 
-                            <!--添加材质 开始-->
-                            <a-col :span="6">
-                                <div class="cursor Add_shui_img" " 
-                                    @click="CATE.add_limit(CATE.format_formRef[item.property_id],item.multi_select_max)">
-                                    <a-flex justify="center" align="center" style="height: 100%;font-size: 12px;">
-                                    + 添加材质
-                                    </a-flex>
-                                </div>
-                            </a-col>
-                            <!--添加材质 结束-->
-                        </a-row>
+                                </a-col>
+                                <!--多材质列表 结束-->
+
+                                <!--添加材质 开始-->
+                                <a-col :span="6">
+                                    <div class="cursor Add_shui_img" " 
+                                        @click="CATE.add_limit(CATE.format_formRef[item.property_id],item.multi_select_max)">
+                                        <a-flex justify="center" align="center" style="height: 100%;font-size: 12px;">
+                                        + 添加材质
+                                        </a-flex>
+                                    </div>
+                                </a-col>
+                                <!--添加材质 结束-->
+                            </a-row>
+
                         </a-col>
 
                     </template>
 
                 </template>
 
-                <!--必填属性-->
 
                 <!--非必填属性-->
                 <template v-for="item in CATE.format.value" >
@@ -526,10 +545,13 @@
 import {defineAsyncComponent, defineComponent, ref, computed, watch, onMounted } from 'vue'
 import { PlusOutlined,DeleteOutlined} from '@ant-design/icons-vue';
 import { Empty } from 'ant-design-vue';
-
+// 添加商品方法引用
 import { 
   CATE,Select_shuixi_Img
 } from '@/assets/douyinshop/productmanagement/Add';
+import { 
+  format,form_ref,format_formRef,category_property_pics,diy_name,FORMAT
+} from '@/assets/douyinshop/productmanagement/Formatformation';
 export default defineComponent({
   name: '商品属性组件',
   
@@ -555,53 +577,19 @@ export default defineComponent({
   setup(props, { emit, attrs, slots, expose }) {
     
     const simpleImage = Empty.PRESENTED_IMAGE_SIMPLE;// 默认为空图标
-
-
-
-
-    // 响应式数据
-    const count = ref(0)
-    const title = ref('发货方式设置')
     
-    // 计算属性
-    const displayTitle = computed(() => {
-      return `${title.value} - ${props.data2 || '默认'}`
-    })
-    
-    // 方法
-    const handleClick = () => {
-      count.value++
-      emit('update', { count: count.value, data: props.data })
-    }
-    
-    // 监听器
-    watch(() => props.data, (newVal, oldVal) => {
-      console.log('data changed:', newVal)
-    }, { deep: true })
-    
-    // 生命周期
-    // onMounted(() => {
-    //   console.log('商品属性 组件已挂载')
-    // })
-    
-    // 暴露给父组件的方法
-    expose({
-      reset: () => { count.value = 0 }
-    })
-
     // 表单选择框---》搜索方法；
     const filterOption = (input, option) => {
         return option.name.toLowerCase().indexOf(input.toLowerCase()) >= 0;
     };
+
+
     return {
       CATE,
       Select_shuixi_Img,
-      count,
-      title,
-      displayTitle,
-      handleClick,
       filterOption,
-      simpleImage
+      simpleImage,
+      format,form_ref,format_formRef,category_property_pics,diy_name,FORMAT
     }
   }
 })

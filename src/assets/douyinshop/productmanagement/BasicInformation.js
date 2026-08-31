@@ -1,7 +1,7 @@
-// 当前页面 发布商品 ======  基础信息方法
+// 发布商品 ======  基础信息方法
 
 import { reactive,ref,toRaw } from "vue";
- import { 
+import { 
   PageproductRuleOcject
 } from '@/assets/douyinshop/productmanagement/Add';
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -29,12 +29,17 @@ export const Basi = reactive({
 
         try{
 
+            var r_obj = JSON.parse(JSON.stringify(formState))
+
+
             // 白底图 必填验证
-            if(!whiteimg_Fun.get()){
-                tool.Fun_.message('error','白底图必填-不能为空')
-                return
-            }
-            console.log('白底图', toRaw(whiteimg_Fun.PicList.value))
+            // if(!whiteimg_Fun.get()){
+            //     tool.Fun_.message('error','白底图必填-不能为空')
+            //     return
+            // }else{// 加载白底图
+            //     r_obj.white_back_ground_pic_url = whiteimg_Fun.PicList.value[0].byte_url;
+            // }
+            // console.log('白底图', toRaw(whiteimg_Fun.PicList.value))
 
 
             // 主图视频 必填验证
@@ -42,13 +47,23 @@ export const Basi = reactive({
             //     tool.Fun_.message('error','主图视频必填-不能为空')
             //     return
             // }
-            console.log('主图视频', toRaw(video_Fun.PicList.value))
+
+            
+            if(video_Fun.PicList.value.length !== 0){
+                r_obj.material_video_id = video_Fun.PicList.value[0].video_info.vid;
+            }
+            // console.log('主图视频', toRaw(video_Fun.PicList.value))
 
             // 3:4长图
-            console.log('3:4长图', toRaw(Longimg_Fun.PicList.value))
-
-            // 规则
-            // console.log(rules)
+            if(Longimg_Fun.PicList.value.length !== 0){
+                let img_list = []
+                Longimg_Fun.PicList.value.forEach(ob=>{
+                    let url = ob.byte_url
+                    img_list.push(url)
+                })
+                r_obj.main_image_three_to_four = img_list.join('|');
+            }
+            // console.log('3:4长图', toRaw(Longimg_Fun.PicList.value))
 
             // 验证基础信息表单
             await Base_formRef.value.validate().catch(err => {
@@ -58,43 +73,50 @@ export const Basi = reactive({
 
 
             // 验证通过：：：必填值都填写了；删除为空的非必填键值
-            Object.keys(formState).forEach(key => {
+            Object.keys(r_obj).forEach(key => {
 
-                var r_obj = JSON.parse(JSON.stringify(formState))
-
-
-                if(r_obj[key]){
-                    console.log(key, r_obj[key]);
+                if(!r_obj[key]){// 值不为undefinde
+                    delete r_obj[key];
                 }
-
-                // 运费模板id取值
-
-                // 尺码模板取值
-
-                // 发货地址取值
-
-
             });
 
+            // 品牌id
+            if(r_obj.standard_brand_id.brand_id){ // 不为空
+                r_obj.standard_brand_id = r_obj.standard_brand_id.brand_id;
+            }else{ // 为空删除
+                delete r_obj['standard_brand_id']
+            }
 
+            // 运费模板id取值
+            r_obj.freight_id = r_obj.freight_id.value;
+            
+            // 尺码模板取值
+            r_obj.size_info_template_id = r_obj.size_info_template_id.value;
 
+            // 发货地址取值
+            if(r_obj.shipping_origin_info.shipping_origin_id){ // 不为空
+                r_obj.shipping_origin_info.shipping_origin_type = r_obj.shipping_origin_info.shipping_origin_type;
+                r_obj.shipping_origin_info.shipping_origin_id = r_obj.shipping_origin_info.shipping_origin_id;
+            }else{// 为空删除
+                delete r_obj['shipping_origin_info']
+            }
+            // 7天无理由
+            r_obj.after_sale_service = {
+                "supply_day_return_selector":"7-" + r_obj.after_sale_service
+            }
 
+            console.log(r_obj);
+
+            return r_obj
 
         }catch(err){// 错误信息
 
             console.log(err)
+            
             tool.Fun_.message('info',err.errorFields[0].errors)
-
+            throw err
         }
     },
-
-    // 运费模板获取
-
-    // 尺码模板获取
-
-    // 发货地址
-
-    // 品牌id获取
 
 })
 
@@ -293,7 +315,7 @@ export const rules = ref({
         name:[{
             message:'尺码模板必填',
             required: false,
-            trigger:'change'
+            trigger:'onChange'
         }]
     },
     // 发货地址
@@ -523,7 +545,6 @@ export const video_Fun={
 
 // 基础信息===========结束
 
-// 尺码
 
 // 发货地址
 export const ShopAddress = reactive({

@@ -1,7 +1,7 @@
 // 新建商品组件：方法调用
 import { ref,reactive,toRaw,computed,nextTick } from 'vue'
 // 引入数据对象
-import{BasiData}from '@/assets/douyinshop/productmanagement/BasicInformation'
+import{BasiData,Basi}from '@/assets/douyinshop/productmanagement/BasicInformation'
 
 
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -368,7 +368,7 @@ export const Select_shuixi_Img = reactive({
 // 分类&属性
 export const CATE = {
 
-    cate_status:ref(true),      // 预测类目是否显示状态
+    cate_status:ref(false),      // 预测类目是否显示状态
 
     cate_name:ref([]),          // 分类
 
@@ -380,17 +380,14 @@ export const CATE = {
 
     options:ref([]),            // 分类选项
 
-    // 商品属性结构数据：：渲染表单格式
-    format:ref([]),
+    format:ref([]),    // 商品属性结构数据：：渲染表单格式
 
-    // 表单数据绑定:
-    form_ref:ref(),
+    form_ref:ref(),    // 表单数据绑定验证对象:
 
     format_formRef:reactive({}),
 
     // 吊牌-水洗标
     category_property_pics:ref(undefined),
-
 
     // 自定义【面料材质】的名称
     diy_name:ref(),
@@ -412,6 +409,7 @@ export const CATE = {
 
         CATE.diy_name.value = undefined;
     },
+
     // 对选度量衡添加限制-不超过
     add_limit:(data_list,maxnumber)=>{
         
@@ -423,6 +421,7 @@ export const CATE = {
             data_list.push({value:undefined, percentage:undefined})
         }
     },
+
     // 删除面料材质属性
     material_del:(index,data)=>{
         data.splice(index,1)
@@ -460,6 +459,7 @@ export const CATE = {
         }
         return obj_list
     },
+
     // 选择下级分类加载方法
     loadData:selectedOptions =>{
 
@@ -495,7 +495,7 @@ export const CATE = {
         // 加载属性结构
         data_list.forEach((obj,index)=>{
             
-            // console.log(obj.property_name, obj)
+            console.log(obj.property_name, obj)
 
             // 添加品牌无品牌选项
             var property_name = obj.property_name
@@ -788,10 +788,6 @@ export const CATE = {
             CATE.cate_value.value = cate_list[0].value; // 下拉选择赋值
             // console.log('预测类目', CATE.cate_value.value)
 
-            CATE.loadFormat();// 加载对应商品属性
-            
-            CATE.Ceck_format()// 迭代预测的属性到页面
-
             CATE.predict_status.value = false; // 按钮load状态停止
 
             CATE.select_loading.value = false; // 下拉禁用状态停止
@@ -855,6 +851,7 @@ export const CATE = {
             tool.Fun_.message('error', '需要分类才能预测');
             return
         }
+
         var pic = Pic_Fun.get().split('|'); // 主图
         var title_name = Pic_Fun.name; // 标题
 
@@ -864,7 +861,11 @@ export const CATE = {
             "img_urls":pic,// 商品图片-非必填
             "name":title_name// 商品标题-非必填
         })
+        console.log(res)
+
         var checkformat_result_list = res.data.data.properties;
+
+
         checkformat_result_list.forEach(obj=>{
             var property_id = obj.property_id;
             var property_values_id = obj.property_values[0].value_id;
@@ -2587,96 +2588,88 @@ export class UploadProduct {
 
             console.log('类目', toRaw(CATE.cate_value.value))
 
-            console.log('基础信息',BasiData)
-
-
-            // 白底图 必填验证
-            // if(!whiteimg_Fun.get()){
-            //     tool.Fun_.message('error','白底图必填-不能为空')
-            //     return
-            // }
-            // console.log('白底图', toRaw(whiteimg_Fun.PicList.value))
-
-
-            // 主图视频 必填验证
-            // if(!video_Fun.get()){
-            //     tool.Fun_.message('error','主图视频必填-不能为空')
-            //     return
-            // }
-            // console.log('主图视频', toRaw(video_Fun.PicList.value))
-
-
-            // 验证基础信息表单
-            await Base_formRef.value.validate().catch(err => {
+            // 基础信息
+            await Basi.get().catch((err)=>{
                 err.formName = '基础信息'
                 throw err
             })
 
-            console.log('基本信息', toRaw(formState))
+
+            // 属性
+
+            // 规格
+
+            // 库存
+
+            // 描述
+
+            // 资质
 
 
 
 
-            await CATE.form_ref.value.validate().catch(err => {// 验证商品属性
-                err.formName = '商品属性'
-                throw err
-            })
-            console.log('商品属性', toRaw(CATE.get_format()))
+
+
+            // await CATE.form_ref.value.validate().catch(err => {// 验证商品属性
+            //     err.formName = '商品属性'
+            //     throw err
+            // })
+            // console.log('商品属性', toRaw(CATE.get_format()))
 
 
 
             // 验证水洗标/吊牌===开始
-            var category_pics_list = Select_shuixi_Img.get_img_url();
-            var category_obj = {}
+            // var category_pics_list = Select_shuixi_Img.get_img_url();
+            // var category_obj = {}
             // console.log(category_pics_list) // 获取的属性吊牌/水洗标列表
-            for (const item of category_pics_list) {
+            // for (const item of category_pics_list) {
 
-                if(item.type){// true支持+必填
+            //     if(item.type){// true支持+必填
 
-                    if(item.url === undefined || item.url === ''){
+            //         if(item.url === undefined || item.url === ''){
 
-                        // tool.Fun_.message('error', item.property_name + '-吊牌/水洗标图片必填！')
-                        // 终止外部 try 提示错误
-                        throw new Error(item.property_name + '-吊牌/水洗标图片必填！')
+            //             // tool.Fun_.message('error', item.property_name + '-吊牌/水洗标图片必填！')
+            //             // 终止外部 try 提示错误
+            //             throw new Error(item.property_name + '-吊牌/水洗标图片必填！')
 
-                    }else{
+            //         }else{
 
-                        // 提交格式
-                        category_obj[item.property_id] =  {"urls": [item.url]}
-                    }
+            //             // 提交格式
+            //             category_obj[item.property_id] =  {"urls": [item.url]}
+            //         }
                     
-                }else{// false支持+非必填
+            //     }else{// false支持+非必填
 
-                    if(item.url !== undefined && item.url !== ''){
-                        category_obj[item.property_id] =  {"urls": [item.url]}
-                    }
+            //         if(item.url !== undefined && item.url !== ''){
+            //             category_obj[item.property_id] =  {"urls": [item.url]}
+            //         }
 
-                }
-            }
+            //     }
+            // }
 
             // 上传数据对象：水洗标/吊牌赋值
-            if(Object.keys(category_obj).length !== 0){ // 对象为空
-                product_data_obj.category_property_pics = category_obj
-                console.log('水洗标/吊牌', toRaw(category_obj))
+            // if(Object.keys(category_obj).length !== 0){ // 对象为空
+            //     product_data_obj.category_property_pics = category_obj
+            //     console.log('水洗标/吊牌', toRaw(category_obj))
 
-            }
+            // }
             // 验证水洗标/吊牌===结束
 
 
 
 
             // 验证商品规格==开始
-            await sku_formRef.value.validate().catch(err => {
-                err.formName = '商品规格'
-                throw err
-            })
+            // await sku_formRef.value.validate().catch(err => {
+            //     err.formName = '商品规格'
+            //     throw err
+            // })
 
             // 获取规格信息
-            var spec = new Spec()
+            // var spec = new Spec()
 
-            var spec_value = await spec.add.get_specs_obj()
+            // var spec_value = await spec.add.get_specs_obj()
 
-            console.log('规格信息',spec_value)
+            // console.log('规格信息',spec_value)
 
 
             // 验证发货模式==开始
@@ -2684,15 +2677,9 @@ export class UploadProduct {
             // 验证SKU库存==开始
 
             // 验证描述详情==开始
-            console.log('描述详情', toRaw(Description.value))
+            // console.log('描述详情', toRaw(Description.value))
 
             // 商品资质验证==开始
-
-
-            
-            this.get_base_info(product_data_obj)// 基础信息获取
-
-            this.get_attr_info(product_data_obj)// 属性信息获取
 
             console.log('发布到线上')
 
