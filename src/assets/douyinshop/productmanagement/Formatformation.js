@@ -120,9 +120,13 @@ export const FORMAT = reactive({
 
 })
 
-
-
 // 智能填充
+
+// 洗水标方法
+
+// 面料材质方法
+
+// 品牌选择方法
 
 // 获取属性
 export const GETFORMATEDATA = reactive({
