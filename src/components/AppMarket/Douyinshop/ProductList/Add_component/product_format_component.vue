@@ -7,22 +7,25 @@
         :data="Select_shuixi_Img"
     />
 
-    <div class="delivery-method">
+    <div 
+        class="delivery-method" 
+        v-if="format.length !== 0"
+    >
 
-        <!--属性开始-->
+        <!--属性list开始-->
         <a-divider orientation="left" orientation-margin="0px">
             <a-space>
             <a-button 
                 type="dashed"
                 size="small"
-                @click="CATE.Ceck_format"
+                @click="FORMAT.Ceck_format"
             >智能预测填充属性
             </a-button>
 
             <a-button
                 type="dashed"
                 size="small"
-                @click="console.log('吊牌')"
+                @click="Select_shuixi_Img.get_img_url"
                 >获取吊牌</a-button>
             
             <a-button
@@ -40,50 +43,16 @@
 
         </a-divider>
 
-        <a-form :ref="CATE.form_ref" :model="CATE.format_formRef">
+        <a-form  :ref="form_ref" :model="format_formRef">
 
-            <a-row v-if="CATE.format.value.length !== 0" loading="true" :gutter="[16,6]">
+            <a-row  loading="true" :gutter="[16,6]">
                 
-                <template v-for="item in CATE.format.value">
+                <template v-for="item in format">
 
                     <!--度量衡-多选-->
                     <template v-if="item.type == 'multi_value_measure'">
                         
-                        <!--洗水标 吊牌-->
-                        <a-col :span="6" style="margin-bottom: 20px;">
-
-                            <p>洗水标/吊牌
-                                <span v-if="item.property_pic_rule.required == true" style="color: red;">--必填</span>
-                                <span v-else-if="item.property_pic_rule.required == false">--非必填</span>
-                            </p>
-
-                            <!-- 吊牌 开始-->
-                            <!--洗水标上传 开始
-                                available    是否可用	true-可用，false-不可用
-                                required     是否必填	true-必填，false-选填
-                            -->
-                            <template v-if="item.property_pic_rule.available == true">
-
-                                <div v-if="CATE.category_property_pics.value != undefined" class="cursor call_shui_img">
-                                    <a-image style="height:78px;" :src="CATE.category_property_pics.value"></a-image>
-                                    <span class="clear_shui_img">
-                                        <a-button type="text" size="small" @click="Select_shuixi_Img.clear_img"> 
-                                            <DeleteOutlined />
-                                        </a-button>
-                                    </span>
-                                </div>
-
-                                <!-- <p>水洗标/吊牌图</p> -->
-                                <div class="cursor Add_shui_img" v-else-if="CATE.category_property_pics.value == undefined" 
-                                    @click="Select_shuixi_Img.change_material_type">
-                                    <a-flex justify="center" align="center" style="height: 100%;font-size: 12px;">
-                                    + 水洗标/吊牌
-                                    </a-flex>
-                                </div>
-
-                            </template>
-                            <!--吊牌 结束-->
-                        </a-col>
+                        
                         
                         <!--面料材质-->
                         <a-col :span="24" style="margin-bottom: 10px;">
@@ -92,9 +61,44 @@
                             <p>面料材质 <span v-show="item.required ==1" style="color: red;">--必填</span></p>
 
                             <a-row :gutter="[16,6]">
+                                <!--洗水标 吊牌-->
+                        <a-col :span="6">
+
+                            <!-- 吊牌 开始-->
+                            <!--洗水标上传 开始
+                                available    是否可用	true-可用，false-不可用
+                                required     是否必填	true-必填，false-选填
+                            -->
+                            <template v-if="item.property_pic_rule.available == true">
+
+                                <div v-if="Select_shuixi_Img.category_property_pics != undefined" class="cursor call_shui_img">
+                                    <a-image style="height:78px;" :src="Select_shuixi_Img.category_property_pics"></a-image>
+                                    <span class="clear_shui_img">
+                                        <a-button type="text" size="small" @click="Select_shuixi_Img.clear_img"> 
+                                            <DeleteOutlined />
+                                        </a-button>
+                                    </span>
+                                </div>
+
+                                <!-- <p>水洗标/吊牌图</p> -->
+                                <div class="cursor Add_shui_img" v-else-if="Select_shuixi_Img.category_property_pics == undefined" 
+                                    @click="Select_shuixi_Img.change_material_type">
+                                    <a-flex justify="center" align="center" style="height: 100%;font-size: 12px;">
+                                    + 水洗标/吊牌
+                                    <span v-if="item.property_pic_rule.required == true" style="color: red;">--必填</span>
+                                <span v-else-if="item.property_pic_rule.required == false">--非必填</span>
+                                    </a-flex>
+                                    
+                                </div>
+
+                            </template>
+                            <!--吊牌 结束-->
+
+
+                        </a-col>
 
                                 <!--多材质列表 开始-->
-                                <a-col :span="6" v-for="(olist, dIndex) in CATE.format_formRef[item.property_id]">
+                                <a-col :span="6" v-for="(olist, dIndex) in format_formRef[item.property_id]">
 
                                     <a-form-item 
                                         :name="[item.property_id, dIndex, 'value']"
@@ -113,7 +117,7 @@
                                                 label: 'name',
                                                 value: 'value_id',
                                             }"
-                                            @focus="CATE.material_change(CATE.format_formRef[item.property_id],item.options)"
+                                            @focus="FORMAT.material_change(format_formRef[item.property_id],item.options)"
                                         >
 
                                             <template #dropdownRender="{ menuNode: menu }">
@@ -121,11 +125,11 @@
                                                 <a-divider style="margin: 4px 0" />
                                                 <a-space style="padding: 4px 8px">
                                                 <a-input ref="inputRef" 
-                                                    v-model:value="CATE.diy_name.value" 
+                                                    v-model:value="diy_name" 
                                                     placeholder="自定义面料"
                                                     autoComplete="off"
                                                 />
-                                                <a-button type="text" @click="CATE.addItem(item.options)">
+                                                <a-button type="text" @click="FORMAT.addItem(item.options)">
                                                     <template #icon><PlusOutlined /></template>添加
                                                 </a-button>
                                                 </a-space>
@@ -153,10 +157,10 @@
 
                                             <!--删除按钮-->
                                             <a-button
-                                                v-show="CATE.format_formRef[item.property_id].length > 1"
+                                                v-show="format_formRef[item.property_id].length > 1"
                                                 type="dashed"
                                                 style="margin-left: 10px;"
-                                                @click="CATE.material_del(dIndex,CATE.format_formRef[item.property_id])"
+                                                @click="FORMAT.material_del(dIndex,format_formRef[item.property_id])"
                                             >删除</a-button>
                                         </a-space-compact>
 
@@ -168,7 +172,7 @@
                                 <!--添加材质 开始-->
                                 <a-col :span="6">
                                     <div class="cursor Add_shui_img" " 
-                                        @click="CATE.add_limit(CATE.format_formRef[item.property_id],item.multi_select_max)">
+                                        @click="FORMAT.add_limit(format_formRef[item.property_id],item.multi_select_max)">
                                         <a-flex justify="center" align="center" style="height: 100%;font-size: 12px;">
                                         + 添加材质
                                         </a-flex>
@@ -185,7 +189,7 @@
 
 
                 <!--非必填属性-->
-                <template v-for="item in CATE.format.value" >
+                <template v-for="item in format" >
                     
                     <!--文本-->
                     <a-col :span="6" v-if="item.type == 'text'">
@@ -199,7 +203,7 @@
                                 <a-input 
                                     placeholder="请输入"
                                     autoComplete="off"
-                                    v-model:value="CATE.format_formRef[item.property_id]"
+                                    v-model:value="format_formRef[item.property_id]"
                                     allow-clear
                                 />
                             </a-form-item>
@@ -209,7 +213,7 @@
                             <a-input 
                                 placeholder="请输入"
                                 autoComplete="off"
-                                v-model:value="CATE.format_formRef[item.property_id]"
+                                v-model:value="format_formRef[item.property_id]"
                                 allow-clear
                             />
                             </a-form-item>
@@ -231,7 +235,7 @@
                             >
                                 <a-select
                                     ref="select"
-                                    v-model:value="CATE.format_formRef[item.property_id]"
+                                    v-model:value="format_formRef[item.property_id]"
                                     placeholder="请选择"
                                     allow-clear
                                     style="width: 120px;width: 100%;"
@@ -244,11 +248,11 @@
                                         <a-divider style="margin: 4px 0" />
                                         <a-space style="padding: 4px 8px">
                                         <a-input ref="inputRef" 
-                                            v-model:value="CATE.diy_name.value" 
+                                            v-model:value="diy_name" 
                                             placeholder="自定义面料"
                                             autoComplete="off"
                                         />
-                                        <a-button type="text" @click="CATE.addItem(item.options)">
+                                        <a-button type="text" @click="FORMAT.addItem(item.options)">
                                             <template #icon><PlusOutlined /></template>添加
                                         </a-button>
                                         </a-space>
@@ -261,7 +265,7 @@
                             <a-form-item :name="item.property_id">
                                 <a-select
                                     ref="select"
-                                    v-model:value="CATE.format_formRef[item.property_id]"
+                                    v-model:value="format_formRef[item.property_id]"
                                     placeholder="请选择"
                                     allow-clear
                                     style="width: 120px;width: 100%;"
@@ -274,11 +278,11 @@
                                         <a-divider style="margin: 4px 0" />
                                         <a-space style="padding: 4px 8px">
                                         <a-input ref="inputRef" 
-                                            v-model:value="CATE.diy_name.value" 
+                                            v-model:value="diy_name" 
                                             placeholder="自定义面料"
                                             autoComplete="off"
                                         />
-                                        <a-button type="text" @click="CATE.addItem(item.options)">
+                                        <a-button type="text" @click="FORMAT.addItem(item.options)">
                                             <template #icon><PlusOutlined /></template>添加
                                         </a-button>
                                         </a-space>
@@ -300,12 +304,12 @@
 
                             <a-select
                                 ref="select"
-                                v-model:value="CATE.format_formRef[item.property_id]"
+                                v-model:value="format_formRef[item.property_id]"
                                 placeholder="请选择"
                                 mode="multiple"
                                 :maxTagCount="1"
                                 allow-clear
-                                @change="CATE.dis_ops(item, CATE.format_formRef[item.property_id])"
+                                @change="FORMAT.dis_ops(item, format_formRef[item.property_id])"
                                 style="width: 120px;width: 100%;"
                             >
                                 <a-select-option v-for="opt in item.options" :value="opt.value_id" :disabled="opt.disabled">
@@ -316,11 +320,11 @@
                                     <a-divider style="margin: 4px 0" />
                                     <a-space style="padding: 4px 8px">
                                     <a-input ref="inputRef" 
-                                        v-model:value="CATE.diy_name.value" 
+                                        v-model:value="diy_name" 
                                         placeholder="自定义面料"
                                         autoComplete="off"
                                     />
-                                    <a-button type="text" @click="CATE.addItem(item.options)">
+                                    <a-button type="text" @click="FORMAT.addItem(item.options)">
                                         <template #icon><PlusOutlined /></template>添加
                                     </a-button>
                                     </a-space>
@@ -332,12 +336,12 @@
                             <a-form-item :name="item.property_id">
                             <a-select
                                 ref="select"
-                                v-model:value="CATE.format_formRef[item.property_id]"
+                                v-model:value="format_formRef[item.property_id]"
                                 placeholder="请选择"
                                 mode="multiple"
                                 :maxTagCount="1"
                                 allow-clear
-                                @change="CATE.dis_ops(item, CATE.format_formRef[item.property_id])"
+                                @change="FORMAT.dis_ops(item, format_formRef[item.property_id])"
                                 style="width: 120px;width: 100%;"
                             >
                                 <a-select-option v-for="opt in item.options" :value="opt.value_id" :disabled="opt.disabled">
@@ -348,11 +352,11 @@
                                     <a-divider style="margin: 4px 0" />
                                     <a-space style="padding: 4px 8px">
                                     <a-input ref="inputRef" 
-                                        v-model:value="CATE.diy_name.value" 
+                                        v-model:value="diy_name" 
                                         placeholder="自定义面料"
                                         autoComplete="off"
                                     />
-                                    <a-button type="text" @click="CATE.addItem(item.options)">
+                                    <a-button type="text" @click="FORMAT.addItem(item.options)">
                                         <template #icon><PlusOutlined /></template>添加
                                     </a-button>
                                     </a-space>
@@ -375,7 +379,7 @@
                         <p v-if="item.required == 1">
                             <a-space >
 
-                            <template v-for="(items, key) in CATE.format_formRef[item.property_id]">
+                            <template v-for="(items, key) in format_formRef[item.property_id]">
                                 <a-form-item 
                                     :name="[item.property_id, items.module_id, 'value']"
                                     :rules="[{ required: true, message: item.property_name + '不能为空！',trigger: 'change',}]"
@@ -408,7 +412,7 @@
                         <p v-else>
 
                             <a-space >
-                            <template v-for="(items, key) in CATE.format_formRef[item.property_id]">
+                            <template v-for="(items, key) in format_formRef[item.property_id]">
                                 <a-form-item 
                                     :name="[item.property_id, items.module_id, 'value']"
                                     style="padding: 0;margin: 0;width: 100%"
@@ -448,7 +452,7 @@
 
                         <p v-if="item.required == 1"><!--迭代 多度量衡 输入值 必填-->
 
-                            <template v-for="(items,key) in CATE.format_formRef[item.property_id]">
+                            <template v-for="(items,key) in format_formRef[item.property_id]">
 
                                 <a-form-item 
                                     :name="[item.property_id, items.module_id, 'value']"
@@ -480,7 +484,7 @@
 
                         <p v-else><!--迭代 多度量衡 输入值 非必填-->
 
-                            <template v-for="(items,key) in CATE.format_formRef[item.property_id]">
+                            <template v-for="(items,key) in format_formRef[item.property_id]">
 
                                 <a-form-item 
                                     :name="[item.property_id, items.module_id, 'value']"
@@ -531,12 +535,14 @@
                 
             </a-row>
 
-            <p v-if="CATE.format.value.length == 0">
-                <a-empty :image="simpleImage" />
-            </p>
-
         </a-form>
-        
+
+    </div>
+
+    <div 
+        v-else-if="format.length == 0"
+    >
+        <a-empty :image="simpleImage" class="font_size_12"/>
     </div>
     
 </template>
@@ -547,10 +553,10 @@ import { PlusOutlined,DeleteOutlined} from '@ant-design/icons-vue';
 import { Empty } from 'ant-design-vue';
 // 添加商品方法引用
 import { 
-  CATE,Select_shuixi_Img
+  CATE,PageproductRuleOcject
 } from '@/assets/douyinshop/productmanagement/Add';
 import { 
-  format,form_ref,format_formRef,category_property_pics,diy_name,FORMAT
+  format,form_ref,format_formRef,diy_name,FORMAT,Select_shuixi_Img
 } from '@/assets/douyinshop/productmanagement/Formatformation';
 export default defineComponent({
   name: '商品属性组件',
@@ -575,6 +581,12 @@ export default defineComponent({
   emits: ['update', 'change'],
   
   setup(props, { emit, attrs, slots, expose }) {
+
+    // 生命周期--异步请求 规则加载到页面
+    onMounted(() => {
+        console.log('发布规则', PageproductRuleOcject.value);
+    });
+
     
     const simpleImage = Empty.PRESENTED_IMAGE_SIMPLE;// 默认为空图标
     
@@ -584,12 +596,14 @@ export default defineComponent({
     };
 
 
+
+
     return {
       CATE,
       Select_shuixi_Img,
       filterOption,
       simpleImage,
-      format,form_ref,format_formRef,category_property_pics,diy_name,FORMAT
+      format,form_ref,format_formRef,diy_name,FORMAT,Select_shuixi_Img
     }
   }
 })

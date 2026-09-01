@@ -632,9 +632,12 @@
  
  <script>
  import { defineAsyncComponent,defineComponent, ref, computed, watch, onMounted, reactive } from 'vue'
+ // 添加通用方法
  import { 
   PageproductRuleOcject,ProductUpdateRule,CATE,Pic_Fun
 } from '@/assets/douyinshop/productmanagement/Add';
+
+// 基础信息方法
 import{
     Basi,
     ShopAddress,// 发货地址
@@ -646,6 +649,12 @@ import{
     video_Fun,// 视频方法
     Basedata,
 } from '@/assets/douyinshop/productmanagement/BasicInformation'
+
+// 属性方法
+import{
+    FORMAT
+} from '@/assets/douyinshop/productmanagement/Formatformation'
+
 import { DeleteOutlined} from '@ant-design/icons-vue';
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as utils from '@/assets/JS_Model/public_model';
@@ -1002,10 +1011,8 @@ import * as utils from '@/assets/JS_Model/public_model';
 
         ShopAddress.discernment_shop_add_dizhi(rules)// 发货地址是否必填
 
-        CATE.loadFormat();// 加载对应商品属性列表
+        FORMAT.loadFormat();// 加载对应商品属性列表
         
-        CATE.Ceck_format()// 迭代预测的属性值到页面
-
         // 规格渲染
 
         // 库存发货渲染
