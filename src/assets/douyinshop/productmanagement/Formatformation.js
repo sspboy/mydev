@@ -6,6 +6,7 @@ import {
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as utils from '@/assets/JS_Model/public_model';
 import axios from 'axios';
+import { checkboxGroupProps } from "ant-design-vue/es/checkbox";
 const tool = new TOOL.TOOL()            // 工具方法
 const API = new utils.A_Patch()         // 请求接口地址合集
 
@@ -487,6 +488,10 @@ export const FORMAT = reactive({
 export const Select_shuixi_Img = reactive({
 
     category_property_pics:undefined, // 吊牌-水洗标上传值
+
+    checkloading:false, // 验证状态loading
+    checkmsg:undefined, // 验证图片提示语
+
     // 吊牌-水洗标上传值
     add_obj:{
         "785": {
@@ -504,13 +509,61 @@ export const Select_shuixi_Img = reactive({
 
     // 选择-水洗标图片回调
     Add_Callback:(data)=>{
+
         let material_type = data[0].material_type;
+        let url = data[0].byte_url;
+        let c_id = CATE.cate_value.value // id
+
+        // 选择的是图片
         if(material_type === "photo"){
-            Select_shuixi_Img.category_property_pics = data[0].byte_url
-        }else if(material_type === "video"){
+
+            Select_shuixi_Img.Check_image(c_id, url);// 验证
+        
+        }else if(material_type === "video"){// 选择的视频
+
             tool.Fun_.message('info','属性-水洗标/吊牌-请选择图片素材！')
         }
-        
+
+
+    },
+
+    // 验证-水洗标吊牌图片
+    Check_image:async(category_id,url)=>{
+
+        var c_data = {
+            "check_types":["product_wash_tag_pic_check"],
+            "category_id":category_id, // 类目id
+            "category_property_pics":{
+                "785": {
+                    "urls": [url]
+                }
+            }
+        }
+
+        Select_shuixi_Img.checkloading = true; // 验证状态loading
+        Select_shuixi_Img.checkmsg = undefined; // 验证图片提示语
+
+        // 请求验证结果
+        var res = await axios.post(API.AppSrtoreAPI.dou_product.publishPreCheck,c_data);
+
+
+        // 返回结果
+        let check_result_code = res.data.data.common_check_results[0].check_result_code;
+        let check_result_msg = res.data.data.common_check_results[0].check_result_msg;
+                
+        console.log(check_result_code,check_result_msg)
+
+        if(check_result_code === 0){// 验证通过
+            Select_shuixi_Img.category_property_pics = data[0].byte_url
+            console.log('水洗标验证通过')
+            return true
+        }else{// 验证不通过
+
+            Select_shuixi_Img.checkmsg = check_result_msg; // 验证图片提示语
+            tool.Fun_.message('error',check_result_msg)
+            Select_shuixi_Img.checkloading = false; // 验证状态loading
+        }
+    
     },
 
     // 清除水洗标-吊牌图片

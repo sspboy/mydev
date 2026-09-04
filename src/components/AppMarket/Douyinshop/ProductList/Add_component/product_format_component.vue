@@ -51,9 +51,7 @@
 
                     <!--度量衡-多选-->
                     <template v-if="item.type == 'multi_value_measure'">
-                        
-                        
-                        
+
                         <!--面料材质-->
                         <a-col :span="24" style="margin-bottom: 10px;">
                         
@@ -62,40 +60,66 @@
 
                             <a-row :gutter="[16,6]">
                                 <!--洗水标 吊牌-->
-                        <a-col :span="6">
+                                <a-col :span="6">
 
-                            <!-- 吊牌 开始-->
-                            <!--洗水标上传 开始
-                                available    是否可用	true-可用，false-不可用
-                                required     是否必填	true-必填，false-选填
-                            -->
-                            <template v-if="item.property_pic_rule.available == true">
-
-                                <div v-if="Select_shuixi_Img.category_property_pics != undefined" class="cursor call_shui_img">
-                                    <a-image style="height:78px;" :src="Select_shuixi_Img.category_property_pics"></a-image>
-                                    <span class="clear_shui_img">
-                                        <a-button type="text" size="small" @click="Select_shuixi_Img.clear_img"> 
-                                            <DeleteOutlined />
-                                        </a-button>
-                                    </span>
-                                </div>
-
-                                <!-- <p>水洗标/吊牌图</p> -->
-                                <div class="cursor Add_shui_img" v-else-if="Select_shuixi_Img.category_property_pics == undefined" 
-                                    @click="Select_shuixi_Img.change_material_type">
-                                    <a-flex justify="center" align="center" style="height: 100%;font-size: 12px;">
-                                    + 水洗标/吊牌
-                                    <span v-if="item.property_pic_rule.required == true" style="color: red;">--必填</span>
-                                <span v-else-if="item.property_pic_rule.required == false">--非必填</span>
-                                    </a-flex>
-                                    
-                                </div>
-
-                            </template>
-                            <!--吊牌 结束-->
+                                    <!-- 吊牌 开始-->
+                                    <!--洗水标上传 开始
+                                        available    是否可用	true-可用，false-不可用
+                                        required     是否必填	true-必填，false-选填
+                                    -->
+                                    <template v-if="item.property_pic_rule.available == true">
 
 
-                        </a-col>
+                                        <!--水洗标/吊牌 验证通过 不为空显示图片-->
+                                        <div v-if="Select_shuixi_Img.category_property_pics != undefined" class="cursor call_shui_img">
+
+                                            <a-image style="height:78px;" :src="Select_shuixi_Img.category_property_pics"></a-image>
+
+                                            <span class="clear_shui_img">
+                                                <a-button type="text" size="small" @click="Select_shuixi_Img.clear_img"> 
+                                                    <DeleteOutlined />
+                                                </a-button>
+                                            </span>
+
+                                            <span>验证通过</span>
+                                        
+                                        </div>
+
+                                        <!-- 水洗标/吊牌图 为空时候 显示上传 -->
+                                        <div class="cursor Add_shui_img" 
+                                            v-else-if="Select_shuixi_Img.category_property_pics == undefined" 
+                                            @click="Select_shuixi_Img.change_material_type"
+                                        >
+
+                                            <!--验证吊牌图片 选择图片状态-->
+                                            <a-flex 
+                                                v-if="Select_shuixi_Img.checkloading === false"
+                                                justify="center" 
+                                                align="center" 
+                                                style="height: 100%;font-size: 12px;">
+                                                + 水洗标/吊牌
+                                                <span v-if="item.property_pic_rule.required == true" style="color: red;">--必填</span>
+                                                <span v-else-if="item.property_pic_rule.required == false">--非必填</span>
+                                            </a-flex>
+
+                                            <!--验证吊牌图片 loading状态-->
+                                            <a-flex 
+                                                v-else-if="Select_shuixi_Img.checkloading === true"
+                                                justify="center" 
+                                                align="center" 
+                                                style="height: 100%;font-size: 12px;">
+                                                <a-spin size="small" style="margin-right: 20px;"/> 吊牌/水洗标信息验证
+                                            </a-flex>
+
+
+                                            
+                                        </div>
+
+                                    </template>
+                                    <!--吊牌 结束-->
+
+
+                                </a-col>
 
                                 <!--多材质列表 开始-->
                                 <a-col :span="6" v-for="(olist, dIndex) in format_formRef[item.property_id]">
@@ -614,8 +638,8 @@ export default defineComponent({
   padding: 0;
 }
 .Add_shui_img{height: 90px;width: 100%;background-color: #fff;border: 1px silver dotted; border-radius: 4px;margin: 0 10px 0 0;float: left;text-align: center;}
-.Add_shui_img :hover{color: #2600ff;border:1px #2600ff dotted;border-radius: 4px;}
-.call_shui_img{height: 90px;width: 100%;background-color: #fff;border: 1px silver dotted; border-radius: 4px;margin: 0 10px 0 0;float: left;text-align: center;padding: 4px 0 0 0;}
+.Add_shui_img :hover{color: #2600ff;}
+.call_shui_img{height: 90px;width: 100%;background-color: #fff;border: 1px silver dotted; border-radius: 4px;margin: 0 10px 0 0;float: left;padding: 4px 0 0 4px;}
 .clear_shui_img{margin: 0 0 0 6px;}
  /*表单提示字体大小设置*/
 :deep(.ant-form-item-explain) {
