@@ -37,13 +37,13 @@
             <a-button
                 type="dashed"
                 size="small"
-                @click="console.log('属性')"
+                @click="FORMAT.get"
                 >获取属性</a-button>
             </a-space>
 
         </a-divider>
 
-        <a-form  :ref="form_ref" :model="format_formRef">
+        <a-form ref="form_ref" :model="format_formRef">
 
             <a-row  loading="true" :gutter="[16,6]">
                 

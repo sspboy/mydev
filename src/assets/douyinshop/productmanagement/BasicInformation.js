@@ -112,7 +112,6 @@ export const Basi = reactive({
         }catch(err){// 错误信息
 
             console.log(err)
-            
             tool.Fun_.message('info',err.errorFields[0].errors)
             throw err
         }

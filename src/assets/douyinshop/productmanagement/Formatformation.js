@@ -1,5 +1,5 @@
 // 发布商品 ======  商品属性方法
-import { reactive,ref } from "vue";
+import { reactive,ref,toRaw } from "vue";
 import { 
   PageproductRuleOcject,CATE,Pic_Fun
 } from '@/assets/douyinshop/productmanagement/Add';
@@ -107,7 +107,7 @@ export const FORMAT = reactive({
         })
 
         format.value = res.data.data.data;
-        console.log(format.value)
+        // console.log(format.value)
 
     },
 
@@ -219,20 +219,35 @@ export const FORMAT = reactive({
     },
 
     // 获取属性
-    get_format: ()=>{
+    get:async()=>{
 
-        var selected_mat = toRaw(CATE.format_formRef)// 选中的属性
-        var show_mat= toRaw(CATE.format.value)      // 当前展示的属性
-        var f_res_obj = {}
-        show_mat.forEach(obj => {
-            let property_id = obj.property_id;
-            if(selected_mat[property_id] !== undefined){
-                var result_list = CATE.de_format_detail(obj, selected_mat[property_id])
-                f_res_obj[property_id] = result_list
-            }
-        });
+        try{
 
-        return f_res_obj
+            await form_ref.value.validate().catch(err => {// 验证商品属性
+                err.formName = '商品属性'
+                throw err
+            })
+
+
+            var selected_mat = toRaw(format_formRef)// 选中的属性
+
+            var f_res_obj = {}
+            format.value.forEach(obj => {
+                let property_id = obj.property_id;
+                if(selected_mat[property_id] !== undefined){
+                    var result_list = FORMAT.de_format_detail(obj, selected_mat[property_id])
+                    f_res_obj[property_id] = result_list
+                }
+            });
+
+            console.log('获取属性结果',f_res_obj)
+
+        }catch(err){
+
+            tool.Fun_.message('info',err.errorFields[0].errors)
+
+
+        }
 
     },
 
@@ -557,6 +572,7 @@ export const Select_shuixi_Img = reactive({
             Select_shuixi_Img.category_property_pics = data[0].byte_url
             console.log('水洗标验证通过')
             return true
+
         }else{// 验证不通过
 
             Select_shuixi_Img.checkmsg = check_result_msg; // 验证图片提示语
@@ -580,13 +596,10 @@ export const Select_shuixi_Img = reactive({
 
         f_data_list.forEach(item=>{
 
-
             let available = item.property_pic_rule.available;   // 是否支持上传属性图
             let required = item.property_pic_rule.required;     // 属性图是否必填
 
             if(available && required){ // 必填=true
-
-                // console.log(item, item.property_name, '必填水洗标/吊牌的属性')
 
                 var result = {
                     "type":"true",
@@ -600,9 +613,7 @@ export const Select_shuixi_Img = reactive({
 
             }if(available===true && required===false){ // 非必填=false
 
-                console.log(item, item.property_name, '非必填')
-
-                var ressult = {
+                var result = {
                     "type":"false",
                     "msg":"支持填写吊牌/水洗标，但非必填",
                     "property_id":item.property_id,//属性id
@@ -610,21 +621,18 @@ export const Select_shuixi_Img = reactive({
                     "url":Select_shuixi_Img.category_property_pics// 素材图片地址
                 }
 
-                res_list.push(ressult)
+                res_list.push(result)
 
             }else{ // 不用填=返回None
 
                 // console.log(item, item.property_name, '不用填')
 
-                var ressult = {
-                    "type":"None",
-                    "msg":"不支持填写吊牌/水洗标"
-                }
-
             }
-        })
 
-        console.log(res_list)
+        })
+        
+        console.log('水洗标-吊牌-必填',res_list)
+
         return res_list
 
     }

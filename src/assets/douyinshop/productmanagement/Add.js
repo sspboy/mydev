@@ -1,8 +1,10 @@
 // 新建商品组件：方法调用
 import { ref,reactive,toRaw,computed,nextTick } from 'vue'
 // 引入数据对象
-import{BasiData,Basi}from '@/assets/douyinshop/productmanagement/BasicInformation'
-
+import{
+    BasiData,Basi,
+}from '@/assets/douyinshop/productmanagement/BasicInformation'
+import{Select_shuixi_Img}from '@/assets/douyinshop/productmanagement/Formatformation'
 
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as TABLE from '@/assets/JS_Model/TableOperate';
@@ -155,8 +157,11 @@ export const Pic_Fun = reactive({
 
         var pic = Pic_Fun.PicList;
         if(pic.length == 0){
+
             return false
+
         }else{
+
             var res_text = ''
             
             pic.forEach((obj,index)=>{
@@ -1261,6 +1266,9 @@ export class StockFun {
 }
 // 库存===============================结束
 
+
+
+
 // 描述详情 ===============================  开始
 export const Description = ref(undefined)
 // 描述详情 ===============================  结束
@@ -2028,17 +2036,20 @@ export class UploadProduct {
 
         try{
 
-            console.log('主图', toRaw(Pic_Fun.PicList))
+            console.log('主图', Pic_Fun.get())
 
             console.log('标题', toRaw(Pic_Fun.name))
 
             console.log('类目', toRaw(CATE.cate_value.value))
 
-            // 基础信息
+            // 验证基础信息
             await Basi.get().catch((err)=>{
                 err.formName = '基础信息'
                 throw err
             })
+
+            // 验证水洗标/吊牌
+            
 
 
             // 属性
@@ -2054,52 +2065,7 @@ export class UploadProduct {
 
 
 
-
-
-            // await CATE.form_ref.value.validate().catch(err => {// 验证商品属性
-            //     err.formName = '商品属性'
-            //     throw err
-            // })
-            // console.log('商品属性', toRaw(CATE.get_format()))
-
-
-
-            // 验证水洗标/吊牌===开始
-            // var category_pics_list = Select_shuixi_Img.get_img_url();
-            // var category_obj = {}
-            // console.log(category_pics_list) // 获取的属性吊牌/水洗标列表
-            // for (const item of category_pics_list) {
-
-            //     if(item.type){// true支持+必填
-
-            //         if(item.url === undefined || item.url === ''){
-
-            //             // tool.Fun_.message('error', item.property_name + '-吊牌/水洗标图片必填！')
-            //             // 终止外部 try 提示错误
-            //             throw new Error(item.property_name + '-吊牌/水洗标图片必填！')
-
-            //         }else{
-
-            //             // 提交格式
-            //             category_obj[item.property_id] =  {"urls": [item.url]}
-            //         }
-                    
-            //     }else{// false支持+非必填
-
-            //         if(item.url !== undefined && item.url !== ''){
-            //             category_obj[item.property_id] =  {"urls": [item.url]}
-            //         }
-
-            //     }
-            // }
-
-            // 上传数据对象：水洗标/吊牌赋值
-            // if(Object.keys(category_obj).length !== 0){ // 对象为空
-            //     product_data_obj.category_property_pics = category_obj
-            //     console.log('水洗标/吊牌', toRaw(category_obj))
-
-            // }
-            // 验证水洗标/吊牌===结束
+            
 
 
 
@@ -2127,19 +2093,17 @@ export class UploadProduct {
 
             // 商品资质验证==开始
 
-            console.log('发布到线上')
 
 
 
         }catch (error) {
             
-            // console.log('验证失败', error)
-            // tool.Fun_.message('error',error.formName + '-' +  error.errorFields[0]?.errors[0])
-            // tool.Fun_.message('error',error.formName + '-' +  error.errorFields[0]?.errors[0])
-            // 统一处理
             if (error.formName) {
+
                 tool.Fun_.message('error', `${error.formName}-${error.errorFields?.[0]?.errors?.[0]}`)
+
             } else {
+
                 // 水洗标/吊牌或其他自定义错误
                 tool.Fun_.message('error', error.message || '验证失败')
             }
