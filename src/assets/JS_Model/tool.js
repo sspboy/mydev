@@ -147,7 +147,7 @@ const API = new utils.A_Patch()// 请求接口
             }
             
             throw new Error('超过最大轮询次数');
-        }
+        },
         // 轮询的使用方法的使用 例子
         // try {
         //     const result = await tool.Fun_.polling('task-123', {
@@ -162,6 +162,19 @@ const API = new utils.A_Patch()// 请求接口
         // } catch (err) {
         //     console.error('轮询失败:', err.message);
         // }
+        /**
+         * 数组按value的required排序，必填靠前
+         * @param {Object} obj
+         * @returns {Object} 排序后的对象
+         */
+        sortObjByRequired:(obj)=> {
+            console.log('排序前',obj)
+            // slice复制数组，避免修改原数组
+            return [...obj].sort((a, b) => {
+                // 1在前，0在后； 1-0=1？反过来 b.required - a.required
+                return b.required - a.required;
+            });
+        }
     }
 
 

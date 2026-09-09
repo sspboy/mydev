@@ -5,21 +5,6 @@
 -->
  <template>
 
-    <!--当前完善信息提示 ===== 开始-->
-    <a-affix :style="{ position: 'absolute', top: '0px', right: '-220px'}">
-        <div style="width: 200px;height:500px;" >
-            <a-card title="信息完善度" class="font_size_12">
-                <template #extra><a href="#">more</a></template>
-                <p>白底图</p>
-                <p>主图视频</p>
-                <p>3:4长图</p>
-                <p>尺码模板</p>
-                <p>发货地址</p>
-            </a-card>
-        </div>
-    </a-affix>
-    <!--当前完善信息提示 ===== 结束-->
-
 
     <!-- 动态渲染异步组件--选择素材 -->
     <selectimg 

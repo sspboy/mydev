@@ -106,7 +106,9 @@ export const FORMAT = reactive({
 
         })
 
-        format.value = res.data.data.data;
+        // format.value = res.data.data.data;
+        format.value = tool.Fun_.sortObjByRequired(res.data.data.data)
+        console.log('属性结构数据',format.value)
         // console.log(format.value)
 
     },
@@ -232,10 +234,15 @@ export const FORMAT = reactive({
             var selected_mat = toRaw(format_formRef)// 选中的属性
 
             var f_res_obj = {}
+            
             format.value.forEach(obj => {
+                
                 let property_id = obj.property_id;
+                
                 if(selected_mat[property_id] !== undefined){
+                    
                     var result_list = FORMAT.de_format_detail(obj, selected_mat[property_id])
+
                     f_res_obj[property_id] = result_list
                 }
             });
@@ -249,6 +256,15 @@ export const FORMAT = reactive({
 
         }
 
+    },
+
+    // 获取面料
+    get_fabric:()=>{
+        format.value.forEach(obj => {
+            if(obj.property_id === 785){
+                console.log(obj.property_id,obj.property_name, obj,format_formRef[obj.property_id])
+            }
+        })
     },
 
     // 获取属性时候-转义属性格式：：提交上传商品
@@ -328,7 +344,7 @@ export const FORMAT = reactive({
 
     },
 
-        // 度量衡 多选-上传商品json-转义
+    // 度量衡 多选-上传商品json-转义
     de_m_v_m:(item, data)=>{
 
         // item参数参考值 data：获取值；

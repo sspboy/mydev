@@ -27,13 +27,13 @@
                 size="small"
                 @click="Select_shuixi_Img.get_img_url"
                 >获取吊牌</a-button>
-            
+
             <a-button
                 type="dashed"
                 size="small"
-                @click="console.log('面料')"
-                >获取面料材质</a-button>
-
+                @click="FORMAT.get_fabric"
+                >获取面料</a-button>
+            
             <a-button
                 type="dashed"
                 size="small"
@@ -564,9 +564,10 @@
     </div>
 
     <div 
-        v-else-if="format.length == 0"
+        v-else-if="format.length === 0"
     >
         <a-empty :image="simpleImage" class="font_size_12"/>
+
     </div>
     
 </template>
