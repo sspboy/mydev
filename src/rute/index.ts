@@ -288,7 +288,7 @@ const routes = [
         name: 'materialupload',
         component: () => import('../views/AppMarket/Material/materialupload.vue'),    // 视图文件
         meta:{
-            title:'图片去水印',
+            title:'素材上传',
         }
     },
     {

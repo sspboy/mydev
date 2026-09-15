@@ -17,16 +17,46 @@
         <!--左侧 菜单组件  结束-->
 
 
-        <a-layout-sider style="height: 100%;padding: 6px 4px 0 0;">
+        <!-- <a-layout-sider style="height: 100%;padding: 6px 4px 0 0;">
           <p>图片操作区域</p>
           <a-button type="">选择本地图片</a-button>
           <a-button type="">选择素材库图片</a-button>
-        </a-layout-sider>
+        </a-layout-sider> -->
 
 
         <a-layout-content class="content_border" >
 
-          <h1>素材上传</h1>          
+
+          <div style="margin: 16px auto;width: 340px;">
+
+            <div style="margin: 20px 0;">选择文件夹</div>
+
+
+            <a-upload-dragger
+              v-model:fileList="fileList"
+              name="file"
+              :multiple="true"
+              list-type="picture"
+              action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+              @change="handleChange"
+              @drop="handleDrop"
+            >
+              <p class="ant-upload-drag-icon">
+                <CloudUploadOutlined />
+              </p>
+              <p class="ant-upload-text">点击上传或拖住需要上传的素材文件</p>
+              <p class="font_size_12">
+                支持单个或批量上传 严禁上传公司数据或其他品牌文件
+              </p>
+            </a-upload-dragger>
+          </div>
+
+        
+          <div>
+            <a-button type="primary">上传</a-button>
+            <a-button type="dashed">重置</a-button>
+          </div>
+
 
         </a-layout-content>
 
@@ -38,6 +68,9 @@
 <script>
 import { computed,ref,reactive,onMounted,h,onUnmounted,defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex'
+import { CloudUploadOutlined} from '@ant-design/icons-vue';
+
+
 // 网络请求工具引用
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -56,6 +89,7 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
+    CloudUploadOutlined
   },
   props: {
     data: { type: Object },
@@ -82,39 +116,33 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
-        // 列表信息
-        datalist:[],
-        total_number:0,     // 内容总数
-        List_conditions:ref({
-            page:1
-        })
+
     })
 
+    // 限制上传文件图片格式jpg、png、jpeg、gif
+    // 限制上传图片文件大小，不超过5MB
+    // 上传图片数量限制最多20张
+    // 保存图片上传记录，支持图片上传结果可查询、上传成功、上传失败、图片上传到素材库后可审核，支持查看审核状态；
 
-    const current = ref(0);
-
-    const steps = [
-      { title: '基础信息',  content: 'First-content' },
-      { title: '商品属性', content: 'Second-content' },
-      { title: '规格信息',   content: 'Last-content' },
-      { title: '库存发货',   content: 'Last-content' },
-      { title: '描述详情',   content: 'Last-content' },
-      { title: '资质规则',   content: 'Last-content' },
-    ];
+    // 首先上传到oss返回名称以及url
+    // 批量上传到抖店素材库，返回素材id以及url
 
 
-    // 用 computed 更语义化
-    const items = computed(() => 
-      steps.map(item => ({ key: item.title, title: item.title }))
-    );
-
-    const next = () => {
-      if (current.value < steps.length - 1) current.value++;
+    const fileList = ref([]);
+    const handleChange = info => {
+      const status = info.file.status;
+      if (status !== 'uploading') {
+        console.log(info.file, info.fileList);
+      }
+      if (status === 'done') {
+        message.success(`${info.file.name} file uploaded successfully.`);
+      } else if (status === 'error') {
+        message.error(`${info.file.name} file upload failed.`);
+      }
     };
-
-    const prev = () => {
-      if (current.value > 0) current.value--;
-    };
+    function handleDrop(e) {
+      console.log(e);
+    }
 
 
 
@@ -123,40 +151,10 @@ export default {
     return {
       PAGEDATA,
       store,
-      current,steps,items,next,prev
+      fileList,handleChange,handleDrop
     };
   }
 }
 </script>
 <style scoped>
-.steps-content {
-  margin-top: 16px;
-  border: 1px dashed #e9e9e9;
-  border-radius: 6px;
-  background-color: #fafafa;
-  min-height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.steps-action {
-  margin-top: 24px;
-  text-align: center;
-}
-
-/* 切换动画 */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-[data-theme='dark'] .steps-content {
-  background-color: #2f2f2f;
-  border-color: #404040;
-}
 </style>
