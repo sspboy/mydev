@@ -149,7 +149,7 @@ export class A_Patch{
         },
         // 上传商品图片
         upload:{
-            "product_img":"api/douyin/material/uploadproductimage" 
+            "product_img":"api/douyin/material/uploadproductimage",
         },
         // 抖音商品
         dou_product:{
@@ -216,7 +216,8 @@ export class A_Patch{
         oss:{
             "CreateWhiteImage":"api/oss/whitebg", // 创建白底图
             "CreatePicVideo":"api/oss/createvideo", // 创建ppt视频video任务
-            "SelectTaskProgress":"api/oss/selecttaskprogress"// 查询视频任务进度(视频url)
+            "SelectTaskProgress":"api/oss/selecttaskprogress",// 查询视频任务进度(视频url)
+            "UploadImage":"api/oss/uploadImage"// 上传图片oss/uploadImage
         }
     }
 }

@@ -27,7 +27,7 @@
         <a-layout-content class="content_border" >
 
 
-          <div style="margin: 16px auto;width: 340px;">
+          <div style="margin: 16px auto;width: 440px;">
 
             <div style="margin: 20px 0;">选择文件夹</div>
 
@@ -35,26 +35,35 @@
             <a-upload-dragger
               v-model:fileList="fileList"
               name="file"
+              :disabled="OSSUPLOAD.uploaddragger_stats"
+              :max-count="2"
               :multiple="true"
+              :before-upload="OSSUPLOAD.beforeUpload"
               list-type="picture"
-              action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-              @change="handleChange"
-              @drop="handleDrop"
+              :progress="OSSUPLOAD.progress"
+              action="http://127.0.0.1:5000/oss/uploadImage"
+              @change="OSSUPLOAD.handleChange"
+              @drop="OSSUPLOAD.handleDrop"
             >
-              <p class="ant-upload-drag-icon">
+              <p class="ant-upload-drag-icon" style="font-size: 32px;margin-top: 20px;">
                 <CloudUploadOutlined />
               </p>
               <p class="ant-upload-text">点击上传或拖住需要上传的素材文件</p>
               <p class="font_size_12">
                 支持单个或批量上传 严禁上传公司数据或其他品牌文件
               </p>
+              <p class="font_size_12">上传文件数量最大支持20个</p>
+              <p class="font_size_12">单个文件上传大小不超过5MB</p>
+              <p class="font_size_12">图片支持格式：jpg、png、jpeg、gif</p>
             </a-upload-dragger>
           </div>
 
         
-          <div>
+          <div style="margin: 20px auto;width: 340px;text-align: center;">
+            <a-space>
             <a-button type="primary">上传</a-button>
-            <a-button type="dashed">重置</a-button>
+            <a-button type="dashed" @click="OSSUPLOAD.reset">重置</a-button>
+          </a-space>
           </div>
 
 
@@ -123,26 +132,99 @@ export default {
     // 限制上传图片文件大小，不超过5MB
     // 上传图片数量限制最多20张
     // 保存图片上传记录，支持图片上传结果可查询、上传成功、上传失败、图片上传到素材库后可审核，支持查看审核状态；
-
     // 首先上传到oss返回名称以及url
     // 批量上传到抖店素材库，返回素材id以及url
 
 
+
+
     const fileList = ref([]);
-    const handleChange = info => {
-      const status = info.file.status;
-      if (status !== 'uploading') {
-        console.log(info.file, info.fileList);
+
+    // 方法
+    const OSSUPLOAD = reactive({
+
+      uploaddragger_stats:true,
+
+      // 上传文件改变时的状态
+      handleChange: info => {
+
+        // 上传文件夹是否为空
+        
+        if(true){
+
+          tool.Fun_.message('error','上传文件夹不能为空，请选择文件夹！');
+          
+          return
+
+        }
+        
+        const status = info.file.status;
+
+        console.log('handleChange',info.file.originFileObj);
+
+        // if (status !== 'uploading') {
+          
+        //   console.log(info.file, info.fileList);
+
+        // }
+        
+        if (status === 'done') {
+        
+          console.log('success',info.file);
+
+        } else if (status === 'error') {
+          
+          console.log('error',`${info.file.name} file upload failed.`);
+        
+        }
+
+      },
+      // 当文件被拖入上传区域时执行的回调功能
+      handleDrop:(e)=> {
+        console.log(e);
+      },
+
+      // 上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。:判断文件大小、文件格式
+      beforeUpload:file => {
+        
+
+
+        // console.log('beforeUpload',file);
+
+        const isPNG = file.type === 'image/png';
+        // console.log(!isPNG);
+
+        if (!isPNG) {
+
+          console.log('上传格式不支持',file.name);
+
+        }
+
+        return isPNG || Upload.LIST_IGNORE;
+      
+      },
+      // 重置
+      reset:()=>{
+        fileList.value.length = 0;
+      },
+
+      // 进度条样式
+      progress:{
+        strokeColor: {
+          '0%': '#108ee9',
+          '100%': '#87d068',
+        },
+        strokeWidth: 3,
+        format: percent => `${parseFloat(percent.toFixed(2))}%`,
+        class: 'test',
+
       }
-      if (status === 'done') {
-        message.success(`${info.file.name} file uploaded successfully.`);
-      } else if (status === 'error') {
-        message.error(`${info.file.name} file upload failed.`);
-      }
-    };
-    function handleDrop(e) {
-      console.log(e);
-    }
+
+
+    })
+
+    
+    
 
 
 
@@ -151,7 +233,9 @@ export default {
     return {
       PAGEDATA,
       store,
-      fileList,handleChange,handleDrop
+      OSSUPLOAD,
+      fileList,
+      API,
     };
   }
 }
