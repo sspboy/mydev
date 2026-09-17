@@ -665,7 +665,7 @@ setup(props,ctx) {
 
         title:'素材列表',
         menudata:{      // 菜单选中配置
-            'key':'115',
+            'key':'116',
             'openKeys':'cloudstorage',
             },
         loading:true,         // 列表load状态

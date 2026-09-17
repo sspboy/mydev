@@ -303,7 +303,7 @@ export default {
             title: '回收站',
             innerHeight: ref(window.innerHeight - 180),
             menudata: {
-                'key': '116',
+                'key': '123',
                 'openKeys': 'cloudstorage',
             },
             loading: true,

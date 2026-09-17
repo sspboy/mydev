@@ -26,10 +26,24 @@
 
         <a-layout-content class="content_border" >
 
-
           <div style="margin: 16px auto;width: 440px;">
 
-            <div style="margin: 20px 0;">选择文件夹</div>
+            <!--选择素材文件夹-->
+            <div style="margin: 20px 0;">
+              
+              <p>选择素材文件夹</p>
+              
+              <a-cascader
+                    v-model:value="OSSUPLOAD.folderId"
+                    :options="netImageFolderOptions"
+                    :load-data="OSSUPLOAD.loadNetImageFolder"
+                    placeholder="请选择素材文件夹"
+                    style="width: 100%;"
+                    @change="OSSUPLOAD.changfile"
+                    change-on-select
+                />
+            
+              </div>
 
 
             <a-upload-dragger
@@ -61,8 +75,8 @@
         
           <div style="margin: 20px auto;width: 340px;text-align: center;">
             <a-space>
-            <a-button type="primary">上传</a-button>
-            <a-button type="dashed" @click="OSSUPLOAD.reset">重置</a-button>
+            <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
+            <!-- <a-button type="dashed" @click="OSSUPLOAD.reset">查看记录</a-button> -->
           </a-space>
           </div>
 
@@ -119,7 +133,7 @@ export default {
         title:'素材上传',
         innerHeight: ref(window.innerHeight - 180), // 初始化列表高度
         menudata:{       // 菜单选中配置
-            'key':'123',
+            'key':'115',
             'openKeys':'cloudstorage',
             },
         loading:true,         // 列表load状态
@@ -138,41 +152,32 @@ export default {
 
 
 
-    const fileList = ref([]);
+    const fileList = ref([]); // 上传文件列表
+
 
     // 方法
     const OSSUPLOAD = reactive({
 
-      uploaddragger_stats:true,
+      uploaddragger_stats:true, // 上传图片禁用状态
 
       // 上传文件改变时的状态
       handleChange: info => {
-
-        // 上传文件夹是否为空
-        
-        if(true){
-
-          tool.Fun_.message('error','上传文件夹不能为空，请选择文件夹！');
-          
-          return
-
-        }
         
         const status = info.file.status;
 
         console.log('handleChange',info.file.originFileObj);
 
-        // if (status !== 'uploading') {
+        if (status !== 'uploading') { // 上传中
           
-        //   console.log(info.file, info.fileList);
+          console.log(info.file, info.fileList);
 
-        // }
+        }
         
-        if (status === 'done') {
+        if (status === 'done') { // 上传成功
         
           console.log('success',info.file);
 
-        } else if (status === 'error') {
+        } else if (status === 'error') { // 上传失败
           
           console.log('error',`${info.file.name} file upload failed.`);
         
@@ -181,7 +186,9 @@ export default {
       },
       // 当文件被拖入上传区域时执行的回调功能
       handleDrop:(e)=> {
+        
         console.log(e);
+
       },
 
       // 上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。:判断文件大小、文件格式
@@ -203,6 +210,7 @@ export default {
         return isPNG || Upload.LIST_IGNORE;
       
       },
+
       // 重置
       reset:()=>{
         fileList.value.length = 0;
@@ -218,7 +226,132 @@ export default {
         format: percent => `${parseFloat(percent.toFixed(2))}%`,
         class: 'test',
 
-      }
+      },
+
+      // 选择上传的素材文件夹id
+      folderId: [],
+
+      // 将 treeData 转换为 Cascader 选项
+      convertTreeToCascader:(nodes) => {
+         if (!nodes || nodes.length === 0) return [];
+         return nodes.map(node => ({
+            value: String(node.key),
+            label: node.title,
+            isLeaf: node.isLeaf,
+            children: node.children ? convertTreeToCascader(node.children) : undefined
+         }));
+      },
+
+      // 异步加载联级选择器子文件夹
+      loadNetImageFolder:(selectedOptions) => {
+        
+         const targetOption = selectedOptions[selectedOptions.length - 1];
+
+         targetOption.loading = true;
+         
+         const folderId = targetOption.value;
+         
+         console.log(folderId)
+
+         tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
+
+            "folder_id": folderId,
+            "page_num": 1,
+            "page_size": 100
+
+         }).then((res) => {
+            
+            const child_folder_list = res.data.data.folder_info.child_folder;
+            
+            if (child_folder_list.length > 0) {
+                  targetOption.children = child_folder_list.map(obj => ({
+                     value: String(obj.folder_id),
+                     label: obj.folder_name,
+                     isLeaf: true
+                  }));
+                  
+                  // 检查子文件夹是否还有子文件夹
+                  const checks = targetOption.children.map(child => {
+                     return tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
+                        "folder_id": child.value,
+                        "page_num": 1,
+                        "page_size": 10
+                     }).then((childRes) => {
+                        const grandChildren = childRes.data.data.folder_info.child_folder;
+                        child.isLeaf = grandChildren.length === 0;
+                     });
+                  });
+                  
+                  Promise.all(checks).then(() => {
+                     targetOption.loading = false;
+                     netImageFolderOptions.value = [...netImageFolderOptions.value];
+                  });
+            } else {
+                  targetOption.isLeaf = true;
+                  targetOption.loading = false;
+                  netImageFolderOptions.value = [...netImageFolderOptions.value];
+            }
+         });
+      },
+
+      // 文件夹-选择器-change事件
+      changfile:()=>{
+
+        console.log('选择的文件夹id', OSSUPLOAD.folderId);
+
+        if(OSSUPLOAD.folderId === undefined){ // 文件夹为空
+          OSSUPLOAD.uploaddragger_stats = true; // 禁用上传
+        }else if(OSSUPLOAD.folderId.length > 0){// 文件夹不为空
+          OSSUPLOAD.uploaddragger_stats = false; // 启用上传
+        }
+
+      },
+
+      // 单张上传图片type=文件类型；f_id=文件夹id；url=文件网络地址；m_name=文件名称；
+      uploadmaterial:(type,f_id,url,m_name)=>{
+
+        // 判断类型
+
+        // 图片上传
+
+        axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
+            "folder_id":"73112553900749130501507",
+            "url": "https://gw.alicdn.com/bao/uploaded/i3/3342195080/O1CN01JdzQ2m1nOgp1B8hpU_!!3342195080.jpg",
+            "material_name":"test"
+        })
+
+        // 视频上传
+
+        
+      },
+      // 视频上传
+
+    })
+
+
+    // 联级选择器文件夹选项-初始默认值
+    const netImageFolderOptions = ref([{
+      value: '0',
+      label: '素材库',
+      isLeaf: false,
+      children: OSSUPLOAD.convertTreeToCascader([])
+    }]);// 联级选择器文件夹选项
+    
+
+    // 素材上传记录方法
+    const MATERIALUPLOADRECORD = reactive({
+      
+      // 素材上传记录
+      upload_record:[],
+
+      // 素材审核状态
+      audit_status:[],
+
+      // 保存上传记录到redis
+
+      // 查询素材上传记录
+
+      // 查询素材审核状态
 
 
     })
@@ -236,6 +369,7 @@ export default {
       OSSUPLOAD,
       fileList,
       API,
+      netImageFolderOptions
     };
   }
 }
