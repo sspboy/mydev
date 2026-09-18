@@ -308,19 +308,30 @@ export default {
       },
 
       // 单张上传图片type=文件类型；f_id=文件夹id；url=文件网络地址；m_name=文件名称；
-      uploadmaterial:(type,f_id,url,m_name)=>{
+      uploadmaterial:(type, f_id, url, m_name)=>{
 
-        // 判断类型
+        if(type === 'video'){// 视频类型
 
-        // 图片上传
+          // 图片上传
 
-        axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
-            "folder_id":"73112553900749130501507",
-            "url": "https://gw.alicdn.com/bao/uploaded/i3/3342195080/O1CN01JdzQ2m1nOgp1B8hpU_!!3342195080.jpg",
-            "material_name":"test"
-        })
+          axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
+              "folder_id":"73112553900749130501507",
+              "url": "https://gw.alicdn.com/bao/uploaded/i3/3342195080/O1CN01JdzQ2m1nOgp1B8hpU_!!3342195080.jpg",
+              "material_name":"test"
+          })
 
-        // 视频上传
+          return ''
+
+        }else if(type === 'image'){// 图片类型
+          
+          // 视频上传
+
+          return ''
+          
+        }
+
+        
+        
 
         
       },
