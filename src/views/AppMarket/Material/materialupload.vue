@@ -50,7 +50,7 @@
               v-model:fileList="fileList"
               name="file"
               :disabled="OSSUPLOAD.uploaddragger_stats"
-              :max-count="2"
+              :max-count="10"
               :multiple="true"
               :before-upload="OSSUPLOAD.beforeUpload"
               list-type="picture"
@@ -69,11 +69,61 @@
               <p class="font_size_12">上传文件数量最大支持20个</p>
               <p class="font_size_12">单个文件上传大小不超过5MB</p>
               <p class="font_size_12">图片支持格式：jpg、png、jpeg、gif</p>
+
+              <!--自定义列表样式-->
+              <template #itemRender="{ file, actions }">
+                
+                <div style="border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 40px;">
+                  <a-row>
+                    <a-col :span="2">
+                      <!--上传预览图片-->
+                      <div style="width: 30px;height: 30px;">
+                        <img :src="file.thumbUrl" width="30" style="border-radius: 4px;">
+                      </div>
+                    </a-col>
+                    <a-col :span="20">
+
+                      <!--文件名称-->
+                      <a :style="file.status === 'error' ? 'color: red' : ''">{{ file.name }}</a>
+                      {{ file.status }}
+                      <!--上传状态 上传中、成功、失败、失败原因：格式不符合、文件大小不符-->
+                      <template v-if="file.status === 'false'">
+                        <a-tag>上传格式不符合</a-tag>
+                      </template>
+
+                      <template v-else-if="file.status === 'done'">
+                        <a-tag>上传成功</a-tag>
+                      </template>
+
+                      <template v-else-if="file.status === 'error'">
+                        
+                      </template>
+
+
+
+
+                      <!-- <span>{{ fileList }}</span> -->
+
+                    </a-col>
+                    <a-col :span="2">
+                      <!--操作状态 删除 下载 预览-->
+                      <a-space>
+                        <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a>
+                        <a href="javascript:;" @click="actions.remove"><DeleteOutlined /></a>
+                      </a-space>
+                    </a-col>
+                  </a-row>
+                  
+
+                  
+                </div>
+              </template>
+
             </a-upload-dragger>
           </div>
 
         
-          <div style="margin: 20px auto;width: 340px;text-align: center;">
+          <div style="margin: 20px auto;width: 340px;text-align: center; clear: both;">
             <a-space>
             <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
             <!-- <a-button type="dashed" @click="OSSUPLOAD.reset">查看记录</a-button> -->
@@ -91,7 +141,7 @@
 <script>
 import { computed,ref,reactive,onMounted,h,onUnmounted,defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex'
-import { CloudUploadOutlined} from '@ant-design/icons-vue';
+import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined} from '@ant-design/icons-vue';
 
 
 // 网络请求工具引用
@@ -112,7 +162,7 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
-    CloudUploadOutlined
+    CloudUploadOutlined,DeleteOutlined,DownloadOutlined
   },
   props: {
     data: { type: Object },
@@ -175,11 +225,11 @@ export default {
         
         if (status === 'done') { // 上传成功
         
-          console.log('success',info.file);
+          console.log('上传成功',info.file);
 
         } else if (status === 'error') { // 上传失败
           
-          console.log('error',`${info.file.name} file upload failed.`);
+          console.log('上传失败',`${info.file.name} file upload failed.`);
         
         }
 
@@ -202,7 +252,7 @@ export default {
         // console.log(!isPNG);
 
         if (!isPNG) {
-
+          file.status = 'false'
           console.log('上传格式不支持',file.name);
 
         }
@@ -251,7 +301,7 @@ export default {
          
          const folderId = targetOption.value;
          
-         console.log(folderId)
+        //  console.log(folderId)
 
          tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
 
@@ -300,9 +350,9 @@ export default {
         console.log('选择的文件夹id', OSSUPLOAD.folderId);
 
         if(OSSUPLOAD.folderId === undefined){ // 文件夹为空
-          OSSUPLOAD.uploaddragger_stats = true; // 禁用上传
+          OSSUPLOAD.uploaddragger_stats = true; // 禁用上传拖拽
         }else if(OSSUPLOAD.folderId.length > 0){// 文件夹不为空
-          OSSUPLOAD.uploaddragger_stats = false; // 启用上传
+          OSSUPLOAD.uploaddragger_stats = false; // 启用上传拖拽
         }
 
       },
