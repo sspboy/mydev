@@ -280,9 +280,9 @@
             </a-tag>
             <div style="float: left;">
               <h3 style="color: #f53e3e;margin: 4px 0 2px 0;"><ClearOutlined />-超限期低效品清理</h3>
-              商品超过建议期限 将自动下架<a @click="router.push('/inefficient')" class="font_size_12"> 去查看>></a>
+              超过建议期限将自动下架<a @click="router.push('/inefficient')" class="font_size_12"> 去查看>></a>
               <p style="margin: 2px 0 0 0;">
-                预计下架获取收益
+                预计下架收益
                 <span  style="padding: 0 3px;background-color: #ffece8;color: #f53e3e;border-radius: 4px;">
                   {{ Get_Offline_Product_List.force_offline_total_exposure_lower_cnt }}-{{ Get_Offline_Product_List.force_offline_total_exposure_upper_cnt }}次曝光
                 </span>

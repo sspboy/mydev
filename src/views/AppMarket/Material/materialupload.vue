@@ -73,32 +73,53 @@
               <!--自定义列表样式-->
               <template #itemRender="{ file, actions }">
                 
-                <div style="border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 40px;">
+                <div style="border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 50px;">
                   <a-row>
-                    <a-col :span="2">
+                    
+                    <a-col :span="3">
                       <!--上传预览图片-->
-                      <div style="width: 30px;height: 30px;">
-                        <img :src="file.thumbUrl" width="30" style="border-radius: 4px;">
+                      <div style="width: 40px;height: 40px;">
+                        <img :src="file.thumbUrl" width="100%" style="border-radius: 4px;">
                       </div>
                     </a-col>
-                    <a-col :span="20">
+
+                    <a-col :span="19" style="padding: 4px 0 0 0;">
 
                       <!--文件名称-->
-                      <a :style="file.status === 'error' ? 'color: red' : ''">{{ file.name }}</a>
+                      <p style="width: 100px;overflow: hidden;margin: 0;float: left;background-color: aliceblue;margin-right: 20px;">
+                        <a :style="file.status === 'error' ? 'color: red' : ''">{{ file.name }}sdfsdfsdsfsfsdfwqeqeqeqswqs</a>
+                      </p>
+                      
                       {{ file.status }}
+                      
                       <!--上传状态 上传中、成功、失败、失败原因：格式不符合、文件大小不符-->
                       <template v-if="file.status === 'false'">
-                        <a-tag>上传格式不符合</a-tag>
+                        上传失败：
+                        <CloseCircleOutlined style="color:red" />
+                        格式不符合
                       </template>
 
+                      <template v-else-if="file.status==='bba'">
+                        <a-tag>文件大小不符合</a-tag>
+                      </template>
+
+                      <!--上传完毕的情况-->
                       <template v-else-if="file.status === 'done'">
-                        <a-tag>上传成功</a-tag>
+                        上传成功
                       </template>
 
+                      <!--上传出错的情况-->
                       <template v-else-if="file.status === 'error'">
-                        
+                          
                       </template>
 
+                      <!--进度条-->
+                        <a-progress
+                            :percent="file.percent || 0"
+                            size="small"
+                            style="width: 120;margin-right:8px;"
+                            showInfo="false"
+                          />
 
 
 
@@ -141,7 +162,7 @@
 <script>
 import { computed,ref,reactive,onMounted,h,onUnmounted,defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex'
-import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined} from '@ant-design/icons-vue';
+import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined} from '@ant-design/icons-vue';
 
 
 // 网络请求工具引用
@@ -162,7 +183,7 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
-    CloudUploadOutlined,DeleteOutlined,DownloadOutlined
+    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined
   },
   props: {
     data: { type: Object },
