@@ -73,34 +73,35 @@
               <!--自定义列表样式-->
               <template #itemRender="{ file, actions }">
                 
-                <div style="border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 50px;">
+                <div class="res_list">
+
                   <a-row>
-                    
-                    <a-col :span="3">
-                      <!--上传预览图片-->
+
+                    <!--上传预览图片 开始-->
+                    <a-col :span="3">  
                       <div style="width: 40px;height: 40px;">
                         <img :src="file.thumbUrl" width="100%" style="border-radius: 4px;">
                       </div>
                     </a-col>
+                    <!--上传预览图片 结束-->
 
-                    <a-col :span="19" style="padding: 4px 0 0 0;">
 
+                    <a-col :span="18" style="padding: 4px 0 0 0;">
                       <!--文件名称-->
-                      <p style="width: 100px;overflow: hidden;margin: 0;float: left;background-color: aliceblue;margin-right: 20px;">
-                        <a :style="file.status === 'error' ? 'color: red' : ''">{{ file.name }}sdfsdfsdsfsfsdfwqeqeqeqswqs</a>
+                      <p class="res_list_title">
+                        <a-tooltip>
+                        <template #title>{{ file.name }}</template>
+                        <a :style="file.status === 'error' ? 'color: red' : ''" >{{ file.name }}</a>
+                        </a-tooltip>
                       </p>
-                      
-                      {{ file.status }}
-                      
+                                            
                       <!--上传状态 上传中、成功、失败、失败原因：格式不符合、文件大小不符-->
                       <template v-if="file.status === 'false'">
-                        上传失败：
-                        <CloseCircleOutlined style="color:red" />
-                        格式不符合
+                        <CloseCircleOutlined style="color:red" />上传失败-文件格式不符合
                       </template>
 
                       <template v-else-if="file.status==='bba'">
-                        <a-tag>文件大小不符合</a-tag>
+                        <CloseCircleOutlined style="color:red" />上传失败-文件大小不符合
                       </template>
 
                       <!--上传完毕的情况-->
@@ -110,25 +111,23 @@
 
                       <!--上传出错的情况-->
                       <template v-else-if="file.status === 'error'">
-                          
+                        <CloseCircleOutlined style="color:red" />上传失败
                       </template>
 
                       <!--进度条-->
                         <a-progress
                             :percent="file.percent || 0"
                             size="small"
-                            style="width: 120;margin-right:8px;"
-                            showInfo="false"
+                            style="width: 120;"
+                            :showInfo="false"
                           />
-
-
 
                       <!-- <span>{{ fileList }}</span> -->
 
                     </a-col>
-                    <a-col :span="2">
+                    <a-col :span="3" style="padding: 12px 0 0 0;text-align: center;">
                       <!--操作状态 删除 下载 预览-->
-                      <a-space>
+                      <a-space >
                         <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a>
                         <a href="javascript:;" @click="actions.remove"><DeleteOutlined /></a>
                       </a-space>
@@ -147,7 +146,7 @@
           <div style="margin: 20px auto;width: 340px;text-align: center; clear: both;">
             <a-space>
             <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
-            <!-- <a-button type="dashed" @click="OSSUPLOAD.reset">查看记录</a-button> -->
+            <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
           </a-space>
           </div>
 
@@ -156,6 +155,50 @@
 
       </a-layout>
   </a-layout>
+
+
+  <!--上传记录 开始-->
+  <a-drawer
+    v-model:open="PAGEDATA.open"
+    class="custom-class"
+    root-class-name="root-class-name"
+    :root-style="{ color: 'blue' }"
+    width="400"
+    style="color: #999;"
+    title="上传历史记录"
+    placement="right"
+  >
+    <a-list item-layout="horizontal" :data-source="PAGEDATA.listdata">
+    <template #renderItem="{ item }">
+
+      <a-list-item>
+        <template #extra>
+          <a><img
+            width="50"
+            alt="logo"
+            src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png"
+          /></a>
+        </template>
+        <a-list-item-meta
+          description="Ant Design, a design language for background applications, is refined by Ant UED Team"
+        >
+          <template #title>
+            <a href="https://www.antdv.com/">{{ item.title }}</a>
+          </template>
+ 
+        </a-list-item-meta>
+      </a-list-item>
+    </template>
+  </a-list>
+
+  <a-layout-footer class="footerStyle">
+
+    <a-button type="dashed">点击加载更多</a-button>
+  
+  </a-layout-footer>
+  
+  </a-drawer>
+  <!--上传记录 结束-->
 
 </template>
 
@@ -210,11 +253,34 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
+        
+        open:false,// 上传记录抽屉状态
+        changelogo:()=>{
+          PAGEDATA.open=true;
+        },
+        listdata:[
+          {
+            title: '图片名称',
+            des:'描述',
+            createtime:'20206-01-12 12:12:12',
+            status:'上传成功',
+            m_id:'素材id'
+
+          },
+          {
+            title: 'Ant Design Title 2',
+          },
+          {
+            title: 'Ant Design Title 3',
+          },
+          {
+            title: 'Ant Design Title 4',
+          },
+        ]
 
     })
 
-    // 限制上传文件图片格式jpg、png、jpeg、gif
-    // 限制上传图片文件大小，不超过5MB
+
     // 上传图片数量限制最多20张
     // 保存图片上传记录，支持图片上传结果可查询、上传成功、上传失败、图片上传到素材库后可审核，支持查看审核状态；
     // 首先上传到oss返回名称以及url
@@ -265,12 +331,13 @@ export default {
       // 上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。:判断文件大小、文件格式
       beforeUpload:file => {
         
-
-
         // console.log('beforeUpload',file);
-
-        const isPNG = file.type === 'image/png';
+        const isPNG = file.type === 'image/png'; // 上传格式验证
         // console.log(!isPNG);
+        // 上传文件大小验证
+        // 限制上传文件图片格式jpg、png、jpeg、gif
+        // 限制上传图片文件大小，不超过5MB
+
 
         if (!isPNG) {
           file.status = 'false'
@@ -457,4 +524,8 @@ export default {
 }
 </script>
 <style scoped>
+.res_list{border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 50px;}
+.res_list_title{width: 100px;overflow: hidden;margin: 0;float: left;margin-right: 20px;}
+.footerStyle{text-align: center;background-color: #fff;padding: 0;margin-top: 20px;}
+
 </style>
