@@ -31,7 +31,7 @@
             <!--选择素材文件夹-->
             <div style="margin: 20px 0;">
               
-              <p>选择素材文件夹</p>
+              <p class="font_size_12">请选择素材文件夹-<span style="color: red;">必填</span></p>
               
               <a-cascader
                     v-model:value="OSSUPLOAD.folderId"
@@ -96,11 +96,11 @@
                       </p>
                                             
                       <!--上传状态 上传中、成功、失败、失败原因：格式不符合、文件大小不符-->
-                      <template v-if="file.status === 'false'">
+                      <template v-if="file.status === 'type_error'">
                         <CloseCircleOutlined style="color:red" />上传失败-文件格式不符合
                       </template>
 
-                      <template v-else-if="file.status==='bba'">
+                      <template v-else-if="file.status==='size_error'">
                         <CloseCircleOutlined style="color:red" />上传失败-文件大小不符合
                       </template>
 
@@ -128,7 +128,7 @@
                     <a-col :span="3" style="padding: 12px 0 0 0;text-align: center;">
                       <!--操作状态 删除 下载 预览-->
                       <a-space >
-                        <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a>
+                        <!-- <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a> -->
                         <a href="javascript:;" @click="actions.remove"><DeleteOutlined /></a>
                       </a-space>
                     </a-col>
@@ -172,28 +172,30 @@
     <template #renderItem="{ item }">
 
       <a-list-item>
+
         <template #extra>
-          <a><img
+          <a>
+            <img
             width="50"
             alt="logo"
             src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png"
           /></a>
         </template>
-        <a-list-item-meta
-          description="Ant Design, a design language for background applications, is refined by Ant UED Team"
-        >
-          <template #title>
-            <a href="https://www.antdv.com/">{{ item.title }}</a>
-          </template>
- 
-        </a-list-item-meta>
+
+        <div class="m_info">
+          <p>{{ item.title }}</p>
+          <p>上传日期：2026-12-12 12:12:12</p>
+          <p>文件大小：10231MB 上传成功</p>
+        </div>
+
       </a-list-item>
+      
     </template>
   </a-list>
 
   <a-layout-footer class="footerStyle">
 
-    <a-button type="dashed">点击加载更多</a-button>
+    <a-button type="dashed" @click="PAGEDATA.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
   
   </a-layout-footer>
   
@@ -244,6 +246,7 @@ export default {
     };
 
     const PAGEDATA = reactive({
+
         title:'素材上传',
         innerHeight: ref(window.innerHeight - 180), // 初始化列表高度
         menudata:{       // 菜单选中配置
@@ -253,14 +256,22 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
-        
-        open:false,// 上传记录抽屉状态
-        changelogo:()=>{
+        // 上传记录抽屉状态
+        open:false,
+        load_status:false,// 加载按钮状态
+        changelogo:()=>{// 开启抽屉查看历史记录
           PAGEDATA.open=true;
+        },
+        // 加载更多按钮
+        loadfun:()=>{
+          PAGEDATA.load_status = true;
+          setTimeout(() => {
+            PAGEDATA.load_status = false;
+          }, 3000);
         },
         listdata:[
           {
-            title: '图片名称',
+            title: '图片名称-上传成功',
             des:'描述',
             createtime:'20206-01-12 12:12:12',
             status:'上传成功',
@@ -268,10 +279,10 @@ export default {
 
           },
           {
-            title: 'Ant Design Title 2',
+            title: '图片名称-上传失败',
           },
           {
-            title: 'Ant Design Title 3',
+            title: '图片名称-上传ing...',
           },
           {
             title: 'Ant Design Title 4',
@@ -331,20 +342,22 @@ export default {
       // 上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。:判断文件大小、文件格式
       beforeUpload:file => {
         
-        // console.log('beforeUpload',file);
+        console.log('beforeUpload',file);
+
+        // 限制上传文件图片格式jpg、png、jpeg、gif、MP4
         const isPNG = file.type === 'image/png'; // 上传格式验证
-        // console.log(!isPNG);
-        // 上传文件大小验证
-        // 限制上传文件图片格式jpg、png、jpeg、gif
-        // 限制上传图片文件大小，不超过5MB
-
-
         if (!isPNG) {
-          file.status = 'false'
-          console.log('上传格式不支持',file.name);
-
+          file.status = 'type_error';// 上传文件格式不符合 
+          console.log('上传格式不支持');
         }
-
+                
+        // 限制上传图片文件大小，不超过5MB
+        const size = file.size/1048576; // kb 1,048,576字节=1mb
+        console.log(size.toFixed(2)) // 小数点后2两位
+        if(size.toFixed(2) > 5){
+          file.status = 'size_error';// 大小超出限制u
+        }
+        
         return isPNG || Upload.LIST_IGNORE;
       
       },
@@ -527,5 +540,8 @@ export default {
 .res_list{border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 50px;}
 .res_list_title{width: 100px;overflow: hidden;margin: 0;float: left;margin-right: 20px;}
 .footerStyle{text-align: center;background-color: #fff;padding: 0;margin-top: 20px;}
+.m_info{font-size: 12px;}
+.m_info p{font-size: 12px;margin: 0;padding: 0;}
+.ant-list-item{padding:10px 0;}
 
 </style>
