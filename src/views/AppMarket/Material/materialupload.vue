@@ -63,12 +63,9 @@
                 <CloudUploadOutlined />
               </p>
               <p class="ant-upload-text">点击上传或拖住需要上传的素材文件</p>
-              <p class="font_size_12">
-                支持单个或批量上传 严禁上传公司数据或其他品牌文件
-              </p>
               <p class="font_size_12">上传文件数量最大支持20个</p>
-              <p class="font_size_12">单个文件上传大小不超过5MB</p>
-              <p class="font_size_12">图片支持格式：jpg、png、jpeg、gif</p>
+              <p class="font_size_12">图片支持格式:jpg、png、jpeg、gif;小不超过5MB</p>
+              <p class="font_size_12">视频支持格式:MP4,文件大小200MB</p>
 
               <!--自定义列表样式-->
               <template #itemRender="{ file, actions }">
@@ -86,7 +83,7 @@
                     <!--上传预览图片 结束-->
 
 
-                    <a-col :span="18" style="padding: 4px 0 0 0;">
+                    <a-col :span="21" style="padding: 4px 0 0 0;">
                       <!--文件名称-->
                       <p class="res_list_title">
                         <a-tooltip>
@@ -97,16 +94,23 @@
                                             
                       <!--上传状态 上传中、成功、失败、失败原因：格式不符合、文件大小不符-->
                       <template v-if="file.status === 'type_error'">
-                        <CloseCircleOutlined style="color:red" />上传失败-文件格式不符合
+                        <CloseCircleOutlined style="color:red" /> 格式错误-文件格式不符合
                       </template>
 
+                      <!--文件大小超出限制-->
                       <template v-else-if="file.status==='size_error'">
-                        <CloseCircleOutlined style="color:red" />上传失败-文件大小不符合
+                        <CloseCircleOutlined style="color:red" /> 大小超出限制-文件大小不符合
+                      </template>
+
+                      <!--上传中-->
+                      <template v-else-if="file.status === 'uploading'">
+                         <a-spin size="small" /> 正在上传ing ...
                       </template>
 
                       <!--上传完毕的情况-->
                       <template v-else-if="file.status === 'done'">
-                        上传成功
+                        <CheckCircleOutlined style="color:green"/> 上传成功 
+                        <a href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
                       </template>
 
                       <!--上传出错的情况-->
@@ -114,24 +118,19 @@
                         <CloseCircleOutlined style="color:red" />上传失败
                       </template>
 
+                      <!-- <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a> -->
+                      <a href="javascript:;" @click="actions.remove" style="float: right;margin-right: 10px;"><DeleteOutlined /></a>
+
                       <!--进度条-->
-                        <a-progress
-                            :percent="file.percent || 0"
-                            size="small"
-                            style="width: 120;"
-                            :showInfo="false"
-                          />
-
-                      <!-- <span>{{ fileList }}</span> -->
+                      <a-progress
+                          :percent="file.percent || 0"
+                          size="small"
+                          style="width: 120;"
+                          :showInfo="false"
+                        />                      
 
                     </a-col>
-                    <a-col :span="3" style="padding: 12px 0 0 0;text-align: center;">
-                      <!--操作状态 删除 下载 预览-->
-                      <a-space >
-                        <!-- <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a> -->
-                        <a href="javascript:;" @click="actions.remove"><DeleteOutlined /></a>
-                      </a-space>
-                    </a-col>
+
                   </a-row>
                   
 
@@ -207,7 +206,7 @@
 <script>
 import { computed,ref,reactive,onMounted,h,onUnmounted,defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex'
-import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined} from '@ant-design/icons-vue';
+import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined} from '@ant-design/icons-vue';
 
 
 // 网络请求工具引用
@@ -228,7 +227,7 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
-    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined
+    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined
   },
   props: {
     data: { type: Object },
@@ -313,17 +312,33 @@ export default {
         
         const status = info.file.status;
 
-        console.log('handleChange',info.file.originFileObj);
+        // console.log('handleChange', info.file.originFileObj);
 
-        if (status !== 'uploading') { // 上传中
+        if (status === 'uploading') { // 上传中
           
-          console.log(info.file, info.fileList);
+          // console.log(info.file, info.fileList);
 
         }
         
         if (status === 'done') { // 上传成功
-        
-          console.log('上传成功',info.file);
+          console.log('上传成功', info.file);
+          let respone = info.file.response;
+          let name = respone.name;//文件名称
+          let url = respone.url;// oss返回url
+          let folder_type = ''// 文件夹类型
+          let folder_id = OSSUPLOAD.folderId.at(-1)// 文件夹id
+
+          console.log(name,url,folder_id)
+          
+          // 上传到抖店素材库
+          OSSUPLOAD.upload_material(folder_id,url,name)
+          // 上传成功：返回素材id
+
+          // 上传失败：返回失败原因
+
+          // 写入上传记录
+
+
 
         } else if (status === 'error') { // 上传失败
           
@@ -341,25 +356,46 @@ export default {
 
       // 上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。:判断文件大小、文件格式
       beforeUpload:file => {
-        
-        console.log('beforeUpload',file);
 
-        // 限制上传文件图片格式jpg、png、jpeg、gif、MP4
-        const isPNG = file.type === 'image/png'; // 上传格式验证
-        if (!isPNG) {
-          file.status = 'type_error';// 上传文件格式不符合 
-          console.log('上传格式不支持');
+        let type = file.type;// 上传文件格式
+
+        let isPNG = OSSUPLOAD.verification_image_type(file)// 验证上传文件格式类型
+
+        if(isPNG === true && type === 'video/mp4'){//格式验证通过 上传视频大小验证
+          isPNG = OSSUPLOAD.verification_file_size(file,200);
+
+        }else if(isPNG === true && type !== 'video/mp4'){//格式验证通过 上传图片文件大小验证
+          isPNG = OSSUPLOAD.verification_file_size(file,5);
         }
-                
-        // 限制上传图片文件大小，不超过5MB
-        const size = file.size/1048576; // kb 1,048,576字节=1mb
-        console.log(size.toFixed(2)) // 小数点后2两位
-        if(size.toFixed(2) > 5){
-          file.status = 'size_error';// 大小超出限制u
-        }
-        
+
+        // isPNG 为true的情况下上传文件
         return isPNG || Upload.LIST_IGNORE;
       
+      },
+      // 图片格式验证
+      verification_image_type:(file_obj)=>{
+        let type_list = ['image/png','image/jpg','image/webp','image/gif','video/mp4']
+        let type = file_obj.type;// 文件格式类型
+        if(type_list.includes(type)){
+          console.log('格式验证通过',type)
+          return true
+        }else{
+          file_obj.status = 'type_error';
+          console.log('格式验证失败',type)
+          return false
+        }
+      },
+
+      // 文件大小验证：：图片不超过5MB; 视频大小不超过200MB
+      verification_file_size:(file_obj, max_value)=>{
+        let size = file_obj.size/1048576; // kb 1,048,576字节=1mb
+        console.log(size.toFixed(2)) // 小数点后2两位
+        if(size.toFixed(2) > max_value){
+          file_obj.status = 'size_error';// 大小超出限制
+          return false
+        }else{
+          return true
+        }
       },
 
       // 重置
@@ -459,34 +495,31 @@ export default {
       },
 
       // 单张上传图片type=文件类型；f_id=文件夹id；url=文件网络地址；m_name=文件名称；
-      uploadmaterial:(type, f_id, url, m_name)=>{
+      upload_material:async(f_id, url, name)=>{
 
-        if(type === 'video'){// 视频类型
+        // 图片上传
+        let res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
+            "folder_id":f_id,
+            "url": url,
+            "material_name":name
+        })
 
-          // 图片上传
+        console.log('图片上传到素材库', res)
 
-          axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
-              "folder_id":"73112553900749130501507",
-              "url": "https://gw.alicdn.com/bao/uploaded/i3/3342195080/O1CN01JdzQ2m1nOgp1B8hpU_!!3342195080.jpg",
-              "material_name":"test"
-          })
+        return res
 
-          return ''
-
-        }else if(type === 'image'){// 图片类型
-          
-          // 视频上传
-
-          return ''
-          
-        }
-
-        
-        
-
-        
       },
       // 视频上传
+      uplaod_video:()=>{
+
+      },
+      // 上传记录写入数据库
+
+      // 上传成功后：：核心：用 Canvas 提取视频第一帧作为封面
+      generateVideoCover: (video_url) => {
+
+
+      }
 
     })
 
@@ -510,9 +543,14 @@ export default {
       audit_status:[],
 
       // 保存上传记录到redis
+      add:()=>{
+
+      },
 
       // 查询素材上传记录
+      select:()=>{
 
+      }
       // 查询素材审核状态
 
 
@@ -538,7 +576,10 @@ export default {
 </script>
 <style scoped>
 .res_list{border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 50px;}
-.res_list_title{width: 100px;overflow: hidden;margin: 0;float: left;margin-right: 20px;}
+.res_list_title{width: 100px;overflow: hidden;margin: 0;float: left;margin-right: 20px;height: 20px;
+  white-space: nowrap; /* 强制文本不换行 */
+  overflow: hidden; /* 隐藏溢出内容 */
+  text-overflow: ellipsis; /* 溢出部分显示省略号 */}
 .footerStyle{text-align: center;background-color: #fff;padding: 0;margin-top: 20px;}
 .m_info{font-size: 12px;}
 .m_info p{font-size: 12px;margin: 0;padding: 0;}
