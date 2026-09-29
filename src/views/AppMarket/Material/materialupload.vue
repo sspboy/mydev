@@ -308,7 +308,7 @@ export default {
       uploaddragger_stats:true, // 上传图片禁用状态
 
       // 上传文件改变时的状态
-      handleChange: info => {
+      handleChange: async(info) => {
         
         const status = info.file.status;
 
@@ -331,7 +331,9 @@ export default {
           console.log(name,url,folder_id)
           
           // 上传到抖店素材库
-          OSSUPLOAD.upload_material(folder_id,url,name)
+          let res = await OSSUPLOAD.upload_material(folder_id,url,name)
+          console.log('图片上传到素材库', res)
+
           // 上传成功：返回素材id
 
           // 上传失败：返回失败原因
@@ -498,13 +500,11 @@ export default {
       upload_material:async(f_id, url, name)=>{
 
         // 图片上传
-        let res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
+        const res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
             "folder_id":f_id,
             "url": url,
             "material_name":name
         })
-
-        console.log('图片上传到素材库', res)
 
         return res
 
