@@ -37,6 +37,7 @@
                     v-model:value="OSSUPLOAD.folderId"
                     :options="netImageFolderOptions"
                     :load-data="OSSUPLOAD.loadNetImageFolder"
+                    :display-render="OSSUPLOAD.getlable"
                     placeholder="请选择素材文件夹"
                     style="width: 100%;"
                     @change="OSSUPLOAD.changfile"
@@ -107,15 +108,20 @@
                          <a-spin size="small" /> 正在上传ing ...
                       </template>
 
-                      <!--上传完毕的情况-->
-                      <template v-else-if="file.status === 'done'">
+                      <!--素材库 上传成功-->
+                      <template v-else-if="file.status === 'success'">
                         <CheckCircleOutlined style="color:green"/> 上传成功 
                         <a href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
                       </template>
 
+                      <!--抖店素材库 上传失败-->
+                      <template v-else-if="file.status === 'failure'">
+                        <CloseCircleOutlined style="color:red" /> 上传失败
+                      </template>
+
                       <!--上传出错的情况-->
                       <template v-else-if="file.status === 'error'">
-                        <CloseCircleOutlined style="color:red" />上传失败
+                        <CloseCircleOutlined style="color:red" /> 上传失败
                       </template>
 
                       <!-- <a href="javascript:;" @click="actions.download"><DownloadOutlined /></a> -->
@@ -306,21 +312,22 @@ export default {
     const OSSUPLOAD = reactive({
 
       uploaddragger_stats:true, // 上传图片禁用状态
+      file_name:undefined,      // 文件路径
 
       // 上传文件改变时的状态
       handleChange: async(info) => {
         
         const status = info.file.status;
-
-        // console.log('handleChange', info.file.originFileObj);
-
-        if (status === 'uploading') { // 上传中
+        
+        // 上传中
+        if (status === 'uploading') {
           
           // console.log(info.file, info.fileList);
 
         }
         
         if (status === 'done') { // 上传成功
+
           console.log('上传成功', info.file);
           let respone = info.file.response;
           let name = respone.name;//文件名称
@@ -328,19 +335,35 @@ export default {
           let folder_type = ''// 文件夹类型
           let folder_id = OSSUPLOAD.folderId.at(-1)// 文件夹id
 
-          console.log(name,url,folder_id)
+          console.log(name,url,folder_id,OSSUPLOAD.file_name)
           
-          // 上传到抖店素材库
+          // 上传到抖店素材库：：成功status===success，失败status===failure
           let res = await OSSUPLOAD.upload_material(folder_id,url,name)
           console.log('图片上传到素材库', res)
+          let code = res.data.code;// 返回码
+          
+          if(code === 10000){// 上传成功：返回素材id，创建上传记录
 
-          // 上传成功：返回素材id
+            let res_data = res.data.data;// 上传到素材库的返回数据
+            let m_id = res_data.material_id;// 素材id
+            let audit_status = res_data.audit_status // 审核状态
+            let byte_url = res_data.byte_url;// 文件地址
+            let msg = res.data.msg // 上传回复结果success
+            let folder_id = res_data.folder_id;// 文件夹id
 
-          // 上传失败：返回失败原因
+            let m_name = info.file.name // 素材名称
+            let file_size = info.file.size;// 文件大小
+            let file_type= info.file.type// 文件格式
+            let file_name = OSSUPLOAD.file_name// 文件夹名称
+            info.file.status = 'success'
+            // 接口请求：：：写入上传记录
 
-          // 写入上传记录
+          }else{// 上传失败：返回失败原因
+            
+            info.file.status = 'failure'
 
-
+          }
+          console.log(info.file.status)
 
         } else if (status === 'error') { // 上传失败
           
@@ -354,6 +377,11 @@ export default {
         
         console.log(e);
 
+      },
+      // 获取选择labels
+      getlable:(lable)=>{
+        OSSUPLOAD.file_name = lable.labels.join('/')
+        return lable.labels.join('/')
       },
 
       // 上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。:判断文件大小、文件格式
@@ -486,15 +514,15 @@ export default {
       // 文件夹-选择器-change事件
       changfile:()=>{
 
-        console.log('选择的文件夹id', OSSUPLOAD.folderId);
+        // console.log('选择的文件夹id', OSSUPLOAD.folderId);
 
         if(OSSUPLOAD.folderId === undefined){ // 文件夹为空
           OSSUPLOAD.uploaddragger_stats = true; // 禁用上传拖拽
         }else if(OSSUPLOAD.folderId.length > 0){// 文件夹不为空
           OSSUPLOAD.uploaddragger_stats = false; // 启用上传拖拽
         }
-
       },
+
 
       // 单张上传图片type=文件类型；f_id=文件夹id；url=文件网络地址；m_name=文件名称；
       upload_material:async(f_id, url, name)=>{
@@ -534,9 +562,9 @@ export default {
     
 
     // 素材上传记录方法
-    const MATERIALUPLOADRECORD = reactive({
+    const MaterialUploadRecord = reactive({
       
-      // 素材上传记录
+      // 上传记录
       upload_record:[],
 
       // 素材审核状态
@@ -544,6 +572,14 @@ export default {
 
       // 保存上传记录到redis
       add:()=>{
+
+        // 文件名称
+
+        // 文件大小
+
+        // 文件类型
+        
+        // 素材id
 
       },
 
