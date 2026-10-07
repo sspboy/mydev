@@ -111,6 +111,7 @@
                       <!--素材库 上传成功-->
                       <template v-else-if="file.status === 'success'">
                         <CheckCircleOutlined style="color:green"/> 上传成功 
+
                         <a href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
                       </template>
 
@@ -339,6 +340,7 @@ export default {
           
           // 上传到抖店素材库：：成功status===success，失败status===failure
           let res = await OSSUPLOAD.upload_material(folder_id,url,name)
+          
           console.log('图片上传到素材库', res)
           let code = res.data.code;// 返回码
           
