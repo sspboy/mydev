@@ -146,6 +146,8 @@ export class A_Patch{
             "batchgetvideodetaile":"api/douyin/material/batchgetvideodetaile", // 批量获取视频详情
             "batchuploadvideo":"api/douyin/material/batchuploadvideo",// 视频上传-批量
             // 视频上传-单个
+
+            "materialloglist":"api/douyin/materiallog/list",// 素材上传记录列表
         },
         // 上传商品图片
         upload:{
@@ -217,7 +219,7 @@ export class A_Patch{
             "CreateWhiteImage":"api/oss/whitebg", // 创建白底图
             "CreatePicVideo":"api/oss/createvideo", // 创建ppt视频video任务
             "SelectTaskProgress":"api/oss/selecttaskprogress",// 查询视频任务进度(视频url)
-            "UploadImage":"api/oss/uploadImage"// 上传图片oss/uploadImage
+            "UploadImage":"api/oss/uploadimage"// 上传图片oss/uploadImage
         }
     }
 }

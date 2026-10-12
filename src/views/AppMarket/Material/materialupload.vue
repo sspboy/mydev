@@ -56,7 +56,8 @@
               :before-upload="OSSUPLOAD.beforeUpload"
               list-type="picture"
               :progress="OSSUPLOAD.progress"
-              action="http://127.0.0.1:5000/oss/uploadImage"
+              :action="API.AppSrtoreAPI.oss.UploadImage"
+              :data="OSSUPLOAD.upload_data"
               @change="OSSUPLOAD.handleChange"
               @drop="OSSUPLOAD.handleDrop"
             >
@@ -109,9 +110,8 @@
                       </template>
 
                       <!--素材库 上传成功-->
-                      <template v-else-if="file.status === 'success'">
+                      <template v-else-if="file.status === 'done'">
                         <CheckCircleOutlined style="color:green"/> 上传成功 
-
                         <a href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
                       </template>
 
@@ -174,23 +174,33 @@
     title="上传历史记录"
     placement="right"
   >
-    <a-list item-layout="horizontal" :data-source="PAGEDATA.listdata">
+    <a-list 
+      item-layout="horizontal" 
+      :data-source="MaterialUploadRecord.listdata"
+      :loading="MaterialUploadRecord.load_status"
+    >
+
     <template #renderItem="{ item }">
 
       <a-list-item>
 
         <template #extra>
+        <!--素材图片-->
           <a>
             <img
             width="50"
             alt="logo"
-            src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png"
-          /></a>
+            :src="item.oss_url"
+          />
+        </a>
         </template>
 
         <div class="m_info">
+          <!--文件标题名称-->
           <p>{{ item.title }}</p>
+          <!--上传日期-->
           <p>上传日期：2026-12-12 12:12:12</p>
+          <!--文件大小-->
           <p>文件大小：10231MB 上传成功</p>
         </div>
 
@@ -201,7 +211,7 @@
 
   <a-layout-footer class="footerStyle">
 
-    <a-button type="dashed" @click="PAGEDATA.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
+    <a-button type="dashed" @click="MaterialUploadRecord.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
   
   </a-layout-footer>
   
@@ -268,32 +278,8 @@ export default {
         changelogo:()=>{// 开启抽屉查看历史记录
           PAGEDATA.open=true;
         },
-        // 加载更多按钮
-        loadfun:()=>{
-          PAGEDATA.load_status = true;
-          setTimeout(() => {
-            PAGEDATA.load_status = false;
-          }, 3000);
-        },
-        listdata:[
-          {
-            title: '图片名称-上传成功',
-            des:'描述',
-            createtime:'20206-01-12 12:12:12',
-            status:'上传成功',
-            m_id:'素材id'
 
-          },
-          {
-            title: '图片名称-上传失败',
-          },
-          {
-            title: '图片名称-上传ing...',
-          },
-          {
-            title: 'Ant Design Title 4',
-          },
-        ]
+        
 
     })
 
@@ -304,8 +290,6 @@ export default {
     // 批量上传到抖店素材库，返回素材id以及url
 
 
-
-
     const fileList = ref([]); // 上传文件列表
 
 
@@ -314,6 +298,7 @@ export default {
 
       uploaddragger_stats:true, // 上传图片禁用状态
       file_name:undefined,      // 文件路径
+      upload_data:{},    // 发送给接口的图片信息
 
       // 上传文件改变时的状态
       handleChange: async(info) => {
@@ -331,7 +316,7 @@ export default {
 
           console.log('上传成功', info.file);
           let respone = info.file.response;
-          let name = respone.name;//文件名称
+          let name = respone.m_name;//文件名称
           let url = respone.url;// oss返回url
           let folder_type = ''// 文件夹类型
           let folder_id = OSSUPLOAD.folderId.at(-1)// 文件夹id
@@ -357,7 +342,6 @@ export default {
             let file_size = info.file.size;// 文件大小
             let file_type= info.file.type// 文件格式
             let file_name = OSSUPLOAD.file_name// 文件夹名称
-            info.file.status = 'success'
             // 接口请求：：：写入上传记录
 
           }else{// 上传失败：返回失败原因
@@ -393,9 +377,17 @@ export default {
 
         let isPNG = OSSUPLOAD.verification_image_type(file)// 验证上传文件格式类型
 
+        // 文件上传前的表单数据
+        OSSUPLOAD.upload_data.f_id = OSSUPLOAD.folderId.at(-1) || '';// 素材文件夹id
+        OSSUPLOAD.upload_data.m_name = file.name;// 素材名称
+        OSSUPLOAD.upload_data.file_path = OSSUPLOAD.file_name;// 文件夹路径
+        OSSUPLOAD.upload_data.file_size = file.size;// 文件大小
+
+        // console.log('上传文件前的表单数据', OSSUPLOAD.upload_data)
+
+
         if(isPNG === true && type === 'video/mp4'){//格式验证通过 上传视频大小验证
           isPNG = OSSUPLOAD.verification_file_size(file,200);
-
         }else if(isPNG === true && type !== 'video/mp4'){//格式验证通过 上传图片文件大小验证
           isPNG = OSSUPLOAD.verification_file_size(file,5);
         }
@@ -563,32 +555,58 @@ export default {
     }]);// 联级选择器文件夹选项
     
 
-    // 素材上传记录方法
+    // 素材上传记录查询
     const MaterialUploadRecord = reactive({
-      
-      // 上传记录
-      upload_record:[],
 
-      // 素材审核状态
-      audit_status:[],
+      page:1, // 默认第一页
 
-      // 保存上传记录到redis
-      add:()=>{
-
-        // 文件名称
-
-        // 文件大小
-
-        // 文件类型
-        
-        // 素材id
-
-      },
+      // 列表数据
+      listdata:[],
+      load_status:false,// 加载按钮状态
 
       // 查询素材上传记录
       select:()=>{
+        
+        MaterialUploadRecord.load_status = true;// 列表状态load开启
 
-      }
+        axios.post(API.AppSrtoreAPI.material.materialloglist,{
+
+          "page": MaterialUploadRecord.page,
+
+          "page_size": 10
+
+        }).then((res)=>{
+
+          console.log('素材上传记录', res)
+
+          let aa = res.data.data.map(item => ({
+            title: item.m_name,
+            createtime: item.create_time,
+            status: item.up_status,
+            m_id: item.m_id,
+            id: item.id,
+            oss_url: item.oss_url
+          }))
+
+          MaterialUploadRecord.listdata = [...MaterialUploadRecord.listdata, ...aa]
+
+          console.log('素材上传记录', MaterialUploadRecord.listdata)
+          
+          MaterialUploadRecord.load_status = false;// 列表状态load 关闭
+
+          PAGEDATA.load_status = false;
+        })
+
+      },
+
+      // 加载更多按钮
+      loadfun:()=>{
+
+        PAGEDATA.load_status = true;
+
+        MaterialUploadRecord.select()
+      },
+
       // 查询素材审核状态
 
 
@@ -607,7 +625,8 @@ export default {
       OSSUPLOAD,
       fileList,
       API,
-      netImageFolderOptions
+      netImageFolderOptions,
+      MaterialUploadRecord
     };
   }
 }
