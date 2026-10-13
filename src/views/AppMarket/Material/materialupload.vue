@@ -152,7 +152,7 @@
           <div style="margin: 20px auto;width: 340px;text-align: center; clear: both;">
             <a-space>
             <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
-            <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
+            <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
           </a-space>
           </div>
 
@@ -173,6 +173,7 @@
     style="color: #999;"
     title="上传历史记录"
     placement="right"
+    @close="MaterialUploadRecord.closelogo"
   >
     <a-list 
       item-layout="horizontal" 
@@ -197,11 +198,11 @@
 
         <div class="m_info">
           <!--文件标题名称-->
-          <p>{{ item.title }}</p>
+          <p style="font-weight: bold;">{{ item.title }}</p>
           <!--上传日期-->
-          <p>上传日期：2026-12-12 12:12:12</p>
+          <p>上传日期：{{ item.createtime }}</p>
           <!--文件大小-->
-          <p>文件大小：10231MB 上传成功</p>
+          <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB</p>
         </div>
 
       </a-list-item>
@@ -272,12 +273,12 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
+        
         // 上传记录抽屉状态
         open:false,
-        load_status:false,// 加载按钮状态
-        changelogo:()=>{// 开启抽屉查看历史记录
-          PAGEDATA.open=true;
-        },
+        load_status:false,// 加载更多按钮状态
+
+
 
         
 
@@ -560,9 +561,9 @@ export default {
 
       page:1, // 默认第一页
 
-      // 列表数据
-      listdata:[],
-      load_status:false,// 加载按钮状态
+      listdata:[],     // 列表数据
+
+      load_status:true,// 加载按钮状态
 
       // 查询素材上传记录
       select:()=>{
@@ -579,32 +580,60 @@ export default {
 
           console.log('素材上传记录', res)
 
-          let aa = res.data.data.map(item => ({
-            title: item.m_name,
-            createtime: item.create_time,
-            status: item.up_status,
-            m_id: item.m_id,
-            id: item.id,
-            oss_url: item.oss_url
-          }))
+          // 返回数据不为空
+          if(res.data.data !== "None"){
 
-          MaterialUploadRecord.listdata = [...MaterialUploadRecord.listdata, ...aa]
+            let aa = res.data.data.map(item => ({
+              title: item.m_name,
+              createtime: item.create_time,
+              status: item.up_status,
+              m_id: item.m_id,
+              id: item.id,
+              file_path: item.file_path,
+              file_size: item.file_size,
+              oss_url: item.oss_url
+            }))
 
-          console.log('素材上传记录', MaterialUploadRecord.listdata)
-          
-          MaterialUploadRecord.load_status = false;// 列表状态load 关闭
+            MaterialUploadRecord.listdata = [...MaterialUploadRecord.listdata, ...aa]
 
-          PAGEDATA.load_status = false;
+            console.log('素材上传记录', MaterialUploadRecord.listdata)
+            
+            MaterialUploadRecord.load_status = false;// 列表状态load 关闭
+
+            PAGEDATA.load_status = false;
+
+          }else{// 返回数据为空
+            
+            MaterialUploadRecord.load_status = false;// 列表状态load 关闭
+            PAGEDATA.load_status = false;
+            tool.Fun_.message('info','没有更多数据了')
+
+          }
+
         })
 
+      },
+      // 开启抽屉查看历史记录
+      changelogo:()=>{
+        PAGEDATA.open=true;
+        console.log('开启抽屉，查看历史记录')
+        MaterialUploadRecord.select()
+      },
+      // 关闭抽屉事件
+      closelogo:()=>{
+        PAGEDATA.open=false;
+        console.log('关闭抽屉，查看历史记录')
+        MaterialUploadRecord.page = 1;  // 默认页数
+        MaterialUploadRecord.listdata = [];// 默认列表为空
       },
 
       // 加载更多按钮
       loadfun:()=>{
 
         PAGEDATA.load_status = true;
-
+        MaterialUploadRecord.page = MaterialUploadRecord.page + 1;
         MaterialUploadRecord.select()
+
       },
 
       // 查询素材审核状态
