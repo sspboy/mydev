@@ -162,11 +162,13 @@ const API = new utils.A_Patch()// 请求接口
         // } catch (err) {
         //     console.error('轮询失败:', err.message);
         // }
+
+
         /**
          * 数组按value的required排序，必填靠前
          * @param {Object} obj
          * @returns {Object} 排序后的对象
-         */
+        */
         sortObjByRequired:(obj)=> {
             console.log('排序前',obj)
             // slice复制数组，避免修改原数组
@@ -174,7 +176,8 @@ const API = new utils.A_Patch()// 请求接口
                 // 1在前，0在后； 1-0=1？反过来 b.required - a.required
                 return b.required - a.required;
             });
-        }
+        },
+
     }
 
 

@@ -186,17 +186,17 @@
       <a-list-item>
 
         <template #extra>
-        <!--素材图片-->
-          <a>
-            <img
-            width="50"
-            alt="logo"
-            :src="item.oss_url"
-          />
-        </a>
+            <!--素材图片-->
+              <img
+                width="40"
+                alt="logo"
+                :src="item.oss_url || defaultImg"
+                @error="item.oss_url = defaultImg"
+              />
         </template>
 
         <div class="m_info">
+
           <!--文件标题名称-->
           <p style="font-weight: bold;">{{ item.title }}</p>
           <!--上传日期-->
@@ -236,8 +236,7 @@ import * as utils from '@/assets/JS_Model/public_model';
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
-
-
+import defaultImg from '@/assets/image_defule.png';
 
 export default {
   name: 'Size_optimization',
@@ -245,7 +244,8 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
-    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined
+    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,
+    
   },
   props: {
     data: { type: Object },
@@ -256,7 +256,6 @@ export default {
     const tool = new TOOL.TOOL()// 工具方法
     const API = new utils.A_Patch()// 请求接口地址合集
     // 组件挂之后---请求数据===============================开始
-
     // 定义一个函数来处理窗口大小变化 ==
     const handleResize = () => {
       PAGEDATA.innerHeight = window.innerHeight - 180; // 作为表格自适应高度
@@ -315,41 +314,21 @@ export default {
         
         if (status === 'done') { // 上传成功
 
-          console.log('上传成功', info.file);
           let respone = info.file.response;
-          let name = respone.m_name;//文件名称
-          let url = respone.url;// oss返回url
-          let folder_type = ''// 文件夹类型
-          let folder_id = OSSUPLOAD.folderId.at(-1)// 文件夹id
+          console.log('上传成功', info.file);
 
-          console.log(name,url,folder_id,OSSUPLOAD.file_name)
+          // let name = respone.m_name;//文件名称
+          // let url = respone.url;// oss返回url
+          // let folder_type = ''// 文件夹类型
+          // let folder_id = OSSUPLOAD.folderId.at(-1)// 文件夹id
+
+          // console.log(name,url,folder_id,OSSUPLOAD.file_name)
           
           // 上传到抖店素材库：：成功status===success，失败status===failure
-          let res = await OSSUPLOAD.upload_material(folder_id,url,name)
+          // let res = await OSSUPLOAD.upload_material(folder_id,url,name)
           
-          console.log('图片上传到素材库', res)
-          let code = res.data.code;// 返回码
-          
-          if(code === 10000){// 上传成功：返回素材id，创建上传记录
+          // console.log('图片上传到素材库', res)
 
-            let res_data = res.data.data;// 上传到素材库的返回数据
-            let m_id = res_data.material_id;// 素材id
-            let audit_status = res_data.audit_status // 审核状态
-            let byte_url = res_data.byte_url;// 文件地址
-            let msg = res.data.msg // 上传回复结果success
-            let folder_id = res_data.folder_id;// 文件夹id
-
-            let m_name = info.file.name // 素材名称
-            let file_size = info.file.size;// 文件大小
-            let file_type= info.file.type// 文件格式
-            let file_name = OSSUPLOAD.file_name// 文件夹名称
-            // 接口请求：：：写入上传记录
-
-          }else{// 上传失败：返回失败原因
-            
-            info.file.status = 'failure'
-
-          }
           console.log(info.file.status)
 
         } else if (status === 'error') { // 上传失败
@@ -518,20 +497,6 @@ export default {
         }
       },
 
-
-      // 单张上传图片type=文件类型；f_id=文件夹id；url=文件网络地址；m_name=文件名称；
-      upload_material:async(f_id, url, name)=>{
-
-        // 图片上传
-        const res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
-            "folder_id":f_id,
-            "url": url,
-            "material_name":name
-        })
-
-        return res
-
-      },
       // 视频上传
       uplaod_video:()=>{
 
@@ -613,12 +578,14 @@ export default {
         })
 
       },
+
       // 开启抽屉查看历史记录
       changelogo:()=>{
         PAGEDATA.open=true;
-        console.log('开启抽屉，查看历史记录')
+        // console.log('开启抽屉，查看历史记录')
         MaterialUploadRecord.select()
       },
+
       // 关闭抽屉事件
       closelogo:()=>{
         PAGEDATA.open=false;
@@ -636,7 +603,12 @@ export default {
 
       },
 
-      // 查询素材审核状态
+      // 判断页面图片是否有效
+      isImageValid: async (url) => {
+        const result = await checkImageLoad(url);
+        console.log(result.url);      // 图片地址
+        console.log(result.success);  // true / false
+      }
 
 
     })
@@ -655,7 +627,8 @@ export default {
       fileList,
       API,
       netImageFolderOptions,
-      MaterialUploadRecord
+      MaterialUploadRecord,
+      defaultImg
     };
   }
 }
