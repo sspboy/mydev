@@ -46,6 +46,10 @@
             
               </div>
 
+              <div>
+                本地素材上传、图片地址上传、视频地址上传
+              </div>
+
 
             <a-upload-dragger
               v-model:fileList="fileList"
@@ -317,20 +321,6 @@ export default {
           let respone = info.file.response;
           console.log('上传成功', info.file);
 
-          // let name = respone.m_name;//文件名称
-          // let url = respone.url;// oss返回url
-          // let folder_type = ''// 文件夹类型
-          // let folder_id = OSSUPLOAD.folderId.at(-1)// 文件夹id
-
-          // console.log(name,url,folder_id,OSSUPLOAD.file_name)
-          
-          // 上传到抖店素材库：：成功status===success，失败status===failure
-          // let res = await OSSUPLOAD.upload_material(folder_id,url,name)
-          
-          // console.log('图片上传到素材库', res)
-
-          console.log(info.file.status)
-
         } else if (status === 'error') { // 上传失败
           
           console.log('上传失败',`${info.file.name} file upload failed.`);
@@ -362,6 +352,7 @@ export default {
         OSSUPLOAD.upload_data.m_name = file.name;// 素材名称
         OSSUPLOAD.upload_data.file_path = OSSUPLOAD.file_name;// 文件夹路径
         OSSUPLOAD.upload_data.file_size = file.size;// 文件大小
+        OSSUPLOAD.upload_data.type = type;// 文件类型
 
         // console.log('上传文件前的表单数据', OSSUPLOAD.upload_data)
 
