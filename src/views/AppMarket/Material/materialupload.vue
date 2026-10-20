@@ -31,7 +31,7 @@
             <!--选择素材文件夹-->
             <div style="margin: 20px 0;">
               
-              <p class="font_size_12">请选择素材文件夹-<span style="color: red;">必填</span></p>
+              <p class="font_size_12">第一步：请选择素材文件夹-<span style="color: red;">必填</span></p>
               
               <a-cascader
                     v-model:value="OSSUPLOAD.folderId"
@@ -44,12 +44,22 @@
                     change-on-select
                 />
             
+            </div>
+
+              <div style="margin:0 0 20px 0;width: 100%;">
+                <a-radio-group v-model:value="PAGEDATA.tag_value" size="default" style="width: 100%; display: flex;">
+                  <a-radio-button value="LocalUpload" class="font_size_12" style="flex: 1; text-align: center;">本地素材上传</a-radio-button>
+                  <a-radio-button value="ImageUrlUpload" class="font_size_12" style="flex: 1; text-align: center;">图片地址上传</a-radio-button>
+                  <a-radio-button value="VideoUrlUpload" class="font_size_12" style="flex: 1; text-align: center;">视频地址上传</a-radio-button>
+                </a-radio-group>
               </div>
 
-              <div>
-                本地素材上传、图片地址上传、视频地址上传
-              </div>
 
+            
+          </div>
+
+        
+          <div v-if="PAGEDATA.tag_value === 'LocalUpload'" class="up_neirong">
 
             <a-upload-dragger
               v-model:fileList="fileList"
@@ -71,7 +81,7 @@
               <p class="ant-upload-text">点击上传或拖住需要上传的素材文件</p>
               <p class="font_size_12">上传文件数量最大支持20个</p>
               <p class="font_size_12">图片支持格式:jpg、png、jpeg、gif;小不超过5MB</p>
-              <p class="font_size_12">视频支持格式:MP4,文件大小200MB</p>
+              <p class="font_size_12">视频仅支持格式:MP4,文件大小100MB</p>
 
               <!--自定义列表样式-->
               <template #itemRender="{ file, actions }">
@@ -150,18 +160,61 @@
               </template>
 
             </a-upload-dragger>
+
+
+            <div class="up_neirong">
+              <a-space>
+                <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
+                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
+              </a-space>
+            </div>
+          
           </div>
 
-        
-          <div style="margin: 20px auto;width: 340px;text-align: center; clear: both;">
-            <a-space>
-            <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
-            <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
-          </a-space>
+          <!--图片地址上传-->
+          <div v-if="PAGEDATA.tag_value === 'ImageUrlUpload'" class="up_neirong">
+            
+            <a-textarea
+            :disabled="netImageForm.inputStatus"
+            style="height: 246px; margin-bottom: 20px;" 
+            v-model:value="netImageForm.imageUrlText" 
+            placeholder="粘贴多个图片地址文本-最多50张-单张图片最大不能超过10MB" 
+            allow-clear />
+
+            <div>
+              <a-space>
+                <a-button 
+                type="primary"
+                @click="netImageForm.address">提交</a-button>
+                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
+              </a-space>
+            </div>
+
+          </div>
+
+
+          <!--视频地址上传-->
+          <div v-if="PAGEDATA.tag_value === 'VideoUrlUpload'" class="up_neirong">
+
+            <a-textarea
+            :disabled="netVideoForm.inputStatus"
+            style="height: 246px; margin-bottom: 20px;" 
+            v-model:value="netVideoForm.videoUrlText" 
+            placeholder="粘贴多个视频地址文本-最多10个-单个视频最大不能超过100MB" 
+            allow-clear />
+
+            <div>
+              <a-space>
+                <a-button type="primary" @click="netVideoForm.address">提交</a-button>
+                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
+              </a-space>
+            </div>
+
           </div>
 
 
         </a-layout-content>
+
 
       </a-layout>
   </a-layout>
@@ -281,6 +334,9 @@ export default {
         open:false,
         load_status:false,// 加载更多按钮状态
 
+        // 选择上传方式
+        tag_value: 'LocalUpload', // 默认选择本地素材上传
+
 
 
         
@@ -297,7 +353,7 @@ export default {
     const fileList = ref([]); // 上传文件列表
 
 
-    // 方法
+    // 本地上传方法
     const OSSUPLOAD = reactive({
 
       uploaddragger_stats:true, // 上传图片禁用状态
@@ -354,7 +410,7 @@ export default {
         OSSUPLOAD.upload_data.file_size = file.size;// 文件大小
         OSSUPLOAD.upload_data.type = type;// 文件类型
 
-        // console.log('上传文件前的表单数据', OSSUPLOAD.upload_data)
+        console.log('上传文件前的表单数据', OSSUPLOAD.upload_data)
 
 
         if(isPNG === true && type === 'video/mp4'){//格式验证通过 上传视频大小验证
@@ -483,8 +539,12 @@ export default {
 
         if(OSSUPLOAD.folderId === undefined){ // 文件夹为空
           OSSUPLOAD.uploaddragger_stats = true; // 禁用上传拖拽
+          netImageForm.inputStatus = true; // 禁用图片地址输入
+          netVideoForm.inputStatus = true; // 禁用视频地址输入
         }else if(OSSUPLOAD.folderId.length > 0){// 文件夹不为空
           OSSUPLOAD.uploaddragger_stats = false; // 启用上传拖拽
+          netImageForm.inputStatus = false; // 启用图片地址输入
+          netVideoForm.inputStatus = false; // 启用视频地址输入
         }
       },
 
@@ -501,6 +561,42 @@ export default {
       }
 
     })
+
+    // 图片地址上传方法
+    const netImageForm = reactive({
+      imageUrlText: '', // 图片地址文本
+      imageUrlList: [], // 图片地址列表
+      inputStatus: true, // 表单状态：选择了文件夹，可以输入
+      // 提交图片地址上传
+      address:()=>{
+        console.log('图片地址', netImageForm.imageUrlText)
+        var urls = tool.Fun_.extractUrls(netImageForm.imageUrlText)
+        // 验证地址不能为空
+        // 为空：提示语
+        // 不为空：loding->接口提交上传到素材库任务，回调上传结果；
+
+      },
+    });
+
+    // 视频地址上传方法
+    const netVideoForm = reactive({
+
+      videoUrlText: '', // 视频地址文本
+
+      videoUrlList: [], // 视频地址列表
+
+      inputStatus: true, // 表单状态：选择了文件夹，可以输入
+
+
+      // 提交视频地址上传
+      address:()=>{ 
+        console.log('视频地址', netVideoForm.videoUrlText)
+        var urls = tool.Fun_.extractUrls(netVideoForm.videoUrlText)
+        // 验证地址不能为空
+        
+
+      }, // 视频地址
+    });
 
 
     // 联级选择器文件夹选项-初始默认值
@@ -619,7 +715,9 @@ export default {
       API,
       netImageFolderOptions,
       MaterialUploadRecord,
-      defaultImg
+      defaultImg,
+      netImageForm,
+      netVideoForm
     };
   }
 }
@@ -634,5 +732,5 @@ export default {
 .m_info{font-size: 12px;}
 .m_info p{font-size: 12px;margin: 0;padding: 0;}
 .ant-list-item{padding:10px 0;}
-
+.up_neirong{margin: 20px auto;width: 440px;text-align: center; clear: both;}
 </style>
