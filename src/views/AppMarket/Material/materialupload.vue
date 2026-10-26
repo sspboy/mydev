@@ -259,7 +259,7 @@
           <!--上传日期-->
           <p>上传日期：{{ item.createtime }}</p>
           <!--文件大小-->
-          <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB</p>
+          <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
         </div>
 
       </a-list-item>
@@ -414,7 +414,7 @@ export default {
 
 
         if(isPNG === true && type === 'video/mp4'){//格式验证通过 上传视频大小验证
-          isPNG = OSSUPLOAD.verification_file_size(file,200);
+          isPNG = OSSUPLOAD.verification_file_size(file,100);
         }else if(isPNG === true && type !== 'video/mp4'){//格式验证通过 上传图片文件大小验证
           isPNG = OSSUPLOAD.verification_file_size(file,5);
         }
@@ -439,8 +439,11 @@ export default {
 
       // 文件大小验证：：图片不超过5MB; 视频大小不超过200MB
       verification_file_size:(file_obj, max_value)=>{
+
         let size = file_obj.size/1048576; // kb 1,048,576字节=1mb
+
         console.log(size.toFixed(2)) // 小数点后2两位
+
         if(size.toFixed(2) > max_value){
           file_obj.status = 'size_error';// 大小超出限制
           return false
@@ -569,11 +572,30 @@ export default {
       inputStatus: true, // 表单状态：选择了文件夹，可以输入
       // 提交图片地址上传
       address:()=>{
-        console.log('图片地址', netImageForm.imageUrlText)
+                
         var urls = tool.Fun_.extractUrls(netImageForm.imageUrlText)
+
+        console.log('选择目录', OSSUPLOAD.folderId)
+
+        // 验证上传文件夹子不能为空
+        if (OSSUPLOAD.folderId===undefined || OSSUPLOAD.folderId.length === 0) {
+          tool.Fun_.message('error', '请选择上传文件夹')
+          return
+        }
+
+        // 输入图片地址不能为空
+        if(urls.length === 0){
+          tool.Fun_.message('error', '请输入图片地址')
+          return
+        }
+
+        console.log('提取的图片地址', urls)
+
         // 验证地址不能为空
         // 为空：提示语
         // 不为空：loding->接口提交上传到素材库任务，回调上传结果；
+
+        
 
       },
     });
@@ -590,10 +612,22 @@ export default {
 
       // 提交视频地址上传
       address:()=>{ 
-        console.log('视频地址', netVideoForm.videoUrlText)
-        var urls = tool.Fun_.extractUrls(netVideoForm.videoUrlText)
-        // 验证地址不能为空
         
+        var urls = tool.Fun_.extractUrls(netVideoForm.videoUrlText)
+
+        // 验证上传文件夹子不能为空
+        if (OSSUPLOAD.folderId===undefined || OSSUPLOAD.folderId.length === 0) {
+          tool.Fun_.message('error', '请选择上传文件夹')
+          return
+        }
+
+        // 输入视频地址不能为空
+        if(urls.length === 0){
+          tool.Fun_.message('error', '请输入视频地址')
+          return
+        }
+        console.log('提取的视频地址', urls)
+
 
       }, // 视频地址
     });
