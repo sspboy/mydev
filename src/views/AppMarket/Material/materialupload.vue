@@ -126,7 +126,7 @@
                       <!--素材库 上传成功-->
                       <template v-else-if="file.status === 'done'">
                         <CheckCircleOutlined style="color:green"/> 上传成功 
-                        <a href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
+                        <a style="color: #1890ff;margin-left: 10px;" href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
                       </template>
 
                       <!--抖店素材库 上传失败-->
