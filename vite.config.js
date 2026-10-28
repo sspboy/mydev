@@ -2,12 +2,13 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
+// import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
 
   plugins: [
+
     vue({
       // 替代 chainWebpack 中的 isCustomElement 配置
       template: {
@@ -16,7 +17,9 @@ export default defineConfig({
         }
       }
     }),
-    vueDevTools(),
+
+    // vueDevTools(),
+
   ],
   resolve: {
     alias: {

@@ -44,8 +44,10 @@
                     <a-button
                       block
                       class="preset-btn"
-                      :class="{ active: selectedPreset === 'douyin' }"
-                      @click="douyinOpen = !douyinOpen"
+                      :class="{ active: selectedPreset === 'douyin' && !douyinOpen }"
+                      :aria-expanded="douyinOpen"
+                      aria-controls="douyin-preset-sizes"
+                      @click="toggleDouyin"
                     >
                       <span class="preset-copy">
                         <span class="pt">抖音商品图</span>
@@ -53,11 +55,12 @@
                       </span>
                       <RightOutlined class="preset-arrow" />
                     </a-button>
-                    <div v-show="douyinOpen" class="preset-sizes">
+                    <div id="douyin-preset-sizes" v-show="douyinOpen" class="preset-sizes">
                       <a-button
                         size="small"
                         class="size-chip"
                         :class="{ active: selectedSquare === '600' }"
+                        :aria-pressed="selectedSquare === '600'"
                         @click="applySquare(600, '600')"
                       >
                         600 × 600
@@ -66,6 +69,7 @@
                         size="small"
                         class="size-chip"
                         :class="{ active: selectedSquare === '800' }"
+                        :aria-pressed="selectedSquare === '800'"
                         @click="applySquare(800, '800')"
                       >
                         800 × 800
@@ -74,6 +78,7 @@
                         size="small"
                         class="size-chip"
                         :class="{ active: selectedSquare === 'custom' }"
+                        :aria-pressed="selectedSquare === 'custom'"
                         @click="toggleSquareCustom"
                       >
                         自定义边长
@@ -96,8 +101,10 @@
                     <a-button
                       block
                       class="preset-btn"
-                      :class="{ active: selectedPreset === '34' }"
-                      @click="ratio34Open = !ratio34Open"
+                      :class="{ active: selectedPreset === '34' && !ratio34Open }"
+                      :aria-expanded="ratio34Open"
+                      aria-controls="ratio34-preset-sizes"
+                      @click="toggleRatio34"
                     >
                       <span class="preset-copy">
                         <span class="pt">商品 3:4 长图</span>
@@ -105,11 +112,12 @@
                       </span>
                       <RightOutlined class="preset-arrow" />
                     </a-button>
-                    <div v-show="ratio34Open" class="preset-sizes">
+                    <div id="ratio34-preset-sizes" v-show="ratio34Open" class="preset-sizes">
                       <a-button
                         size="small"
                         class="size-chip"
                         :class="{ active: selected34 === '600x800' }"
+                        :aria-pressed="selected34 === '600x800'"
                         @click="applyRatio34(600, 800, '600x800')"
                       >
                         600 × 800
@@ -118,6 +126,7 @@
                         size="small"
                         class="size-chip"
                         :class="{ active: selected34 === '750x1000' }"
+                        :aria-pressed="selected34 === '750x1000'"
                         @click="applyRatio34(750, 1000, '750x1000')"
                       >
                         750 × 1000
@@ -126,6 +135,7 @@
                         size="small"
                         class="size-chip"
                         :class="{ active: selected34 === '800x1067' }"
+                        :aria-pressed="selected34 === '800x1067'"
                         @click="applyRatio34(800, 1067, '800x1067')"
                       >
                         800 × 1067
@@ -759,6 +769,8 @@ export default {
       selectedPreset.value = preset.id;
       selectedSquare.value = '';
       selected34.value = '';
+      douyinOpen.value = false;
+      ratio34Open.value = false;
       outW.value = clampInt(preset.w, 1, 8192);
       outH.value = clampInt(preset.h, 1, 8192);
     }
@@ -777,6 +789,7 @@ export default {
       selectedPreset.value = 'douyin';
       selectedSquare.value = key;
       selected34.value = '';
+      ratio34Open.value = false;
       squareCustomOpen.value = false;
     }
 
@@ -786,6 +799,17 @@ export default {
       selectedPreset.value = '34';
       selected34.value = key;
       selectedSquare.value = '';
+      douyinOpen.value = false;
+    }
+
+    function toggleDouyin() {
+      douyinOpen.value = !douyinOpen.value;
+      if (douyinOpen.value) ratio34Open.value = false;
+    }
+
+    function toggleRatio34() {
+      ratio34Open.value = !ratio34Open.value;
+      if (ratio34Open.value) douyinOpen.value = false;
     }
 
     function toggleSquareCustom() {
@@ -1400,6 +1424,8 @@ export default {
       clearFolder,
       applySquare,
       applyRatio34,
+      toggleDouyin,
+      toggleRatio34,
       applyCustomSquare,
       toggleSquareCustom,
       applyPreset,
@@ -1453,7 +1479,7 @@ export default {
 
 .resize-workspace {
   display: grid;
-  grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  grid-template-columns: 340px minmax(0, 1fr);
   width: 100%;
   height: 100%;
   min-height: 0;

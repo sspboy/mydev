@@ -145,9 +145,12 @@ export class A_Patch{
             
             "batchgetvideodetaile":"api/douyin/material/batchgetvideodetaile", // 批量获取视频详情
             "batchuploadvideo":"api/douyin/material/batchuploadvideo",// 视频上传-批量
-            // 视频上传-单个
 
-            "materialloglist":"api/douyin/materiallog/list",// 素材上传记录列表
+            // ===============素材上传记录 开始
+            "materialloglist":"api/douyin/materiallog/list",// 素材上传记录列表&批量删除
+            "materiallogadd":"api/douyin/materiallog/add",// 素材上传记录添加
+            "materiallogdetaile":"api/douyin/materiallog/",// 素材上传记录详情&删除&更新
+            // ===============素材上传记录 结束
         },
         // 上传商品图片
         upload:{

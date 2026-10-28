@@ -175,7 +175,6 @@
           <div v-if="PAGEDATA.tag_value === 'ImageUrlUpload'" class="up_neirong">
             
             <a-textarea
-            :disabled="netImageForm.inputStatus"
             style="height: 246px; margin-bottom: 20px;" 
             v-model:value="netImageForm.imageUrlText" 
             placeholder="粘贴多个图片地址文本-最多50张-单张图片最大不能超过10MB" 
@@ -197,7 +196,6 @@
           <div v-if="PAGEDATA.tag_value === 'VideoUrlUpload'" class="up_neirong">
 
             <a-textarea
-            :disabled="netVideoForm.inputStatus"
             style="height: 246px; margin-bottom: 20px;" 
             v-model:value="netVideoForm.videoUrlText" 
             placeholder="粘贴多个视频地址文本-最多10个-单个视频最大不能超过100MB" 
@@ -527,6 +525,7 @@ export default {
                      targetOption.loading = false;
                      netImageFolderOptions.value = [...netImageFolderOptions.value];
                   });
+
             } else {
                   targetOption.isLeaf = true;
                   targetOption.loading = false;
@@ -555,7 +554,27 @@ export default {
       uplaod_video:()=>{
 
       },
+
       // 上传记录写入数据库
+      insetUploadLog:(obj)=>{
+        
+        // 提交数据格式
+        let data = {
+          "m_id":"555",
+          "m_name":"sdada",
+          "type":"",// 文件格式类型：jpg\mp4\png\gif
+          "f_id":"erfsfds",
+          "file_path":"222",
+          "file_size":"22222",
+          "up_status":"2"
+        }
+
+        // 上传记录接口地址
+        
+        // console.log('上传记录写入数据库', obj)
+
+
+      },
 
       // 上传成功后：：核心：用 Canvas 提取视频第一帧作为封面
       generateVideoCover: (video_url) => {
@@ -570,6 +589,7 @@ export default {
       imageUrlText: '', // 图片地址文本
       imageUrlList: [], // 图片地址列表
       inputStatus: true, // 表单状态：选择了文件夹，可以输入
+
       // 提交图片地址上传
       address:()=>{
                 
@@ -577,23 +597,55 @@ export default {
 
         console.log('选择目录', OSSUPLOAD.folderId)
 
-        // 验证上传文件夹子不能为空
+        // 验证-上传文件夹子不能为空
         if (OSSUPLOAD.folderId===undefined || OSSUPLOAD.folderId.length === 0) {
-          tool.Fun_.message('error', '请选择上传文件夹')
+          tool.Fun_.message('info', '请选择上传文件夹')
           return
         }
 
-        // 输入图片地址不能为空
+        // 验证-输入图片地址不能为空
         if(urls.length === 0){
-          tool.Fun_.message('error', '请输入图片地址')
+          tool.Fun_.message('info', '请输入图片地址，图片地址不能为空，必须http://开头')
           return
         }
+
+        // 验证图片更是有效
 
         console.log('提取的图片地址', urls)
 
-        // 验证地址不能为空
-        // 为空：提示语
-        // 不为空：loding->接口提交上传到素材库任务，回调上传结果；
+        axios.post(API.AppSrtoreAPI.material.bacthuploadmaterial, {
+            
+          "folder_id": OSSUPLOAD.folderId.at(-1),
+          "pic_list": urls,
+          "file_path":OSSUPLOAD.file_name // 上传文件夹路径
+
+        }).then((res) => {
+
+          console.log('图片地址上传结果', res)
+          // 上传成功
+          if(res.data.code === 10000){
+
+            tool.Fun_.message('success', '图片地址上传成功')
+
+            netImageForm.imageUrlText = ''; // 清空输入框
+
+            MaterialUploadRecord.select(); // 刷新上传记录列表
+
+          }else{// 上失败
+
+            tool.Fun_.message('error', '图片地址上传失败：' + res.data.message)
+
+          }
+        }).catch((error) => {
+          console.error('图片地址上传错误', error)
+          tool.Fun_.message('error', '图片地址上传错误，请检查网络或联系管理员')
+        });
+
+
+
+        // 不为空：loding->接口提交上传到素材库任务，回调上传结果；\
+
+        
 
         
 
@@ -623,7 +675,7 @@ export default {
 
         // 输入视频地址不能为空
         if(urls.length === 0){
-          tool.Fun_.message('error', '请输入视频地址')
+          tool.Fun_.message('error', '请输入视频地址，视频地址不能为空，必须http://开头')
           return
         }
         console.log('提取的视频地址', urls)
@@ -717,7 +769,6 @@ export default {
 
       // 加载更多按钮
       loadfun:()=>{
-
         PAGEDATA.load_status = true;
         MaterialUploadRecord.page = MaterialUploadRecord.page + 1;
         MaterialUploadRecord.select()
