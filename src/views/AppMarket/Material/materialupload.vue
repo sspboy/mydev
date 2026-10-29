@@ -153,9 +153,7 @@
                     </a-col>
 
                   </a-row>
-                  
 
-                  
                 </div>
               </template>
 
@@ -218,20 +216,72 @@
 
 
         </a-layout-content>
-        <a-layout-sider v-model:collapsed="PAGEDATA.collapsed" :trigger="null" collapsible>
-          123
 
-          <MenuUnfoldOutlined
-          v-if="PAGEDATA.collapsed"
-          class="trigger"
-          @click="PAGEDATA.collapsed = !PAGEDATA.collapsed"
-        />
-        <MenuFoldOutlined
-          v-else
-          class="trigger"
-          @click="PAGEDATA.collapsed = !PAGEDATA.collapsed"
-        />
+
+
+        <!--右侧容器 显示 上传素材日志 开始-->
+        <a-layout-sider 
+          :width="PAGEDATA.collopenwidth"
+          :collapsed-width="PAGEDATA.collclosdwidth"
+          v-model:collapsed="PAGEDATA.collapsed" 
+          :trigger="null" collapsible>
+
+          <div style="height: 100%;width: 100%;border-left: 1px #f2f2f2 solid;">
+
+            <div style="padding:20px;height: 100vh;width: 100%;
+              overflow-y: auto;
+              overflow-x: hidden;">
+              <a-list 
+                item-layout="horizontal" 
+                :data-source="MaterialUploadRecord.listdata"
+                :loading="MaterialUploadRecord.load_status"
+              >
+
+                <template #renderItem="{ item }">
+
+                  <a-list-item>
+
+                    <template #extra>
+                        <!--素材图片-->
+                          <img
+                            width="40"
+                            alt="logo"
+                            :src="item.oss_url || defaultImg"
+                            @error="item.oss_url = defaultImg"
+                          />
+                    </template>
+
+                    <div class="m_info">
+
+                      <!--文件标题名称-->
+                      <p style="font-weight: bold;">{{ item.title }} 
+                        <template v-if="item.type === 'Net_video'">网络视频</template>
+                        <template v-else-if="item.type === 'Net_image'">网络视频</template>
+                        <template v-else-if="item.type === 'video/mp4'">本地视频</template>
+                      </p>
+                      <!--上传日期-->
+                      <p>上传日期：{{ item.createtime }} </p>
+                      <!--文件大小-->
+                      <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
+
+                    </div>
+
+                  </a-list-item>
+                  
+                </template>
+
+              </a-list>
+
+              <a-layout-footer class="footerStyle">
+
+                <a-button type="dashed" @click="MaterialUploadRecord.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
+            
+              </a-layout-footer>
+            </div>
+
+          </div>
         </a-layout-sider>
+        <!--右侧容器 显示 上传素材日志 结束-->
 
       </a-layout>
   </a-layout>
@@ -255,45 +305,47 @@
       :loading="MaterialUploadRecord.load_status"
     >
 
-    <template #renderItem="{ item }">
+      <template #renderItem="{ item }">
 
-      <a-list-item>
+        <a-list-item>
 
-        <template #extra>
-            <!--素材图片-->
-              <img
-                width="40"
-                alt="logo"
-                :src="item.oss_url || defaultImg"
-                @error="item.oss_url = defaultImg"
-              />
-        </template>
+          <template #extra>
+              <!--素材图片-->
+                <img
+                  width="40"
+                  alt="logo"
+                  :src="item.oss_url || defaultImg"
+                  @error="item.oss_url = defaultImg"
+                />
+          </template>
 
-        <div class="m_info">
+          <div class="m_info">
 
-          <!--文件标题名称-->
-          <p style="font-weight: bold;">{{ item.title }} 
-            <template v-if="item.type === 'Net_video'">网络视频</template>
-            <template v-else-if="item.type === 'Net_image'">网络视频</template>
-            <template v-else-if="item.type === 'video/mp4'">本地视频</template>
-          </p>
-          <!--上传日期-->
-          <p>上传日期：{{ item.createtime }} </p>
-          <!--文件大小-->
-          <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
+            <!--文件标题名称-->
+            <p style="font-weight: bold;">{{ item.title }} 
+              <template v-if="item.type === 'Net_video'">网络视频</template>
+              <template v-else-if="item.type === 'Net_image'">网络视频</template>
+              <template v-else-if="item.type === 'video/mp4'">本地视频</template>
+            </p>
+            <!--上传日期-->
+            <p>上传日期：{{ item.createtime }} </p>
+            <!--文件大小-->
+            <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
 
-        </div>
+          </div>
 
-      </a-list-item>
-      
-    </template>
-  </a-list>
+        </a-list-item>
+        
+      </template>
 
-  <a-layout-footer class="footerStyle">
+    </a-list>
 
-    <a-button type="dashed" @click="MaterialUploadRecord.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
+    <a-layout-footer class="footerStyle">
+
+      <a-button type="dashed" @click="MaterialUploadRecord.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
   
-  </a-layout-footer>
+    </a-layout-footer>
+    
   
   </a-drawer>
   <!--上传记录 结束-->
@@ -352,7 +404,9 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
-        collapsed:false,      // 右侧日志容器
+        collapsed:true,      // 右侧日志容器
+        collopenwidth:500,        // 右侧日志容器展开时候的宽度
+        collclosdwidth:0,// 右侧日志容器收起时候的宽度
         
         // 上传记录抽屉状态
         open:false,
@@ -360,10 +414,6 @@ export default {
 
         // 选择上传方式
         tag_value: 'LocalUpload', // 默认选择本地素材上传
-
-
-
-        
 
     })
 
@@ -823,9 +873,19 @@ export default {
 
       // 开启抽屉查看历史记录
       changelogo:()=>{
-        PAGEDATA.open=true;
+        // PAGEDATA.open=true;
         // console.log('开启抽屉，查看历史记录')
-        MaterialUploadRecord.select()
+        if(PAGEDATA.collapsed){ // 开启日志容器状态
+          PAGEDATA.collapsed = !PAGEDATA.collapsed;
+          MaterialUploadRecord.select()// 查询日志记录
+
+        }else{// 关闭状态
+          PAGEDATA.collapsed = !PAGEDATA.collapsed;
+          setTimeout(() => {
+            MaterialUploadRecord.listdata = [];// 清空日志记录
+          }, 1000);
+
+        }
       },
 
       // 关闭抽屉事件
