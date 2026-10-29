@@ -214,7 +214,7 @@ export class A_Patch{
         // 店铺工具接口
         shoptool:{
             "Mctoken":"api/douyin/order/getMCToken",  // 前端token
-            "MessagePlus_SDK":"http://lf1-fe.ecombdstatic.com/obj/ecom-fe-open-public/component/index.js", // 消息组件SDK地址
+            "MessagePlus_SDK":"https://lf1-fe.ecombdstatic.com/obj/ecom-fe-open-public/component/index.js", // 消息组件SDK地址
 
         },
         // 阿里云

@@ -184,7 +184,9 @@
               <a-space>
                 <a-button 
                 type="primary"
-                @click="netImageForm.address">提交</a-button>
+                :loading="netImageForm.Button_loading"
+                @click="netImageForm.address"
+                >提交</a-button>
                 <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
               </a-space>
             </div>
@@ -203,7 +205,11 @@
 
             <div>
               <a-space>
-                <a-button type="primary" @click="netVideoForm.address">提交</a-button>
+                <a-button 
+                  type="primary"
+                  :loading="netVideoForm.Button_loading"
+                  @click="netVideoForm.address"
+                  >提交</a-button>
                 <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
               </a-space>
             </div>
@@ -212,7 +218,20 @@
 
 
         </a-layout-content>
+        <a-layout-sider v-model:collapsed="PAGEDATA.collapsed" :trigger="null" collapsible>
+          123
 
+          <MenuUnfoldOutlined
+          v-if="PAGEDATA.collapsed"
+          class="trigger"
+          @click="PAGEDATA.collapsed = !PAGEDATA.collapsed"
+        />
+        <MenuFoldOutlined
+          v-else
+          class="trigger"
+          @click="PAGEDATA.collapsed = !PAGEDATA.collapsed"
+        />
+        </a-layout-sider>
 
       </a-layout>
   </a-layout>
@@ -253,11 +272,16 @@
         <div class="m_info">
 
           <!--文件标题名称-->
-          <p style="font-weight: bold;">{{ item.title }}</p>
+          <p style="font-weight: bold;">{{ item.title }} 
+            <template v-if="item.type === 'Net_video'">网络视频</template>
+            <template v-else-if="item.type === 'Net_image'">网络视频</template>
+            <template v-else-if="item.type === 'video/mp4'">本地视频</template>
+          </p>
           <!--上传日期-->
-          <p>上传日期：{{ item.createtime }}</p>
+          <p>上传日期：{{ item.createtime }} </p>
           <!--文件大小-->
           <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
+
         </div>
 
       </a-list-item>
@@ -279,7 +303,7 @@
 <script>
 import { computed,ref,reactive,onMounted,h,onUnmounted,defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex'
-import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined} from '@ant-design/icons-vue';
+import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,MenuUnfoldOutlined,MenuFoldOutlined} from '@ant-design/icons-vue';
 
 
 // 网络请求工具引用
@@ -292,6 +316,7 @@ import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
 import defaultImg from '@/assets/image_defule.png';
+import { Button } from 'ant-design-vue';
 
 export default {
   name: 'Size_optimization',
@@ -299,7 +324,7 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
-    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,
+    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,MenuUnfoldOutlined,MenuFoldOutlined
     
   },
   props: {
@@ -327,6 +352,7 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
+        collapsed:false,      // 右侧日志容器
         
         // 上传记录抽屉状态
         open:false,
@@ -421,6 +447,7 @@ export default {
         return isPNG || Upload.LIST_IGNORE;
       
       },
+
       // 图片格式验证
       verification_image_type:(file_obj)=>{
         let type_list = ['image/png','image/jpg','image/webp','image/gif','video/mp4']
@@ -555,27 +582,6 @@ export default {
 
       },
 
-      // 上传记录写入数据库
-      insetUploadLog:(obj)=>{
-        
-        // 提交数据格式
-        let data = {
-          "m_id":"555",
-          "m_name":"sdada",
-          "type":"",// 文件格式类型：jpg\mp4\png\gif
-          "f_id":"erfsfds",
-          "file_path":"222",
-          "file_size":"22222",
-          "up_status":"2"
-        }
-
-        // 上传记录接口地址
-        
-        // console.log('上传记录写入数据库', obj)
-
-
-      },
-
       // 上传成功后：：核心：用 Canvas 提取视频第一帧作为封面
       generateVideoCover: (video_url) => {
 
@@ -586,13 +592,17 @@ export default {
 
     // 图片地址上传方法
     const netImageForm = reactive({
+
       imageUrlText: '', // 图片地址文本
       imageUrlList: [], // 图片地址列表
       inputStatus: true, // 表单状态：选择了文件夹，可以输入
+      Button_loading: false,// 提交按钮loading状态
 
       // 提交图片地址上传
       address:()=>{
-                
+        
+        netImageForm.Button_loading = true; // 按钮状态开启
+
         var urls = tool.Fun_.extractUrls(netImageForm.imageUrlText)
 
         console.log('选择目录', OSSUPLOAD.folderId)
@@ -600,18 +610,23 @@ export default {
         // 验证-上传文件夹子不能为空
         if (OSSUPLOAD.folderId===undefined || OSSUPLOAD.folderId.length === 0) {
           tool.Fun_.message('info', '请选择上传文件夹')
+          netImageForm.Button_loading = false;// 按钮状态关闭
           return
         }
 
         // 验证-输入图片地址不能为空
         if(urls.length === 0){
           tool.Fun_.message('info', '请输入图片地址，图片地址不能为空，必须http://开头')
+          netImageForm.Button_loading = false;// 按钮状态关闭
           return
         }
 
-        // 验证图片更是有效
-
-        console.log('提取的图片地址', urls)
+        // 验证图片数量不超过50张
+        if(urls.length > 50){
+          tool.Fun_.message('info', '图片不超过50张！')
+          netImageForm.Button_loading = false;// 按钮状态关闭
+          return
+        }
 
         axios.post(API.AppSrtoreAPI.material.bacthuploadmaterial, {
             
@@ -622,6 +637,9 @@ export default {
         }).then((res) => {
 
           console.log('图片地址上传结果', res)
+
+          netImageForm.Button_loading = false;// 按钮状态关闭
+
           // 上传成功
           if(res.data.code === 10000){
 
@@ -637,17 +655,12 @@ export default {
 
           }
         }).catch((error) => {
+
           console.error('图片地址上传错误', error)
+
           tool.Fun_.message('error', '图片地址上传错误，请检查网络或联系管理员')
-        });
 
-
-
-        // 不为空：loding->接口提交上传到素材库任务，回调上传结果；\
-
-        
-
-        
+        });  
 
       },
     });
@@ -661,10 +674,13 @@ export default {
 
       inputStatus: true, // 表单状态：选择了文件夹，可以输入
 
+      Button_loading: false,// 提交按钮loading状态
 
       // 提交视频地址上传
-      address:()=>{ 
-        
+      address:()=>{
+
+        netVideoForm.Button_loading = true;// 按钮状态开启
+
         var urls = tool.Fun_.extractUrls(netVideoForm.videoUrlText)
 
         // 验证上传文件夹子不能为空
@@ -678,10 +694,62 @@ export default {
           tool.Fun_.message('error', '请输入视频地址，视频地址不能为空，必须http://开头')
           return
         }
+
+        // 输入视频地址不超过10个
+        if(urls.length > 10){
+          tool.Fun_.message('error', '视频地址最多不能超过10个')
+          return
+        }
+
         console.log('提取的视频地址', urls)
+        const upload_video_data = urls.map((item,index)=>({
+          'name':Date.now()+ '_'+ index,
+          'url':item
+          }))
+
+        console.log(upload_video_data)
+
+        // 视频批量上传
+        axios.post(API.AppSrtoreAPI.material.batchuploadvideo,{
+
+          "folder_id":OSSUPLOAD.folderId.at(-1),// 文件目录id
+          
+          "video_list": upload_video_data,// 文件地址列表
+
+          "file_path": OSSUPLOAD.file_name// 文件夹路径
+
+        }).then((res) => {
+          
+          console.log(res)
+
+          netVideoForm.Button_loading = false;// 按钮状态关闭
+
+          // 上传成功
+          if(res.data.code === 10000){
+
+            tool.Fun_.message('success', '图片地址上传成功')
+
+            netVideoForm.videoUrlText = ''; // 清空输入框
+
+            MaterialUploadRecord.select(); // 刷新上传记录列表
+
+          }else{// 上失败
+
+            tool.Fun_.message('error', '图片地址上传失败：' + res.data.message)
+
+          }
+
+        }).catch((error) => {// 错误场景下如何判断
+
+          netVideoForm.Button_loading = false;// 按钮状态关闭
+
+          tool.Fun_.message('error', '图片地址上传错误，请检查网络或联系管理员')
+
+        });
+
+      },
 
 
-      }, // 视频地址
     });
 
 
@@ -726,6 +794,7 @@ export default {
               createtime: item.create_time,
               status: item.up_status,
               m_id: item.m_id,
+              type:item.type,
               id: item.id,
               file_path: item.file_path,
               file_size: item.file_size,

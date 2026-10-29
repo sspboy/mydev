@@ -228,14 +228,6 @@ const routes = [
         }
     },
     {
-        path: '/cateerror',
-        name: 'cateerror',
-        component: () => import('../views/AppMarket/Refine/Cateerror.vue'),    // 视图文件
-        meta:{
-            title:'类目错放',
-        }
-    },
-    {
         path: '/materiallist',
         name: 'materiallist',
         component: () => import('../views/AppMarket/Material/list.vue'),    // 视图文件

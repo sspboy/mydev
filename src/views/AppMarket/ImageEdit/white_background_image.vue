@@ -286,7 +286,7 @@
           <div v-if="historyOpen" class="scrim" @click="closeHistory"></div>
           <aside
             v-if="historyOpen"
-            class="drawer drawer-left"
+            class="drawer"
             role="dialog"
             aria-modal="true"
             aria-labelledby="whiteBgHistoryTitle"

@@ -2,43 +2,43 @@ import axios from "axios";// 网络请求方法
 import * as utils from '@/assets/JS_Model/public_model'; // API地址
 import { message } from 'ant-design-vue';
 
-    // 全局配置
-    axios.defaults.timeout = 60000  // 10秒
+// 全局配置
+axios.defaults.timeout = 60000  // 10秒
 
-    // 添加响应拦截器
-    axios.interceptors.response.use(function (response) {
+// 添加响应拦截器
+axios.interceptors.response.use(function (response) {
 
-        // 对响应数据做点什么
-        var res_info = {
-                "NOT_Login_Power":"未登录或登录过期.",
-                "isv.invalid_ip":"IP被限制.",
-                "isv.access-token-expired":"Token请过期重新授权.",
-                "dop.authorization-closed":"授权已被关闭，请重新打开授权开关.",
-            }
-
-        Object.keys(res_info).forEach(key=>{
-            var key_text = key;
-            var message_text = res_info[key];
-            if(response.data.sub_code == key_text){
-                // console.log(key, res_info[key])
-                message.error(message_text)
-            }
-        })
-
-        if(response.data.sub_code == 'NOT_Login_Power'){
-            // 当前窗口打开
-            window.open('/', '_self');
+    // 对响应数据做点什么
+    var res_info = {
+            "NOT_Login_Power":"未登录或登录过期.",
+            "isv.invalid_ip":"IP被限制.",
+            "isv.access-token-expired":"Token请过期重新授权.",
+            "dop.authorization-closed":"授权已被关闭，请重新打开授权开关.",
         }
 
-        // console.log(response)
-        return response;
+    Object.keys(res_info).forEach(key=>{
+        var key_text = key;
+        var message_text = res_info[key];
+        if(response.data.sub_code == key_text){
+            // console.log(key, res_info[key])
+            message.error(message_text)
+        }
+    })
 
-    }, function (error) {
+    if(response.data.sub_code == 'NOT_Login_Power'){
+        // 当前窗口打开
+        window.open('/', '_self');
+    }
 
-        // 对响应错误做点什么
-        return Promise.reject(error);
+    // console.log(response)
+    return response;
 
-    });
+}, function (error) {
+
+    // 对响应错误做点什么
+    return Promise.reject(error);
+
+});
 
 const API = new utils.A_Patch()// 请求接口
 

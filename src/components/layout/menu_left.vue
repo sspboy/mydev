@@ -1,25 +1,29 @@
 <template>
-  <div>
-    <a-menu 
-      class="font_size_12"
-      v-model:selectedKeys="state.key"
-      :openKeys="state.openKeys"
-      mode="inline"
-      theme="light"
-      :inline-collapsed="state.collapsed"
-      :items="items?.value"
-      @click="handleClick"
-      @openChange="onOpenChange"
-    >
-    </a-menu>
-  </div>
-  
+
+  <a-menu 
+    class="font_size_12"
+    v-model:selectedKeys="state.key"
+    :openKeys="state.openKeys"
+    mode="inline"
+    theme="light"
+    :inline-collapsed="state.collapsed"
+    :items="items?.value"
+    @click="handleClick"
+    @openChange="onOpenChange"
+  >
+  </a-menu>
+
+  <!--收起 弹出按钮-->
   <a-affix :offset-bottom="bottom" style="bottom: 18px;right:10px;position:absolute;color: black;">
-      <a-button type="text" size="small" style="font-size: 12px; margin:3px 16px 0 0;" @click="() => { store.commit('menu/change') }">
-          <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
-          <menu-fold-outlined v-else class="trigger" />
-      </a-button>
-    </a-affix>
+    <a-button 
+      type="text" size="small" 
+      style="font-size: 12px; margin:3px 16px 0 0;" 
+      @click="() => { store.commit('menu/change') }">
+        <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
+        <menu-fold-outlined v-else class="trigger" />
+    </a-button>
+  
+  </a-affix>
 </template>
 
 
@@ -111,7 +115,6 @@ export default defineComponent({
       
       let se_obj = e.keyPath
       let name = e.item.id
-      console.log(name)
 
       // console.log(se_obj)
       // 首页功能字符 introduction
