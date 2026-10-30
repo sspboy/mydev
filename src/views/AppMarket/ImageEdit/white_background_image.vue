@@ -2,6 +2,13 @@
 <!--内容部分 菜单 右侧列表 开始-->
   <a-layout class="white-bg-layout">
 
+    <!-- 异步加载通用素材选择组件 -->
+    <selectimg
+      v-if="selectImgState.selectimg_open"
+      :data="selectImgState"
+      @add_img_callback="addLibraryImages"
+    />
+
     <!--head 导航组件  开始-->
     <menu_head />
     <!--head 导航组件  结束-->
@@ -201,23 +208,9 @@
               <div class="lib-bar">
                 <div class="lib-bar-text">
                   <p class="lib-bar-title">从线上素材库挑选商品图</p>
-                  <p class="lib-bar-meta">示例素材 {{ materials.length }} 件 · 均为带底色的供应商原图</p>
+                  <p class="lib-bar-meta">支持图片素材批量选择，确认后加入白底图处理队列</p>
                 </div>
                 <button type="button" class="btn btn-secondary" @click="openDrawer">打开素材库</button>
-              </div>
-              <div class="quick-strip">
-                <button
-                  v-for="material in quickMaterials"
-                  :key="material.id"
-                  type="button"
-                  class="quick-card"
-                  @click="addMaterial(material)"
-                >
-                  <span class="quick-thumb">
-                    <img :src="material.src" :alt="material.name" />
-                  </span>
-                  <span class="quick-name">{{ material.name }}</span>
-                </button>
               </div>
             </div>
 
@@ -313,64 +306,6 @@
             </div>
           </aside>
 
-          <!-- 素材库抽屉 -->
-          <div v-if="drawerOpen" class="scrim" @click="closeDrawer"></div>
-          <aside
-            v-if="drawerOpen"
-            class="drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="whiteBgDrawerTitle"
-          >
-            <header class="drawer-head">
-              <h2 id="whiteBgDrawerTitle" class="panel-title-sm">素材库</h2>
-              <button type="button" class="icon-btn" aria-label="关闭素材库" @click="closeDrawer">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </header>
-            <div class="drawer-search">
-              <input
-                ref="libSearch"
-                v-model="query"
-                class="input"
-                type="search"
-                placeholder="搜索素材名称或编号"
-                autocomplete="off"
-              />
-            </div>
-            <div class="chip-row" role="tablist" aria-label="素材分类">
-              <button
-                v-for="cat in categories"
-                :key="cat"
-                type="button"
-                class="chip"
-                :class="{ 'is-active': category === cat }"
-                role="tab"
-                :aria-selected="category === cat"
-                @click="category = cat"
-              >
-                {{ cat }} <span class="num">{{ categoryCount(cat) }}</span>
-              </button>
-            </div>
-            <div class="drawer-body">
-              <div class="lib-grid">
-                <article v-for="material in filteredMaterials" :key="material.id" class="lib-card">
-                  <div class="lib-thumb">
-                    <img :src="material.src" :alt="material.name" loading="lazy" />
-                  </div>
-                  <div class="lib-body">
-                    <p class="lib-name">{{ material.name }}</p>
-                    <p class="lib-info">{{ material.id }} · {{ material.size }}</p>
-                    <button type="button" class="lib-add" @click="addMaterial(material)">加入队列</button>
-                  </div>
-                </article>
-                <p v-if="!filteredMaterials.length" class="lib-empty">该分类下暂无素材，换个关键词试试。</p>
-              </div>
-            </div>
-          </aside>
-
           <!-- 处理结果对比 -->
           <div
             v-if="compareOpen && currentItem"
@@ -425,7 +360,7 @@
 </template>
 
 <script>
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, defineAsyncComponent, markRaw, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 // 网络请求工具引用
 import axios from "axios";
@@ -442,192 +377,6 @@ const HISTORY_KEY = 'mydev.whiteBackground.history.v1';
 const HISTORY_MAX = 100;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const STATUS_TEXT = { pending: '待处理', processing: '处理中', done: '已完成', error: '失败' };
-const CATEGORIES = ['全部', '美妆个护', '家居日用', '服饰鞋包', '数码配件'];
-
-// 素材库示例商品：均为带底色的供应商原图
-const MATERIALS = [
-  { id: 'SC-10243', name: '精华液玻璃瓶（正面）', cat: '美妆个护', kind: 'bottle', size: '600 × 600' },
-  { id: 'SC-10244', name: '慢跑运动鞋（侧视）', cat: '服饰鞋包', kind: 'sneaker', size: '600 × 600' },
-  { id: 'SC-10251', name: '哑光保温杯', cat: '家居日用', kind: 'tumbler', size: '600 × 600' },
-  { id: 'SC-10266', name: '面霜玻璃罐', cat: '美妆个护', kind: 'jar', size: '600 × 600' },
-  { id: 'SC-10270', name: '陶瓷马克杯', cat: '家居日用', kind: 'mug', size: '600 × 600' },
-  { id: 'SC-10288', name: '帆布托特包', cat: '服饰鞋包', kind: 'tote', size: '600 × 600' }
-];
-
-// 示例商品配色（本地绘制，无实拍素材时使用）
-const PALETTE = {
-  bottle: { bg: [166, 197, 231], body: [214, 138, 61], body2: [172, 100, 36], cap: [246, 243, 236], label: [252, 251, 248] },
-  sneaker: { bg: [233, 186, 202], upper: [46, 58, 89], panel: [76, 94, 132], sole: [252, 252, 252] },
-  tumbler: { bg: [217, 220, 225], body: [143, 211, 190], body2: [88, 178, 152], lid: [57, 104, 92] },
-  jar: { bg: [240, 214, 152], glass: [244, 242, 237], lid: [253, 252, 250] },
-  mug: { bg: [189, 226, 196], cup: [253, 253, 253], coffee: [104, 66, 40] },
-  tote: { bg: [205, 194, 229], bag: [216, 197, 164], bag2: [199, 177, 142], strap: [166, 137, 98] }
-};
-
-function rgb(color, alpha) {
-  return alpha === undefined
-    ? 'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')'
-    : 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ',' + alpha + ')';
-}
-
-function roundRect(ctx, x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + width, y, x + width, y + height, radius);
-  ctx.arcTo(x + width, y + height, x, y + height, radius);
-  ctx.arcTo(x, y + height, x, y, radius);
-  ctx.arcTo(x, y, x + width, y, radius);
-  ctx.closePath();
-}
-
-function softShadow(ctx, cx, cy, rx, ry) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(1, ry / rx);
-  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-  gradient.addColorStop(0, 'rgba(38, 38, 38, 0.15)');
-  gradient.addColorStop(0.55, 'rgba(38, 38, 38, 0.11)');
-  gradient.addColorStop(1, 'rgba(38, 38, 38, 0)');
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.arc(0, 0, rx, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function vGradient(ctx, x, y, width, height, color1, color2) {
-  const gradient = ctx.createLinearGradient(x, y, x + width, y);
-  gradient.addColorStop(0, rgb(color1));
-  gradient.addColorStop(1, rgb(color2));
-  return gradient;
-}
-
-const DRAW = {
-  bottle(ctx, p) {
-    softShadow(ctx, 300, 478, 104, 20);
-    ctx.fillStyle = vGradient(ctx, 222, 240, 156, 240, p.body, p.body2);
-    roundRect(ctx, 222, 240, 156, 240, 28); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.30)';
-    roundRect(ctx, 248, 264, 22, 180, 11); ctx.fill();
-    ctx.fillStyle = rgb(p.cap);
-    roundRect(ctx, 268, 206, 64, 44, 10); ctx.fill();
-    roundRect(ctx, 256, 172, 88, 40, 9); ctx.fill();
-    roundRect(ctx, 330, 180, 40, 13, 6); ctx.fill();
-    ctx.fillStyle = rgb(p.label);
-    roundRect(ctx, 246, 330, 108, 92, 8); ctx.fill();
-    ctx.fillStyle = rgb(p.body2);
-    ctx.fillRect(266, 356, 68, 7);
-    ctx.fillRect(266, 372, 48, 5);
-  },
-  sneaker(ctx, p) {
-    softShadow(ctx, 300, 452, 150, 22);
-    ctx.fillStyle = rgb(p.upper);
-    ctx.beginPath();
-    ctx.moveTo(172, 396);
-    ctx.bezierCurveTo(194, 344, 214, 306, 252, 296);
-    ctx.bezierCurveTo(296, 284, 336, 306, 366, 334);
-    ctx.bezierCurveTo(396, 360, 420, 368, 442, 372);
-    ctx.lineTo(442, 396);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = rgb(p.panel);
-    ctx.beginPath();
-    ctx.moveTo(214, 392);
-    ctx.bezierCurveTo(232, 340, 250, 314, 280, 306);
-    ctx.bezierCurveTo(300, 302, 316, 312, 322, 330);
-    ctx.bezierCurveTo(300, 344, 268, 362, 250, 392);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = rgb(p.sole);
-    roundRect(ctx, 160, 388, 288, 40, 18); ctx.fill();
-    ctx.fillStyle = 'rgba(16,24,40,0.10)';
-    roundRect(ctx, 160, 414, 288, 14, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(252,252,252,0.85)';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    [[268, 322, 306, 306], [286, 340, 324, 322], [304, 356, 342, 338]].forEach((line) => {
-      ctx.beginPath();
-      ctx.moveTo(line[0], line[1]);
-      ctx.lineTo(line[2], line[3]);
-      ctx.stroke();
-    });
-  },
-  tumbler(ctx, p) {
-    softShadow(ctx, 300, 480, 86, 18);
-    ctx.fillStyle = vGradient(ctx, 240, 180, 120, 300, p.body, p.body2);
-    roundRect(ctx, 240, 180, 120, 300, 26); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.26)';
-    roundRect(ctx, 262, 206, 18, 250, 9); ctx.fill();
-    ctx.fillStyle = rgb(p.lid);
-    roundRect(ctx, 226, 140, 148, 50, 15); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    roundRect(ctx, 240, 152, 120, 10, 5); ctx.fill();
-  },
-  jar(ctx, p) {
-    softShadow(ctx, 300, 470, 100, 19);
-    ctx.fillStyle = rgb(p.glass);
-    roundRect(ctx, 214, 300, 172, 150, 20); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    roundRect(ctx, 236, 318, 26, 110, 13); ctx.fill();
-    ctx.fillStyle = rgb(p.lid);
-    roundRect(ctx, 204, 238, 192, 72, 16); ctx.fill();
-    ctx.fillStyle = 'rgba(16,24,40,0.06)';
-    roundRect(ctx, 204, 296, 192, 8, 4); ctx.fill();
-    ctx.fillStyle = 'rgba(16,24,40,0.14)';
-    ctx.fillRect(266, 352, 68, 6);
-    ctx.fillRect(266, 368, 44, 4);
-  },
-  mug(ctx, p) {
-    softShadow(ctx, 300, 478, 96, 18);
-    ctx.strokeStyle = rgb(p.cup);
-    ctx.lineWidth = 17;
-    ctx.beginPath();
-    ctx.arc(378, 330, 52, -Math.PI * 0.52, Math.PI * 0.52);
-    ctx.stroke();
-    ctx.fillStyle = rgb(p.cup);
-    roundRect(ctx, 222, 224, 162, 232, 16); ctx.fill();
-    ctx.fillStyle = rgb(p.coffee);
-    ctx.beginPath();
-    ctx.ellipse(303, 230, 74, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    roundRect(ctx, 240, 250, 20, 180, 10); ctx.fill();
-  },
-  tote(ctx, p) {
-    softShadow(ctx, 300, 486, 132, 20);
-    ctx.strokeStyle = rgb(p.strap);
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(246, 252); ctx.quadraticCurveTo(258, 150, 296, 146); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(354, 252); ctx.quadraticCurveTo(342, 150, 304, 146); ctx.stroke();
-    ctx.fillStyle = vGradient(ctx, 196, 244, 208, 226, p.bag, p.bag2);
-    ctx.beginPath();
-    ctx.moveTo(204, 244);
-    ctx.lineTo(396, 244);
-    ctx.lineTo(420, 470);
-    ctx.lineTo(180, 470);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    roundRect(ctx, 214, 258, 26, 180, 12); ctx.fill();
-    ctx.fillStyle = 'rgba(16,24,40,0.08)';
-    roundRect(ctx, 250, 330, 100, 62, 8); ctx.fill();
-  }
-};
-
-function drawMaterial(kind) {
-  const size = 600;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const palette = PALETTE[kind] || PALETTE.bottle;
-  ctx.fillStyle = rgb(palette.bg);
-  ctx.fillRect(0, 0, size, size);
-  DRAW[kind](ctx, palette);
-  return canvas.toDataURL('image/png');
-}
-
 function sizeText(bytes) {
   if (!bytes) return '—';
   if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
@@ -636,16 +385,6 @@ function sizeText(bytes) {
 
 function baseName(name) {
   return String(name).replace(/\.[^.]+$/, '');
-}
-
-// data URL 的近似字节数（base64 膨胀 4/3）
-function dataUrlBytes(url) {
-  const index = url.indexOf(',');
-  return index < 0 ? 0 : Math.round((url.length - index - 1) * 0.75);
-}
-
-function srcSizeLabel(src) {
-  return src.indexOf('data:') === 0 ? sizeText(dataUrlBytes(src)) : 'PNG';
 }
 
 function loadImage(src, isBlob) {
@@ -908,7 +647,8 @@ export default {
   components: {
     menu_left,
     menu_head,
-    nav_pagination
+    nav_pagination,
+    selectimg: defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/selectImg.vue'))
   },
   props: {
     data: { type: Object },
@@ -936,12 +676,9 @@ export default {
       quality: 92
     });
 
-    const materials = ref([]);
     const items = ref([]);
     const source = ref('local');
-    const category = ref('全部');
-    const query = ref('');
-    const drawerOpen = ref(false);
+    const selectImgState = reactive({ selectimg_open: false });
     const historyOpen = ref(false);
     const history = ref(readHistory());
     const compareOpen = ref(false);
@@ -950,28 +687,13 @@ export default {
     const busy = ref(false);
     const dragOver = ref(false);
     const fileInput = ref(null);
-    const libSearch = ref(null);
     const toastMessage = ref('');
     const toastVisible = ref(false);
-    const categories = CATEGORIES;
     const statusText = STATUS_TEXT;
 
     let toastTimer = null;
     let sequence = 0;
     let unmounted = false;
-
-    const quickMaterials = computed(() => materials.value.slice(0, 4));
-
-    const filteredMaterials = computed(() => {
-      const keyword = query.value.trim().toLowerCase();
-      return materials.value.filter((material) => {
-        const matchCategory = category.value === '全部' || material.cat === category.value;
-        const matchKeyword = !keyword
-          || material.name.toLowerCase().indexOf(keyword) >= 0
-          || material.id.toLowerCase().indexOf(keyword) >= 0;
-        return matchCategory && matchKeyword;
-      });
-    });
 
     const pendingCount = computed(() => items.value.filter((item) => item.status !== 'done').length);
     const doneCount = computed(() => items.value.filter((item) => item.status === 'done').length);
@@ -998,35 +720,6 @@ export default {
       } catch (error) {
         return [];
       }
-    }
-
-    function buildMaterials() {
-      materials.value = MATERIALS.map((material) => ({
-        ...material,
-        src: drawMaterial(material.kind)
-      }));
-    }
-
-    function addSampleItems() {
-      [materials.value[0], materials.value[2]].forEach((material) => {
-        if (!material) return;
-        loadImage(material.src).then((image) => {
-          addItem({
-            name: material.name,
-            source: 'library',
-            src: material.src,
-            width: image.naturalWidth,
-            height: image.naturalHeight,
-            sizeText: srcSizeLabel(material.src)
-          });
-        }).catch(() => {});
-      });
-    }
-
-    function categoryCount(cat) {
-      return cat === '全部'
-        ? materials.value.length
-        : materials.value.filter((material) => material.cat === cat).length;
     }
 
     function historyNames(record) {
@@ -1122,22 +815,6 @@ export default {
       }
     }
 
-    function addMaterial(material) {
-      loadImage(material.src).then((image) => {
-        addItem({
-          name: material.name,
-          source: 'library',
-          src: material.src,
-          width: image.naturalWidth,
-          height: image.naturalHeight,
-          sizeText: srcSizeLabel(material.src)
-        });
-        toast('已加入队列：' + material.name);
-      }).catch(() => {
-        toast('素材加载失败：' + material.name);
-      });
-    }
-
     function removeItem(item) {
       const index = items.value.findIndex((entry) => entry.id === item.id);
       if (index < 0) return;
@@ -1181,14 +858,44 @@ export default {
     }
 
     function openDrawer() {
-      drawerOpen.value = true;
-      nextTick(() => {
-        if (libSearch.value) libSearch.value.focus();
-      });
+      source.value = 'library';
+      selectImgState.selectimg_open = true;
     }
 
-    function closeDrawer() {
-      drawerOpen.value = false;
+    async function addLibraryImages(selectedMaterials) {
+      const photos = (Array.isArray(selectedMaterials) ? selectedMaterials : [])
+        .filter((material) => material.material_type === 'photo' && material.byte_url);
+      if (!photos.length) {
+        toast('请选择图片素材');
+        return;
+      }
+
+      let added = 0;
+      let failed = 0;
+      for (const material of photos) {
+        try {
+          const image = await loadImage(material.byte_url);
+          if (unmounted) return;
+          const photoInfo = material.photo_info || {};
+          addItem({
+            name: material.materil_name || ('素材图-' + material.material_id),
+            source: 'library',
+            src: material.byte_url,
+            width: photoInfo.width || image.naturalWidth,
+            height: photoInfo.height || image.naturalHeight,
+            sizeText: material.size ? material.size + ' KB' : (photoInfo.format || '素材库图片').toUpperCase()
+          });
+          added += 1;
+        } catch (error) {
+          failed += 1;
+        }
+      }
+
+      if (added) {
+        toast('已从素材库加入 ' + added + ' 张图片' + (failed ? '，' + failed + ' 张加载失败' : ''));
+      } else {
+        toast('素材图片加载失败，请重试');
+      }
     }
 
     function openHistory() {
@@ -1289,16 +996,10 @@ export default {
         closeCompare();
         return;
       }
-      if (drawerOpen.value) {
-        closeDrawer();
-        return;
-      }
       if (historyOpen.value) closeHistory();
     }
 
     onMounted(() => {
-      buildMaterials();
-      addSampleItems();
       document.addEventListener('keydown', handleKeydown);
     });
 
@@ -1315,12 +1016,9 @@ export default {
       PAGEDATA,
       store,
       settings,
-      materials,
       items,
       source,
-      category,
-      query,
-      drawerOpen,
+      selectImgState,
       historyOpen,
       history,
       compareOpen,
@@ -1329,28 +1027,22 @@ export default {
       busy,
       dragOver,
       fileInput,
-      libSearch,
       toastMessage,
       toastVisible,
-      categories,
       statusText,
-      quickMaterials,
-      filteredMaterials,
       pendingCount,
       doneCount,
       processLabel,
       compareMeta,
-      categoryCount,
       historyNames,
       openFilePicker,
       handleFileChange,
       handleDrop,
       handleQueueDrop,
-      addMaterial,
+      addLibraryImages,
       removeItem,
       sourceLabel,
       openDrawer,
-      closeDrawer,
       openHistory,
       closeHistory,
       processAll,
@@ -1829,6 +1521,7 @@ input[type="range"] {
 }
 
 .dropzone {
+  position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -1843,10 +1536,26 @@ input[type="range"] {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
+.dropzone::before {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  left: 1px;
+  height: 0;
+  border-top: 1.5px dashed var(--border);
+  pointer-events: none;
+  content: '';
+}
+
 .dropzone:hover,
 .dropzone.is-over {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.dropzone:hover::before,
+.dropzone.is-over::before {
+  border-top-color: var(--accent);
 }
 
 .dropzone-icon {

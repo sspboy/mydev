@@ -1,6 +1,13 @@
 <!-- 模板说明：尺寸优化 · 批量图片处理 -->
 <template>
   <a-layout class="size-layout">
+    <!-- 异步加载通用素材选择组件 -->
+    <selectimg
+      v-if="selectImgState.selectimg_open"
+      :data="selectImgState"
+      @add_img_callback="addLibraryImages"
+    />
+
     <menu_head />
 
     <a-layout class="workspace-layout">
@@ -250,11 +257,11 @@
                 @change="handleSourceChange"
               >
                 <a-radio-button value="local">本地图片</a-radio-button>
-                <a-radio-button value="asset">素材中心</a-radio-button>
+                <a-radio-button value="asset" @click="openAssetSelector">素材中心</a-radio-button>
               </a-radio-group>
 
               <a-upload-dragger
-                v-show="queue.length < MAX_ITEMS"
+                v-show="sourceMode === 'local' && queue.length < MAX_ITEMS"
                 class="queue-drop"
                 :multiple="true"
                 :show-upload-list="false"
@@ -267,7 +274,12 @@
               </a-upload-dragger>
 
               <div class="queue-list">
-                <a-empty v-if="!queue.length" description="队列为空，从本地图片或素材中心添加图片" />
+                <a-empty
+                  v-if="!queue.length"
+                  :description="sourceMode === 'asset'
+                    ? '尚未选择素材，再次点击“素材中心”继续选择'
+                    : '队列为空，请拖入或选择本地图片'"
+                />
 
                 <div v-for="item in queue" :key="item.id" class="q-item" :class="'is-' + item.status">
                   <div class="q-thumb">
@@ -351,41 +363,6 @@
     </a-layout>
   </a-layout>
 
-  <a-drawer
-    v-model:open="assetDrawerOpen"
-    placement="right"
-    :width="420"
-    class="asset-drawer"
-    @close="closeAssetDrawer"
-  >
-    <template #title>
-      <div class="drawer-title">
-        <span class="drawer-eyebrow">线上素材库</span>
-        <span class="drawer-title-text">素材中心</span>
-      </div>
-    </template>
-
-    <div class="asset-grid">
-      <div v-for="asset in assets" :key="asset.id" class="asset-item">
-        <div class="asset-thumb">
-          <img :src="asset.url" :alt="asset.name" loading="lazy" />
-        </div>
-        <div class="asset-meta">
-          <span class="asset-name" :title="asset.name">{{ asset.name }}</span>
-          <span class="asset-dim">{{ asset.w }}×{{ asset.h }}</span>
-          <a-button size="small" type="primary" ghost @click="addAsset(asset)">添加</a-button>
-        </div>
-      </div>
-    </div>
-
-    <template #footer>
-      <div class="drawer-footer">
-        <span class="drawer-note">点击素材加入图片队列，已加入 <b>{{ assetInQueue }}</b> 张</span>
-        <a-button type="primary" @click="closeAssetDrawer">完成</a-button>
-      </div>
-    </template>
-  </a-drawer>
-
   <a-drawer v-model:open="historyDrawerOpen" placement="right" :width="420" @close="closeHistory">
     <template #title>
       <div class="drawer-title">
@@ -444,7 +421,7 @@
 </template>
 
 <script>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { useStore } from 'vuex';
 import { message } from 'ant-design-vue';
 import {
@@ -476,106 +453,6 @@ const FIT_TIPS = {
 };
 const FIT_LABELS = { contain: '等比留白', cover: '居中裁剪', stretch: '拉伸填充' };
 const BG_LABELS = { white: '白底', transparent: '透明底' };
-
-// 内置素材中心示例图：使用 SVG 生成，便于直接体验素材选择流程
-function assetSvg(w, h, body) {
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 800 800">' +
-    '<rect width="800" height="800" fill="rgb(255,255,255)"/>' + body + '</svg>'
-  );
-}
-
-const ASSETS = [
-  {
-    id: 'ast-01',
-    name: '鎏金精华瓶.png',
-    w: 800,
-    h: 800,
-    url: assetSvg(800, 800,
-      '<ellipse cx="400" cy="652" rx="180" ry="24" fill="rgb(238,241,245)"/>' +
-      '<rect x="366" y="240" width="68" height="84" fill="rgb(235,226,245)"/>' +
-      '<rect x="344" y="162" width="112" height="84" rx="16" fill="rgb(190,174,214)"/>' +
-      '<rect x="396" y="246" width="26" height="70" rx="8" fill="rgb(214,201,229)"/>' +
-      '<rect x="302" y="324" width="196" height="306" rx="46" fill="rgb(214,201,229)"/>' +
-      '<rect x="318" y="354" width="34" height="236" rx="17" fill="rgb(233,227,241)"/>' +
-      '<rect x="328" y="432" width="144" height="170" rx="12" fill="rgb(255,255,255)" stroke="rgb(218,210,228)" stroke-width="3"/>' +
-      '<rect x="354" y="470" width="92" height="16" rx="8" fill="rgb(191,176,214)"/>' +
-      '<rect x="372" y="502" width="56" height="14" rx="7" fill="rgb(206,194,224)"/>')
-  },
-  {
-    id: 'ast-02',
-    name: '雪融面霜罐.png',
-    w: 800,
-    h: 800,
-    url: assetSvg(800, 800,
-      '<ellipse cx="400" cy="668" rx="196" ry="22" fill="rgb(238,241,245)"/>' +
-      '<rect x="262" y="300" width="276" height="120" rx="26" fill="rgb(166,192,221)"/>' +
-      '<rect x="240" y="296" width="320" height="40" rx="20" fill="rgb(214,227,240)"/>' +
-      '<rect x="270" y="416" width="260" height="228" rx="36" fill="rgb(198,215,231)"/>' +
-      '<rect x="286" y="438" width="40" height="196" rx="20" fill="rgb(224,234,244)"/>' +
-      '<rect x="318" y="470" width="164" height="124" rx="10" fill="rgb(255,255,255)" stroke="rgb(208,220,232)" stroke-width="3"/>' +
-      '<rect x="344" y="500" width="112" height="14" rx="7" fill="rgb(176,199,222)"/>' +
-      '<rect x="352" y="532" width="96" height="12" rx="6" fill="rgb(198,215,231)"/>')
-  },
-  {
-    id: 'ast-03',
-    name: '荔色口红.png',
-    w: 600,
-    h: 800,
-    url: assetSvg(600, 800,
-      '<ellipse cx="400" cy="666" rx="120" ry="20" fill="rgb(238,241,245)"/>' +
-      '<path d="M396 158l52 68-88 44-52-60z" fill="rgb(205,120,127)"/>' +
-      '<path d="M308 150l92 80-22 20-64-56z" fill="rgb(176,88,101)"/>' +
-      '<ellipse cx="398" cy="262" rx="44" ry="12" fill="rgb(226,232,240)"/>' +
-      '<rect x="348" y="264" width="104" height="266" rx="24" fill="rgb(224,188,150)"/>' +
-      '<rect x="362" y="278" width="30" height="240" rx="15" fill="rgb(235,210,181)"/>' +
-      '<rect x="348" y="516" width="104" height="46" rx="12" fill="rgb(199,158,116)"/>' +
-      '<ellipse cx="400" cy="588" rx="70" ry="16" fill="rgb(216,225,235)"/>')
-  },
-  {
-    id: 'ast-04',
-    name: '澄净爽肤水.png',
-    w: 600,
-    h: 800,
-    url: assetSvg(600, 800,
-      '<ellipse cx="400" cy="668" rx="152" ry="22" fill="rgb(238,241,245)"/>' +
-      '<rect x="352" y="140" width="96" height="56" rx="16" fill="rgb(150,186,219)"/>' +
-      '<rect x="360" y="196" width="80" height="62" rx="10" fill="rgb(183,207,229)"/>' +
-      '<rect x="312" y="258" width="176" height="384" rx="42" fill="rgb(196,216,236)"/>' +
-      '<rect x="330" y="276" width="34" height="330" rx="17" fill="rgb(226,238,248)"/>' +
-      '<rect x="338" y="360" width="124" height="150" rx="12" fill="rgb(255,255,255)" stroke="rgb(205,219,233)" stroke-width="3"/>' +
-      '<rect x="362" y="392" width="76" height="14" rx="7" fill="rgb(166,193,219)"/>' +
-      '<rect x="356" y="426" width="88" height="12" rx="6" fill="rgb(190,209,228)"/>')
-  },
-  {
-    id: 'ast-05',
-    name: '空气气垫.png',
-    w: 1080,
-    h: 1440,
-    url: assetSvg(1080, 1440,
-      '<ellipse cx="400" cy="652" rx="206" ry="24" fill="rgb(238,241,245)"/>' +
-      '<ellipse cx="400" cy="520" rx="196" ry="150" fill="rgb(205,219,233)"/>' +
-      '<ellipse cx="400" cy="536" rx="150" ry="112" fill="rgb(236,241,247)"/>' +
-      '<ellipse cx="400" cy="380" rx="198" ry="64" fill="rgb(183,203,223)"/>' +
-      '<ellipse cx="400" cy="398" rx="150" ry="44" fill="rgb(255,255,255)" stroke="rgb(214,225,237)" stroke-width="3"/>' +
-      '<ellipse cx="362" cy="394" rx="22" ry="8" fill="rgb(210,222,235)"/>')
-  },
-  {
-    id: 'ast-06',
-    name: '绵柔洁面乳.png',
-    w: 750,
-    h: 1000,
-    url: assetSvg(750, 1000,
-      '<ellipse cx="400" cy="668" rx="150" ry="22" fill="rgb(238,241,245)"/>' +
-      '<rect x="356" y="214" width="88" height="96" rx="20" fill="rgb(176,199,222)"/>' +
-      '<rect x="334" y="310" width="132" height="58" rx="18" fill="rgb(206,220,235)"/>' +
-      '<rect x="320" y="368" width="160" height="284" rx="42" fill="rgb(216,229,240)"/>' +
-      '<rect x="338" y="388" width="32" height="246" rx="16" fill="rgb(230,239,247)"/>' +
-      '<rect x="340" y="456" width="120" height="118" rx="10" fill="rgb(255,255,255)" stroke="rgb(206,220,233)" stroke-width="3"/>' +
-      '<rect x="364" y="482" width="72" height="12" rx="6" fill="rgb(176,199,222)"/>' +
-      '<rect x="360" y="510" width="80" height="10" rx="5" fill="rgb(198,215,231)"/>')
-  }
-];
 
 function clampInt(value, min, max) {
   const num = parseInt(value, 10);
@@ -619,25 +496,6 @@ function makeThumb(canvas) {
   }
 }
 
-function makeSampleURL() {
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">' +
-    '<rect width="800" height="800" fill="rgb(255,255,255)"/>' +
-    '<ellipse cx="400" cy="648" rx="170" ry="26" fill="rgb(238,241,245)"/>' +
-    '<rect x="366" y="238" width="68" height="86" fill="rgb(230,238,247)"/>' +
-    '<rect x="344" y="160" width="112" height="84" rx="16" fill="rgb(159,182,204)"/>' +
-    '<rect x="396" y="244" width="26" height="72" rx="8" fill="rgb(198,215,230)"/>' +
-    '<rect x="302" y="324" width="196" height="300" rx="44" fill="rgb(210,224,239)"/>' +
-    '<rect x="318" y="352" width="34" height="230" rx="17" fill="rgb(232,241,250)"/>' +
-    '<rect x="328" y="428" width="144" height="168" rx="12" fill="rgb(255,255,255)" stroke="rgb(211,221,232)" stroke-width="3"/>' +
-    '<rect x="354" y="462" width="92" height="16" rx="8" fill="rgb(185,202,219)"/>' +
-    '<rect x="372" y="494" width="56" height="14" rx="7" fill="rgb(201,215,228)"/>' +
-    '<rect x="366" y="530" width="68" height="12" rx="6" fill="rgb(215,225,236)"/>' +
-    '<rect x="352" y="568" width="96" height="10" rx="5" fill="rgb(227,234,242)"/>' +
-    '</svg>';
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
-
 export default {
   name: 'Sizeoptimization',
   components: {
@@ -650,7 +508,8 @@ export default {
     InboxOutlined,
     PictureOutlined,
     PlusOutlined,
-    RightOutlined
+    RightOutlined,
+    selectimg: defineAsyncComponent(() => import('@/components/AppMarket/Douyinshop/ProductList/selectImg.vue'))
   },
   setup() {
     const store = useStore();
@@ -721,10 +580,9 @@ export default {
     });
 
     const sourceMode = ref('local');
-    const assetDrawerOpen = ref(false);
+    const selectImgState = reactive({ selectimg_open: false });
     const historyDrawerOpen = ref(false);
     const history = ref(loadHistory());
-    const assetInQueue = computed(() => queue.value.filter((item) => item.kind === 'asset').length);
     const historySizeCount = computed(() => {
       return new Set(history.value.map((record) => record.outW + '×' + record.outH)).size;
     });
@@ -1035,15 +893,55 @@ export default {
 
     function handleSourceChange() {
       if (sourceMode.value === 'asset') {
-        assetDrawerOpen.value = true;
+        openAssetSelector();
       } else {
-        assetDrawerOpen.value = false;
+        selectImgState.selectimg_open = false;
       }
     }
 
-    function closeAssetDrawer() {
-      assetDrawerOpen.value = false;
-      sourceMode.value = 'local';
+    function openAssetSelector() {
+      sourceMode.value = 'asset';
+      selectImgState.selectimg_open = true;
+    }
+
+    function addLibraryImages(selectedMaterials) {
+      const selected = Array.isArray(selectedMaterials) ? selectedMaterials : [];
+      const photos = selected.filter((material) => material.material_type === 'photo' && material.byte_url);
+      if (!photos.length) {
+        message.warning('请选择图片素材');
+        return;
+      }
+
+      const available = MAX_ITEMS - queue.value.length;
+      if (available <= 0) {
+        message.warning('最多添加 ' + MAX_ITEMS + ' 张图片');
+        return;
+      }
+
+      const accepted = photos.slice(0, available);
+      accepted.forEach((material) => {
+        const photoInfo = material.photo_info || {};
+        const sizeKb = Number(material.size);
+        const item = reactive({
+          id: 'i' + (++uid),
+          name: material.materil_name || ('素材图-' + material.material_id),
+          size: Number.isFinite(sizeKb) ? sizeKb * 1024 : null,
+          w: photoInfo.width || null,
+          h: photoInfo.height || null,
+          url: material.byte_url,
+          kind: 'asset',
+          status: 'ready',
+          progress: 0
+        });
+        queue.value.push(item);
+        if (!item.w || !item.h) readImageDims(item);
+      });
+
+      if (accepted.length < photos.length) {
+        message.warning('已达到 ' + MAX_ITEMS + ' 张上限，仅加入 ' + accepted.length + ' 张');
+      } else {
+        message.success('已从素材中心加入 ' + accepted.length + ' 张图片');
+      }
     }
 
     function beforeUpload(file) {
@@ -1091,39 +989,8 @@ export default {
         item.w = image.naturalWidth;
         item.h = image.naturalHeight;
       };
+      if (item.kind === 'asset') image.crossOrigin = 'anonymous';
       image.src = item.url;
-    }
-
-    function addSample() {
-      queue.value.push(reactive({
-        id: 'i' + (++uid),
-        name: '示例图.png',
-        size: 1284406,
-        w: 800,
-        h: 800,
-        url: makeSampleURL(),
-        kind: 'sample',
-        status: 'ready',
-        progress: 0
-      }));
-    }
-
-    function addAsset(asset) {
-      if (queue.value.length >= MAX_ITEMS) {
-        message.warning('最多添加 ' + MAX_ITEMS + ' 张图片');
-        return;
-      }
-      queue.value.push(reactive({
-        id: 'i' + (++uid),
-        name: asset.name,
-        size: Math.round(asset.w * asset.h * 3.6),
-        w: asset.w,
-        h: asset.h,
-        url: asset.url,
-        kind: 'asset',
-        status: 'ready',
-        progress: 0
-      }));
     }
 
     function sourceLabel(item) {
@@ -1189,8 +1056,7 @@ export default {
     }
 
     function openHistory() {
-      assetDrawerOpen.value = false;
-      sourceMode.value = 'local';
+      selectImgState.selectimg_open = false;
       historyDrawerOpen.value = true;
     }
 
@@ -1304,6 +1170,7 @@ export default {
           item.status = 'error';
           resolve();
         };
+        if (item.kind === 'asset') image.crossOrigin = 'anonymous';
         image.src = item.url;
       });
     }
@@ -1380,13 +1247,12 @@ export default {
     });
 
     applySquare(800, '800');
-    addSample();
 
     return {
       PAGEDATA,
       store,
       MAX_ITEMS,
-      assets: ASSETS,
+      selectImgState,
       outW,
       outH,
       fitMode,
@@ -1414,10 +1280,8 @@ export default {
       folderSub,
       folderTag,
       sourceMode,
-      assetDrawerOpen,
       historyDrawerOpen,
       history,
-      assetInQueue,
       historySizeCount,
       historyTotalBytes,
       pickFolder,
@@ -1435,9 +1299,9 @@ export default {
       handleBackgroundChange,
       handleFormatChange,
       handleSourceChange,
+      openAssetSelector,
       beforeUpload,
-      addAsset,
-      closeAssetDrawer,
+      addLibraryImages,
       removeItem,
       clearQueue,
       saveItem,
@@ -1691,6 +1555,11 @@ export default {
   line-height: 1.25;
 }
 
+.preset-group > .preset-btn {
+  position: relative;
+  padding-right: 32px;
+}
+
 .preset-btn :deep(span) {
   display: flex;
   align-items: center;
@@ -1734,16 +1603,25 @@ export default {
   color: #0958d9;
 }
 
-.preset-arrow {
+.preset-btn .preset-arrow {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
   width: 12px;
   height: 12px;
+  margin: 0;
+  line-height: 0;
   color: #8c8c8c;
+  transform: translateY(-50%);
   transition: transform 0.15s ease;
 }
 
 .preset-group.is-open .preset-arrow {
-  transform: rotate(90deg);
+  transform: translateY(-50%) rotate(90deg);
 }
 
 .preset-sizes {
@@ -1909,20 +1787,47 @@ export default {
 }
 
 .queue-drop {
+  display: block;
   flex: none;
   margin-bottom: 12px;
+}
+
+.queue-drop.ant-upload-wrapper {
+  position: relative;
+  border: 1px dashed #d9d9d9;
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.queue-drop.ant-upload-wrapper::before {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  left: 1px;
+  z-index: 1;
+  height: 0;
+  border-top: 1px dashed #d9d9d9;
+  pointer-events: none;
+  content: '';
+}
+
+.queue-drop.ant-upload-wrapper:hover {
+  border-color: #1677ff;
+}
+
+.queue-drop.ant-upload-wrapper:hover::before {
+  border-top-color: #1677ff;
 }
 
 .queue-drop :deep(.ant-upload-drag) {
   padding: 20px 16px;
   background: #fafafa;
-  border: 1px dashed #d9d9d9;
+  border: 0;
   border-radius: 10px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .queue-drop :deep(.ant-upload-drag:hover) {
-  border-color: #1677ff;
   background: #f0f7ff;
 }
 
