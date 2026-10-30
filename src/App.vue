@@ -21,6 +21,7 @@ export default {
 </script>
 
 <style>
+
 html{margin: 0px; padding: 0px;font-size: 12px;overflow: hidden;}
 .cursor{cursor: pointer}
 

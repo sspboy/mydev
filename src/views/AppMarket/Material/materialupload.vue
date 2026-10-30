@@ -1,4 +1,8 @@
 <template>
+
+<!--素材详情组件-->
+<materir_detaile_components v-if="DetaileDate.open" :data="DetaileDate"/>
+
 <!--内容部分 菜单 右侧列表 开始-->
 <a-layout style="height: 100vh;width: 100vw;">
 
@@ -163,7 +167,11 @@
             <div class="up_neirong">
               <a-space>
                 <a-button type="dashed" @click="OSSUPLOAD.reset">清空上传列表</a-button>
-                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
+                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">
+                  查看历史记录
+                    <LeftOutlined v-if="PAGEDATA.collapsed" />
+                    <RightOutlined v-else />
+                </a-button>
               </a-space>
             </div>
           
@@ -185,7 +193,12 @@
                 :loading="netImageForm.Button_loading"
                 @click="netImageForm.address"
                 >提交</a-button>
-                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
+                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">
+                  查看历史记录
+                    <LeftOutlined v-if="PAGEDATA.collapsed" />
+                    <RightOutlined v-else />
+                
+                </a-button>
               </a-space>
             </div>
 
@@ -208,7 +221,13 @@
                   :loading="netVideoForm.Button_loading"
                   @click="netVideoForm.address"
                   >提交</a-button>
-                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">查看历史记录</a-button>
+                <a-button type="dashed" @click="MaterialUploadRecord.changelogo">
+                  
+                  查看历史记录
+                  <LeftOutlined v-if="PAGEDATA.collapsed" />
+                    <RightOutlined v-else />
+
+                </a-button>
               </a-space>
             </div>
 
@@ -226,136 +245,98 @@
           v-model:collapsed="PAGEDATA.collapsed" 
           :trigger="null" collapsible>
 
-          <div style="height: 100%;width: 100%;border-left: 1px #f2f2f2 solid;">
+          <div class="right_box">
 
-            <div style="padding:20px;height: 100vh;width: 100%;
+            <div style="padding:20px;width: 500px;
               overflow-y: auto;
               overflow-x: hidden;">
-              <a-list 
-                item-layout="horizontal" 
-                :data-source="MaterialUploadRecord.listdata"
-                :loading="MaterialUploadRecord.load_status"
-              >
+                <a-list
+                  style="height: 86vh;"
+                  item-layout="horizontal" 
+                  :data-source="MaterialUploadRecord.listdata"
+                  :loading="MaterialUploadRecord.load_status"
+                >
 
-                <template #renderItem="{ item }">
+                  <template #renderItem="{ item }">
 
-                  <a-list-item>
+                    <a-list-item>
 
-                    <template #extra>
-                        <!--素材图片-->
-                          <img
-                            width="40"
-                            alt="logo"
-                            :src="item.oss_url || defaultImg"
-                            @error="item.oss_url = defaultImg"
-                          />
-                    </template>
+                      <template #extra>
+                          <!--素材图片-->
+                            <img
+                              width="40"
+                              alt="logo"
+                              :src="item.oss_url || defaultImg"
+                              @error="item.oss_url = defaultImg"
+                            />
+                      </template>
 
-                    <div class="m_info">
+                      <div class="m_info">
 
-                      <!--文件标题名称-->
-                      <p style="font-weight: bold;">{{ item.title }} 
-                        <template v-if="item.type === 'Net_video'">网络视频</template>
-                        <template v-else-if="item.type === 'Net_image'">网络视频</template>
-                        <template v-else-if="item.type === 'video/mp4'">本地视频</template>
-                      </p>
-                      <!--上传日期-->
-                      <p>上传日期：{{ item.createtime }} </p>
-                      <!--文件大小-->
-                      <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
+                        <!--文件标题名称-->
+                        <div class=" leading-10">
+                          <a @click="LookDetaile.go(item)" href="#">{{ item.title }}</a>
+                        </div>
+                        <!--上传日期-->
+                        <div class="black leading-10">
+                          上传日期：{{ item.createtime }} 
+                          <template v-if="item.type === 'Net_video'">网络视频</template>
+                          <template v-else-if="item.type === 'Net_image'">网络视频</template>
+                          <template v-else-if="item.type === 'video/mp4'">本地视频</template>
 
-                    </div>
+                        </div>
 
-                  </a-list-item>
-                  
-                </template>
+                        <!--文件大小-->
+                        <div class="black leading-5 mb-2">
+                          <template v-if="item.file_size === 'None'">
+                            文件大小：- MB - 
+                          </template>
+                          <template v-else-if="item.file_size != 'None'">
+                            文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - 
+                          </template>
+                          文件夹：{{ item.file_path }}
+                        </div>
 
-              </a-list>
+                      </div>
 
-              <a-layout-footer class="footerStyle">
+                    </a-list-item>
+                    
+                  </template>
 
-                <a-button type="dashed" @click="MaterialUploadRecord.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
-            
-              </a-layout-footer>
+                </a-list>
             </div>
+
+            <a-affix :offset-bottom="PAGEDATA.collbutton" style="border-top: 1px #f2f2f2 solid;">
+                <div style="text-align: center;" class="pt-4">
+                  <a-space>
+                  <a-button 
+                    type="dashed"
+                    @click="MaterialUploadRecord.loadfun" 
+                    :loading="PAGEDATA.load_status"
+                    >点击加载更多</a-button>
+                  <a-button type="dashed" @click="MaterialUploadRecord.changelogo">关闭</a-button>
+                  </a-space>
+                </div>
+            </a-affix>
 
           </div>
         </a-layout-sider>
         <!--右侧容器 显示 上传素材日志 结束-->
 
       </a-layout>
+
+
   </a-layout>
 
 
-  <!--上传记录 开始-->
-  <a-drawer
-    v-model:open="PAGEDATA.open"
-    class="custom-class"
-    root-class-name="root-class-name"
-    :root-style="{ color: 'blue' }"
-    width="400"
-    style="color: #999;"
-    title="上传历史记录"
-    placement="right"
-    @close="MaterialUploadRecord.closelogo"
-  >
-    <a-list 
-      item-layout="horizontal" 
-      :data-source="MaterialUploadRecord.listdata"
-      :loading="MaterialUploadRecord.load_status"
-    >
-
-      <template #renderItem="{ item }">
-
-        <a-list-item>
-
-          <template #extra>
-              <!--素材图片-->
-                <img
-                  width="40"
-                  alt="logo"
-                  :src="item.oss_url || defaultImg"
-                  @error="item.oss_url = defaultImg"
-                />
-          </template>
-
-          <div class="m_info">
-
-            <!--文件标题名称-->
-            <p style="font-weight: bold;">{{ item.title }} 
-              <template v-if="item.type === 'Net_video'">网络视频</template>
-              <template v-else-if="item.type === 'Net_image'">网络视频</template>
-              <template v-else-if="item.type === 'video/mp4'">本地视频</template>
-            </p>
-            <!--上传日期-->
-            <p>上传日期：{{ item.createtime }} </p>
-            <!--文件大小-->
-            <p>文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - {{ item.file_path }}</p>
-
-          </div>
-
-        </a-list-item>
-        
-      </template>
-
-    </a-list>
-
-    <a-layout-footer class="footerStyle">
-
-      <a-button type="dashed" @click="MaterialUploadRecord.loadfun" :loading="PAGEDATA.load_status">点击加载更多</a-button>
   
-    </a-layout-footer>
-    
-  
-  </a-drawer>
-  <!--上传记录 结束-->
 
 </template>
 
 <script>
 import { computed,ref,reactive,onMounted,h,onUnmounted,defineAsyncComponent } from 'vue';
 import { useStore } from 'vuex'
-import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,MenuUnfoldOutlined,MenuFoldOutlined} from '@ant-design/icons-vue';
+import { CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,LeftOutlined,RightOutlined} from '@ant-design/icons-vue';
 
 
 // 网络请求工具引用
@@ -368,7 +349,8 @@ import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
 import defaultImg from '@/assets/image_defule.png';
-import { Button } from 'ant-design-vue';
+
+
 
 export default {
   name: 'Size_optimization',
@@ -376,12 +358,11 @@ export default {
     menu_left,
     menu_head,
     nav_pagination,
-    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,MenuUnfoldOutlined,MenuFoldOutlined
-    
+    CloudUploadOutlined,DeleteOutlined,DownloadOutlined,CloseCircleOutlined,CheckCircleOutlined,LeftOutlined,RightOutlined,
+    // 视频详情-添加组件
+    materir_detaile_components: defineAsyncComponent(() => import('@/components/AppMarket/materialmanage/MateriaDetaile.vue')),
   },
-  props: {
-    data: { type: Object },
-  },
+
   setup(props, ctx) {
 
     const store = useStore();// 共享数据
@@ -407,6 +388,7 @@ export default {
         collapsed:true,      // 右侧日志容器
         collopenwidth:500,        // 右侧日志容器展开时候的宽度
         collclosdwidth:0,// 右侧日志容器收起时候的宽度
+        collbutton:10,// 底部按钮距离
         
         // 上传记录抽屉状态
         open:false,
@@ -850,14 +832,19 @@ export default {
               file_size: item.file_size,
               oss_url: item.oss_url
             }))
+            
+            setTimeout(() => {
 
-            MaterialUploadRecord.listdata = [...MaterialUploadRecord.listdata, ...aa]
+              MaterialUploadRecord.listdata = [...MaterialUploadRecord.listdata, ...aa]
 
             console.log('素材上传记录', MaterialUploadRecord.listdata)
             
             MaterialUploadRecord.load_status = false;// 列表状态load 关闭
 
             PAGEDATA.load_status = false;
+              
+            }, 1000);
+            
 
           }else{// 返回数据为空
             
@@ -883,7 +870,8 @@ export default {
           PAGEDATA.collapsed = !PAGEDATA.collapsed;
           setTimeout(() => {
             MaterialUploadRecord.listdata = [];// 清空日志记录
-          }, 1000);
+            MaterialUploadRecord.page = 1;
+          }, 100);
 
         }
       },
@@ -914,6 +902,28 @@ export default {
 
     })
 
+    // 详情查看配置
+    const DetaileDate = reactive({
+      open:false,
+      item:undefined,
+      type:undefined,
+      m_id:undefined,// 素材id
+    })
+
+    // 查看详情方法
+    const LookDetaile = reactive({
+      
+      // 打开详情
+      go:(item)=>{
+
+        DetaileDate.open = true; // 加载组件
+        DetaileDate.item = item;
+
+
+      }
+
+    })
+
     
     
 
@@ -931,12 +941,15 @@ export default {
       MaterialUploadRecord,
       defaultImg,
       netImageForm,
-      netVideoForm
+      netVideoForm,
+      DetaileDate,
+      LookDetaile
     };
   }
 }
 </script>
 <style scoped>
+.right_box{height: 100%;width: 100%;border-left: 1px #f2f2f2 solid;}
 .res_list{border: 1px silver dotted;padding: 4px;margin: 10px 0 10px 0;border-radius: 4px;height: 50px;}
 .res_list_title{width: 100px;overflow: hidden;margin: 0;float: left;margin-right: 20px;height: 20px;
   white-space: nowrap; /* 强制文本不换行 */

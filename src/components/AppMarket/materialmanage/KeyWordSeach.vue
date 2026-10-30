@@ -5,7 +5,8 @@
 <template>
 
     <!-- id查询-关键词结果-抽屉 开始 -->
-    <a-drawer v-model:open="props.data.open" :title="'关键词搜索 - ' + props.data.keyword" width="60%" :closable="true">
+    <a-drawer v-model:open="props.data.open" 
+    :title="'关键词搜索 - ' + props.data.keyword" width="60%" :closable="true">
 
         <div :style="{
             height: PAGEDATA.innerHeight + 'px',
