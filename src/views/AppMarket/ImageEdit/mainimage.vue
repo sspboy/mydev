@@ -33,132 +33,69 @@
               </div>
 
               <div class="panel-body">
-                <section class="group">
-                  <div class="group-head"><h2>输出规格</h2><span>01</span></div>
+                <a-form layout="horizontal" size="small" :label-col="{ flex: '88px' }" :wrapper-col="{ flex: '1' }" class="params-form">
+                  <h3 class="form-section-title">输出规格</h3>
 
-                  <div class="field">
-                    <span id="sceneLabel" class="field-label">场景类型</span>
-                    <div class="seg" role="radiogroup" aria-labelledby="sceneLabel">
-                      <button
-                        v-for="item in sceneOptions"
-                        :key="item.value"
-                        type="button"
-                        role="radio"
-                        :aria-checked="settings.scene === item.value"
-                        @click="setScene(item.value)"
-                      >
+                  <a-form-item label="场景类型">
+                    <a-radio-group v-model:value="settings.scene">
+                      <a-radio-button v-for="item in sceneOptions" :key="item.value" :value="item.value">
                         {{ item.label }}
-                      </button>
-                    </div>
-                  </div>
+                      </a-radio-button>
+                    </a-radio-group>
+                  </a-form-item>
 
-                  <div class="field">
-                    <span class="field-label">输出尺寸</span>
-                    <div class="chips" role="group" aria-label="输出尺寸预设">
-                      <button
-                        v-for="preset in presets"
-                        :key="preset.value"
-                        class="chip-opt"
-                        type="button"
-                        :aria-pressed="settings.preset === preset.value"
-                        @click="setPreset(preset)"
-                      >
-                        <span>{{ preset.label }}</span>
-                        <span class="ratio">1:1</span>
-                      </button>
-                    </div>
-                  </div>
-                </section>
+                  <a-form-item label="输出尺寸">
+                    <a-radio-group :value="settings.preset" @update:value="setPreset">
+                      <a-radio-button v-for="preset in presets" :key="preset.value" :value="preset.value">
+                        {{ preset.label }}
+                      </a-radio-button>
+                    </a-radio-group>
+                  </a-form-item>
 
-                <section class="group">
-                  <div class="group-head"><h2>节奏与时长</h2><span>02</span></div>
+                  <h3 class="form-section-title">节奏与时长</h3>
 
-                  <div class="field">
-                    <span id="styleLabel" class="field-label">输出节奏</span>
-                    <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
-                      <button
-                        v-for="item in styleOptions"
-                        :key="item.value"
-                        type="button"
-                        role="radio"
-                        :aria-checked="settings.style === item.value"
-                        @click="settings.style = item.value"
-                      >
+                  <a-form-item label="输出节奏">
+                    <a-radio-group v-model:value="settings.style">
+                      <a-radio-button v-for="item in styleOptions" :key="item.value" :value="item.value">
                         {{ item.label }}
-                      </button>
-                    </div>
-                  </div>
+                      </a-radio-button>
+                    </a-radio-group>
+                  </a-form-item>
 
-                  <div class="field">
-                    <div class="field-row">
-                      <label class="field-label" for="inputDuration">视频时长</label>
-                      <output class="value-out" for="inputDuration">{{ settings.duration }} 秒</output>
-                    </div>
-                    <input
-                      id="inputDuration"
-                      v-model.number="settings.duration"
-                      type="range"
-                      min="6"
-                      max="9"
-                      step="1"
-                      :style="{ '--fill': durationFill }"
-                    />
-                    <div class="range-scale"><span>6 秒</span><span>9 秒</span></div>
-                  </div>
-                </section>
+                  <a-form-item label="视频时长">
+                    <a-radio-group v-model:value="settings.duration">
+                      <a-radio-button v-for="second in durationOptions" :key="second" :value="second">
+                        {{ second }}秒
+                      </a-radio-button>
+                    </a-radio-group>
+                  </a-form-item>
 
-                <section class="group">
-                  <div class="group-head"><h2>画面与转场</h2><span>03</span></div>
+                  <h3 class="form-section-title">画面与转场</h3>
 
-                  <div class="field">
-                    <label class="field-label" for="inputTransition">转场风格</label>
-                    <div class="select-wrap">
-                      <select id="inputTransition" v-model="settings.transition">
-                        <option v-for="item in transitions" :key="item.value" :value="item.value">{{ item.label }}</option>
-                      </select>
-                      <svg class="select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </div>
-                    <p class="hint">共 15 种风格，留空时按输出节奏随机匹配。</p>
-                  </div>
+                  <a-form-item label="转场风格" tooltip="共 15 种风格，留空时按输出节奏随机匹配。">
+                    <a-select v-model:value="settings.transition" placeholder="随机（跟随节奏）">
+                      <a-select-option v-for="item in transitions" :key="item.value || 'random'" :value="item.value">
+                        {{ item.label }}
+                      </a-select-option>
+                    </a-select>
+                  </a-form-item>
 
-                  <div class="switch-list">
-                    <div class="switch-row">
-                      <div>
-                        <div class="switch-title">智能特效</div>
-                        <div class="switch-desc">音画联动与静转动特效</div>
-                      </div>
-                      <button
-                        class="switch"
-                        type="button"
-                        role="switch"
-                        :aria-checked="settings.smart"
-                        aria-label="智能特效"
-                        @click="settings.smart = !settings.smart"
-                      ></button>
-                    </div>
-                    <div class="switch-row">
-                      <div>
-                        <div class="switch-title">拼图特效</div>
-                        <div class="switch-desc">单镜头内以拼图展示多个素材</div>
-                      </div>
-                      <button
-                        class="switch"
-                        type="button"
-                        role="switch"
-                        :aria-checked="settings.puzzle"
-                        aria-label="拼图特效"
-                        @click="settings.puzzle = !settings.puzzle"
-                      ></button>
-                    </div>
-                  </div>
-                </section>
+                  <a-row :gutter="12">
+                    <a-col :span="12">
+                      <a-form-item label="智能特效" tooltip="音画联动与静转动特效">
+                        <a-switch v-model:checked="settings.smart" />
+                      </a-form-item>
+                    </a-col>
+                    <a-col :span="12">
+                      <a-form-item label="拼图特效" tooltip="单镜头内以拼图展示多个素材">
+                        <a-switch v-model:checked="settings.puzzle" />
+                      </a-form-item>
+                    </a-col>
+                  </a-row>
 
-                <section class="group">
-                  <div class="group-head"><h2>背景音乐</h2><span>04</span></div>
+                  <h3 class="form-section-title">背景音乐</h3>
 
-                  <div class="field">
+                  <a-form-item label="背景音乐" tooltip="最多 1 首，作为音频轨参与合成。">
                     <div
                       class="bgm"
                       :class="{ 'is-filled': bgm, 'is-dragover': bgmDragOver }"
@@ -176,7 +113,6 @@
                           </svg>
                         </span>
                         <span class="bgm-copy">
-                          <span class="bgm-title">上传背景音乐</span>
                           <span class="bgm-desc">MP3 / WAV / M4A · 最多 1 首</span>
                         </span>
                         <span class="bgm-upload">上传</span>
@@ -203,9 +139,8 @@
                         <div class="bgm-track" aria-hidden="true"><span :style="{ width: bgmProgress + '%' }"></span></div>
                       </div>
                     </div>
-                    <p class="hint">最多 1 首，作为音频轨参与合成。</p>
-                  </div>
-                </section>
+                  </a-form-item>
+                </a-form>
               </div>
             </aside>
 
@@ -230,11 +165,6 @@
               <div class="stage-wrap">
                 <div
                   class="stage-box"
-                  :class="{ 'is-dragover': dragOver }"
-                  @dragenter.prevent="dragOver = true"
-                  @dragover.prevent="dragOver = true"
-                  @dragleave="handleStageDragLeave"
-                  @drop.prevent="handleStageDrop"
                   @click="handleStageClick"
                 >
                   <div class="stage-frame" :class="{ 'is-empty': !hasVisual }" :style="{ aspectRatio: `${settings.width} / ${settings.height}` }">
@@ -246,7 +176,7 @@
                           <path d="m10.6 9.6 4.2 2.4-4.2 2.4V9.6Z" fill="currentColor" stroke="none" />
                         </svg>
                       </span>
-                      <p class="empty-title">{{ materials.length ? '已添加音频素材' : '拖入素材，开始合成' }}</p>
+                      <p class="empty-title">{{ materials.length ? '已添加音频素材' : '点击添加素材，开始合成' }}</p>
                       <p class="empty-sub">{{ materials.length ? '画面将由场景、转场与智能特效自动生成' : '视频、图片、音频按列表顺序参与生成' }}</p>
                       <div v-if="!materials.length" class="empty-actions">
                         <button class="btn btn-on-dark" type="button" @click.stop="pickFiles">选择文件</button>
@@ -526,6 +456,7 @@ const PRESETS = [
   { value: '750x750', label: '750×750', width: 750, height: 750 },
   { value: '640x640', label: '640×640', width: 640, height: 640 }
 ];
+const DURATION_OPTIONS = [6, 7, 8, 9];
 const STEPS = [
   [0, '解析素材与元数据'],
   [22, '生成分镜脚本'],
@@ -601,7 +532,6 @@ export default {
     const payloadOpen = ref(false);
     const payloadText = ref('');
     const urlOpen = ref(false);
-    const dragOver = ref(false);
     const bgmDragOver = ref(false);
     const isPreviewPlaying = ref(false);
     const isBgmPlaying = ref(false);
@@ -641,7 +571,6 @@ export default {
     const totalSeconds = computed(() => materials.value
       .filter((item) => item.type === 'video')
       .reduce((sum, item) => sum + (item.duration || 0), 0));
-    const durationFill = computed(() => `${((settings.duration - 6) / 3) * 100}%`);
     const stripCounts = computed(() => `视频 ${countType('video')}/5 · 图片 ${countType('image')}/40 · 音频 ${usedCount('audio')}/1`);
     const stripDuration = computed(() => `总时长 ${formatClock(totalSeconds.value)} / 3:00`);
     const stageSub = computed(() => `${settings.width} × ${settings.height} · ${settings.duration} 秒`);
@@ -703,11 +632,9 @@ export default {
       if (phase.value === 'done') phase.value = 'idle';
     }
 
-    function setScene(value) {
-      settings.scene = value;
-    }
-
-    function setPreset(preset) {
+    function setPreset(value) {
+      const preset = PRESETS.find((item) => item.value === value);
+      if (!preset) return;
       settings.preset = preset.value;
       settings.width = preset.width;
       settings.height = preset.height;
@@ -984,15 +911,6 @@ export default {
       bgmProgress.value = 0;
     }
 
-    function handleStageDragLeave(event) {
-      if (event.target === event.currentTarget) dragOver.value = false;
-    }
-
-    function handleStageDrop(event) {
-      dragOver.value = false;
-      if (event.dataTransfer?.files?.length) addFiles(event.dataTransfer.files);
-    }
-
     function handleStageClick(event) {
       if (event.target.closest('button')) return;
       if (phase.value === 'rendering') return;
@@ -1146,7 +1064,7 @@ export default {
 
     function preventDocumentDrop(event) {
       const target = event.target;
-      if (!(target instanceof Element) || !target.closest('.stage-box, .bgm')) {
+      if (!(target instanceof Element) || !target.closest('.bgm')) {
         event.preventDefault();
       }
     }
@@ -1190,7 +1108,6 @@ export default {
       payloadOpen,
       payloadText,
       urlOpen,
-      dragOver,
       bgmDragOver,
       isPreviewPlaying,
       isBgmPlaying,
@@ -1207,11 +1124,11 @@ export default {
       styleOptions,
       transitions,
       presets: PRESETS,
+      durationOptions: DURATION_OPTIONS,
       firstVideo,
       firstImage,
       hasVisual,
       totalSeconds,
-      durationFill,
       stripCounts,
       stripDuration,
       stageSub,
@@ -1220,7 +1137,6 @@ export default {
       progressLabel,
       bgmMeta,
       countType,
-      setScene,
       setPreset,
       resetParams,
       formatClock,
@@ -1242,8 +1158,6 @@ export default {
       onBgmMetadata,
       onBgmTimeUpdate,
       onBgmEnded,
-      handleStageDragLeave,
-      handleStageDrop,
       handleStageClick,
       togglePreview,
       onPreviewMetadata,
@@ -1363,7 +1277,7 @@ export default {
 
 .workspace {
   display: grid;
-  grid-template-columns: clamp(340px, 26vw, 430px) minmax(0, 1fr);
+  grid-template-columns: 380px minmax(0, 1fr);
   gap: 0;
   width: 100%;
   height: 100%;
@@ -1426,146 +1340,64 @@ export default {
   border-radius: 3px;
 }
 
-.group {
-  padding: 16px 20px 18px;
-  border-bottom: 1px solid var(--border-soft);
+.params-form {
+  width: 100%;
+  max-width: 380px;
+  box-sizing: border-box;
+  padding: 16px 20px;
 }
 
-.group:last-child {
-  border-bottom: 0;
-  padding-bottom: 22px;
-}
-
-.group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.group-head h2 {
-  font-family: var(--font-display);
-  font-size: 11.5px;
+.params-form .form-section-title {
+  margin: 16px 0 16px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-}
-
-.group-head span {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--muted);
-  opacity: 0.65;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.field + .field {
-  margin-top: 16px;
-}
-
-.field-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.field-label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg);
   line-height: 1.4;
+  color: var(--fg-2);
+}
+
+.params-form .form-section-title:first-child {
+  margin-top: 0;
+}
+
+.params button {
+  font-size: 12px;
+}
+
+.params :deep(.ant-radio-button-wrapper) {
+  font-size: 12px;
+}
+
+.params .bgm-upload {
+  font-size: 12px;
+}
+
+.params-form :deep(.ant-form-item) {
+  margin-bottom: 16px;
+}
+
+.params-form :deep(.ant-form-item-label) {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.params-form :deep(.ant-form-item-label > label) {
+  justify-content: flex-start;
+  height: auto;
+  line-height: 1.4;
+}
+
+.params-form :deep(.ant-form-item-row) {
+  align-items: center;
+}
+
+.params-form :deep(.ant-form-item-control) {
+  min-width: 0;
 }
 
 .hint {
   font-size: 11.5px;
   line-height: 1.5;
   color: var(--muted);
-}
-
-.value-out {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.seg {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 2px;
-  padding: 2px;
-  background: color-mix(in oklab, var(--bg), var(--fg) 4%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-.seg button {
-  height: 27px;
-  overflow: hidden;
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast);
-}
-
-.seg button:hover {
-  color: var(--fg);
-}
-
-.seg button[aria-checked="true"] {
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: 0 0 0 1px var(--border), 0 1px 2px color-mix(in oklab, var(--fg), transparent 94%);
-}
-
-.chips {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.chip-opt {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  height: 31px;
-  padding: 0 9px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  transition: border-color var(--motion-fast), color var(--motion-fast), background var(--motion-fast);
-}
-
-.chip-opt:hover {
-  border-color: color-mix(in oklab, var(--border), var(--fg) 22%);
-  color: var(--fg);
-}
-
-.chip-opt .ratio {
-  font-size: 10px;
-  opacity: 0.7;
-}
-
-.chip-opt[aria-pressed="true"] {
-  color: var(--fg);
-  border-color: var(--fg);
-  background: color-mix(in oklab, var(--bg), var(--fg) 3%);
-  box-shadow: inset 0 0 0 1px var(--fg);
 }
 
 .select-wrap {
@@ -1625,118 +1457,6 @@ export default {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent), transparent 86%);
 }
 
-.video-workbench input[type="range"] {
-  width: 100%;
-  height: 18px;
-  background: transparent;
-  cursor: pointer;
-  appearance: none;
-}
-
-.video-workbench input[type="range"]::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--fg) var(--fill, 45%), var(--border) var(--fill, 45%));
-}
-
-.video-workbench input[type="range"]::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
-  margin-top: -5.5px;
-  border-radius: 50%;
-  border: 2px solid var(--fg);
-  background: var(--surface);
-  box-shadow: 0 1px 3px color-mix(in oklab, var(--fg), transparent 82%);
-  appearance: none;
-}
-
-.video-workbench input[type="range"]::-moz-range-track {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--border);
-}
-
-.video-workbench input[type="range"]::-moz-range-progress {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--fg);
-}
-
-.video-workbench input[type="range"]::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid var(--fg);
-  background: var(--surface);
-  box-shadow: 0 1px 3px color-mix(in oklab, var(--fg), transparent 82%);
-}
-
-.range-scale {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.switch-list {
-  margin-top: 16px;
-  border-top: 1px solid var(--border-soft);
-}
-
-.switch-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 11px 0;
-}
-
-.switch-title {
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.switch-desc {
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.switch {
-  position: relative;
-  flex: 0 0 auto;
-  width: 34px;
-  height: 20px;
-  margin-top: 1px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--border), var(--fg) 10%);
-  transition: background var(--motion-fast) var(--ease-standard);
-}
-
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 2px color-mix(in oklab, var(--fg), transparent 80%);
-  transition: transform var(--motion-fast) var(--ease-standard);
-}
-
-.switch[aria-checked="true"] {
-  background: var(--fg);
-}
-
-.switch[aria-checked="true"]::after {
-  transform: translateX(14px);
-}
-
 .bgm {
   border: 1px dashed var(--border);
   border-radius: var(--radius-sm);
@@ -1787,13 +1507,6 @@ export default {
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-}
-
-.bgm-title {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--fg);
 }
 
 .bgm-desc {
@@ -2060,8 +1773,8 @@ export default {
 
 .stage-frame {
   position: relative;
-  width: min(100%, 100cqh);
-  max-height: 100%;
+  width: min(640px, 100%, 100cqh);
+  max-height: 640px;
   overflow: hidden;
   border-radius: 10px;
   background: var(--fg);
@@ -2069,8 +1782,8 @@ export default {
   box-shadow: 0 1px 2px color-mix(in oklab, var(--fg), transparent 90%);
 }
 
-.stage-box.is-dragover .stage-frame {
-  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent-on), transparent 30%);
+.stage-frame.is-empty {
+  cursor: pointer;
 }
 
 .stage-frame.is-empty::after {
@@ -2710,12 +2423,7 @@ export default {
 
 @media (max-width: 1180px) {
   .workspace {
-    grid-template-columns: clamp(320px, 30vw, 360px) minmax(0, 1fr);
-  }
-
-  .group {
-    padding-left: 16px;
-    padding-right: 16px;
+    grid-template-columns: 380px minmax(0, 1fr);
   }
 
   .panel-head {
@@ -2854,11 +2562,6 @@ export default {
   }
 
   .panel-head {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-
-  .group {
     padding-left: 14px;
     padding-right: 14px;
   }

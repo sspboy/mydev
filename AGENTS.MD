@@ -55,3 +55,6 @@ npm run preview   # 预览生产构建
 - 若 `node_modules` 不完整，先按锁文件重新安装依赖。
 - `/home` 对应的 `HomeView.vue` 使用了 `defineComponent` 但未导入，访问该页面前应修复。
 - 开发代理目标因网络环境而异，切换环境时检查 `vite.config.js` 中 `/api` 的 `target`。
+
+## 页面样式约定
+- 颜色必须来自设计系统design-system\myapp\MASTER.md，不允许临时发明相近色。

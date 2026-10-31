@@ -20,46 +20,19 @@
             <main class="workspace">
               <aside class="control-panel" aria-label="去水印操作区">
                 <div class="panel-scroll">
+                  <a-form layout="vertical">
                   <section class="control-section">
                     <div class="section-heading">
                       <span class="step-index">01</span>
                       <h2>去水印模式</h2>
                     </div>
-                    <div class="mode-tabs" role="tablist" aria-label="去水印模式">
-                      <button
-                        class="mode-tab"
-                        :class="{ 'is-active': mode === 'manual' }"
-                        type="button"
-                        role="tab"
-                        :aria-selected="mode === 'manual'"
-                        @click="setMode('manual')"
-                      >
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.3 15.7 5 12l7.7-7.7 2.9 2.9L7.9 15l-3.7.7Z"></path><path d="m11.7 5.3 2.9 2.9"></path></svg>
-                        <span>手动涂抹</span>
-                      </button>
-                      <button
-                        class="mode-tab"
-                        :class="{ 'is-active': mode === 'auto' }"
-                        type="button"
-                        role="tab"
-                        :aria-selected="mode === 'auto'"
-                        @click="setMode('auto')"
-                      >
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3M4.7 4.7l2.1 2.1M13.2 13.2l2.1 2.1M15.3 4.7l-2.1 2.1M6.8 13.2l-2.1 2.1"></path><circle cx="10" cy="10" r="2.5"></circle></svg>
-                        <span>自动识别</span>
-                      </button>
-                      <button
-                        class="mode-tab"
-                        :class="{ 'is-active': mode === 'batch' }"
-                        type="button"
-                        role="tab"
-                        :aria-selected="mode === 'batch'"
-                        @click="setMode('batch')"
-                      >
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5.5" width="14" height="11" rx="2"></rect><path d="M6.5 5.5V4.2A1.2 1.2 0 0 1 7.7 3h4.6a1.2 1.2 0 0 1 1.2 1.2v1.3M3 9.5h14"></path></svg>
-                        <span>批量处理</span>
-                      </button>
-                    </div>
+                    <a-form-item>
+                      <a-radio-group :value="mode" @update:value="setMode">
+                        <a-radio-button value="manual">手动涂抹</a-radio-button>
+                        <a-radio-button value="auto">自动识别</a-radio-button>
+                        <a-radio-button value="batch">批量处理</a-radio-button>
+                      </a-radio-group>
+                    </a-form-item>
                   </section>
 
                   <section class="control-section">
@@ -68,36 +41,18 @@
                       <h2>图片输入</h2>
                       <span class="section-note">{{ inputModeNote }}</span>
                     </div>
-                    <div
-                      class="dropzone"
-                      :class="{ 'is-dragging': dragOver }"
-                      role="button"
-                      tabindex="0"
-                      aria-label="上传图片"
-                      @click="triggerFileInput"
-                      @keydown.enter.prevent="triggerFileInput"
-                      @keydown.space.prevent="triggerFileInput"
-                      @dragenter.prevent="dragOver = true"
-                      @dragover.prevent="dragOver = true"
-                      @dragleave="dragOver = false"
-                      @drop.prevent="onDrop"
+                    <a-upload-dragger
+                      :multiple="mode === 'batch'"
+                      :show-upload-list="false"
+                      :before-upload="beforeUpload"
+                      :disabled="processing"
+                      accept="image/jpeg,image/png,image/webp"
                     >
-                      <input
-                        ref="fileInputRef"
-                        class="file-input"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        :multiple="mode === 'batch'"
-                        @change="onFileChange"
-                      />
-                      <div class="dropzone-icon" aria-hidden="true">
-                        <svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="18" rx="3"></rect><circle cx="12" cy="13" r="2"></circle><path d="m7.5 23 6.5-6 4 4 3.5-3.5 4 5.5"></path></svg>
-                      </div>
-                      <p class="dropzone-title">{{ dropzoneTitle }}</p>
-                      <p class="dropzone-help">{{ dropzoneHelp }}</p>
-                      <p class="dropzone-formats">JPG · PNG · WEBP · {{ mode === 'batch' ? '批量 ≤ 20 张' : '单张 ≤ 20 MB' }}</p>
-                      <button class="text-action" type="button" @click.stop="useSample">试用示例图</button>
-                    </div>
+                      <p class="ant-upload-drag-icon"><InboxOutlined /></p>
+                      <p class="ant-upload-text">{{ dropzoneTitle }}</p>
+                      <p class="ant-upload-hint">{{ dropzoneHelp }} JPG · PNG · WEBP · {{ mode === 'batch' ? '批量 ≤ 20 张' : '单张 ≤ 20 MB' }}</p>
+                      <a-button type="link" size="small" @click.stop="useSample">试用示例图</a-button>
+                    </a-upload-dragger>
                     <div v-if="image && mode !== 'batch'" class="file-card">
                       <img class="file-thumb" :src="objectUrl" alt="当前图片缩略图" />
                       <div class="file-info">
@@ -108,9 +63,7 @@
                           <span>{{ fileSizeText }}</span>
                         </div>
                       </div>
-                      <button class="icon-button" type="button" aria-label="重置图片" title="重置图片" @click.stop="resetCurrentImage()">
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.2 3.5h7.6a1.7 1.7 0 0 1 1.7 1.7v7.6a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V5.2a1.7 1.7 0 0 1 1.7-1.7Z"></path><path d="m6.5 6.5 5 5M11.5 6.5l-5 5"></path></svg>
-                      </button>
+                      <a-button type="text" danger size="small" @click.stop="resetCurrentImage()">重置</a-button>
                     </div>
                   </section>
                   <section v-show="mode === 'manual'" class="control-section">
@@ -119,35 +72,19 @@
                       <h2>涂抹蒙版</h2>
                       <span class="section-note">画笔</span>
                     </div>
-                    <div class="range-field">
-                      <div class="range-label">
-                        <label for="brushSize">笔刷大小</label>
-                        <output>{{ brushSize }} px</output>
-                      </div>
-                      <input id="brushSize" v-model.number="brushSize" type="range" min="6" max="120" step="2" />
-                    </div>
-                    <div class="range-field">
-                      <div class="range-label">
-                        <label for="hardness">硬度</label>
-                        <output>{{ hardness }}%</output>
-                      </div>
-                      <input id="hardness" v-model.number="hardness" type="range" min="0" max="100" step="5" />
-                    </div>
-                    <div class="mask-actions">
-                      <button class="mini-button" type="button" :disabled="undoMaskDisabled" @click="undoMask">
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 4.5 2.8 7.7 6 10.9"></path><path d="M3.2 7.7h7.3a3.6 3.6 0 0 1 0 7.2H8.2"></path></svg>
-                        撤销
-                      </button>
-                      <button class="mini-button" type="button" :disabled="redoMaskDisabled" @click="redoMask">
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m12 4.5 3.2 3.2L12 10.9"></path><path d="M14.8 7.7H7.5a3.6 3.6 0 0 0 0 7.2h2.3"></path></svg>
-                        重做
-                      </button>
-                      <button class="mini-button danger-text" type="button" :disabled="clearMaskDisabled" @click="clearMask">
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 5.5h9M7 5.5V4h4v1.5M6 8v5.5M9 8v5.5M12 8v5.5M5.2 5.5l.6 9h6.4l.6-9"></path></svg>
-                        清除
-                      </button>
-                    </div>
-                    <p class="field-hint">在右侧图片上涂抹水印。商品主体边缘建议保留少量余量。</p>
+                    <a-form-item :label="`笔刷大小：${brushSize} px`">
+                      <a-slider v-model:value="brushSize" :min="6" :max="120" :step="2" />
+                    </a-form-item>
+                    <a-form-item :label="`硬度：${hardness}%`">
+                      <a-slider v-model:value="hardness" :min="0" :max="100" :step="5" />
+                    </a-form-item>
+                    <a-form-item extra="在右侧图片上涂抹水印。商品主体边缘建议保留少量余量。">
+                      <a-space wrap>
+                        <a-button size="small" :disabled="undoMaskDisabled" @click="undoMask">撤销</a-button>
+                        <a-button size="small" :disabled="redoMaskDisabled" @click="redoMask">重做</a-button>
+                        <a-button size="small" danger :disabled="clearMaskDisabled" @click="clearMask">清除</a-button>
+                      </a-space>
+                    </a-form-item>
                   </section>
 
                   <section v-show="mode === 'auto'" class="control-section">
@@ -156,43 +93,26 @@
                       <h2>检测区域</h2>
                       <span class="section-note">可编辑</span>
                     </div>
-                    <div class="field-block">
-                      <span class="field-label">检测类型</span>
-                      <div class="chip-group">
-                        <label
-                          v-for="type in detectTypes"
-                          :key="type.value"
-                          class="check-chip"
-                          :class="{ 'is-checked': selectedTypes.includes(type.value) }"
-                        >
-                          <input v-model="selectedTypes" type="checkbox" :value="type.value" />
-                          <span>{{ type.label }}</span>
-                        </label>
-                      </div>
-                    </div>
-                    <div class="range-field">
-                      <div class="range-label">
-                        <label for="sensitivity">检测灵敏度</label>
-                        <output>{{ sensitivity }}%</output>
-                      </div>
-                      <input id="sensitivity" v-model.number="sensitivity" type="range" min="20" max="100" step="5" />
-                    </div>
-                    <div class="button-row">
-                      <button class="btn btn-secondary btn-small" type="button" :disabled="detecting" @click="detectRegionsForCurrent">
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v2.2M9 13.3v2.2M2.5 9h2.2M13.3 9h2.2M4.4 4.4l1.6 1.6M12 12l1.6 1.6M13.6 4.4 12 6M6 12l-1.6 1.6"></path><circle cx="9" cy="9" r="2.2"></circle></svg>
-                        {{ detecting ? '检测中…' : '自动检测' }}
-                      </button>
-                      <button
-                        class="btn btn-secondary btn-small"
-                        :class="{ 'is-active': addRegionMode }"
-                        type="button"
-                        :aria-pressed="addRegionMode"
-                        @click="toggleAddRegionMode()"
-                      >
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11"></path></svg>
-                        添加区域
-                      </button>
-                    </div>
+                    <a-form-item label="检测类型">
+                      <a-checkbox-group v-model:value="selectedTypes">
+                        <a-checkbox v-for="type in detectTypes" :key="type.value" :value="type.value">
+                          {{ type.label }}
+                        </a-checkbox>
+                      </a-checkbox-group>
+                    </a-form-item>
+                    <a-form-item :label="`检测灵敏度：${sensitivity}%`">
+                      <a-slider v-model:value="sensitivity" :min="20" :max="100" :step="5" />
+                    </a-form-item>
+                    <a-form-item>
+                      <a-space wrap>
+                        <a-button :loading="detecting" @click="detectRegionsForCurrent">
+                          {{ detecting ? '检测中…' : '自动检测' }}
+                        </a-button>
+                        <a-button :type="addRegionMode ? 'primary' : 'default'" @click="toggleAddRegionMode()">
+                          {{ addRegionMode ? '取消添加' : '添加区域' }}
+                        </a-button>
+                      </a-space>
+                    </a-form-item>
                     <div class="region-head">
                       <span>检测结果</span>
                       <span>{{ regions.length }} 个区域</span>
@@ -215,12 +135,8 @@
                           <strong>{{ region.label }}</strong>
                           <span>{{ regionMeta(region) }}</span>
                         </span>
-                        <label class="tiny-toggle" :aria-label="`启用或停用${region.label}`" @click.stop>
-                          <input v-model="region.enabled" type="checkbox" @change="onRegionToggle" />
-                        </label>
-                        <button class="region-delete" type="button" title="删除区域" :aria-label="`删除${region.label}`" @click.stop="removeRegion(region.id)">
-                          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 5l8 8M13 5l-8 8"></path></svg>
-                        </button>
+                        <a-switch v-model:checked="region.enabled" size="small" :aria-label="`启用或停用${region.label}`" @click.stop @change="onRegionToggle" />
+                        <a-button type="text" danger size="small" :aria-label="`删除${region.label}`" @click.stop="removeRegion(region.id)">删除</a-button>
                       </div>
                     </div>
                   </section>
@@ -231,13 +147,18 @@
                       <h2>批量队列</h2>
                       <span class="section-note">{{ batch.length }} / 20</span>
                     </div>
-                    <div class="batch-toolbar">
-                      <button class="btn btn-secondary btn-small" type="button" @click="triggerFileInput">
-                        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11"></path></svg>
-                        添加图片
-                      </button>
-                      <button class="mini-button" type="button" :disabled="!batch.length || processing" @click="clearBatch">清空队列</button>
-                    </div>
+                    <a-space>
+                      <a-upload
+                        :multiple="true"
+                        :show-upload-list="false"
+                        :before-upload="beforeUpload"
+                        :disabled="processing"
+                        accept="image/jpeg,image/png,image/webp"
+                      >
+                        <a-button>添加图片</a-button>
+                      </a-upload>
+                      <a-button :disabled="!batch.length || processing" @click="clearBatch">清空队列</a-button>
+                    </a-space>
                     <div class="batch-list">
                       <p v-if="!batch.length" class="list-empty">最多添加 20 张图片，按队列顺序处理。</p>
                       <div
@@ -267,34 +188,21 @@
                       <span class="step-index">04</span>
                       <h2>修复参数</h2>
                     </div>
-                    <div class="range-field">
-                      <div class="range-label">
-                        <label for="repairStrength">修复强度</label>
-                        <output>{{ repairStrength }}%</output>
-                      </div>
-                      <input id="repairStrength" v-model.number="repairStrength" type="range" min="20" max="100" step="2" />
-                    </div>
-                    <label class="switch-row" for="protectSubject">
-                      <span>
-                        <strong>保护商品主体</strong>
-                        <small>自动识别时避开画面中心的主体区域</small>
-                      </span>
-                      <span class="switch">
-                        <input id="protectSubject" v-model="protectSubject" type="checkbox" />
-                        <span class="switch-track"></span>
-                      </span>
-                    </label>
+                    <a-form-item :label="`修复强度：${repairStrength}%`">
+                      <a-slider v-model:value="repairStrength" :min="20" :max="100" :step="2" />
+                    </a-form-item>
+                    <a-form-item label="保护商品主体" extra="自动识别时避开画面中心的主体区域">
+                      <a-switch v-model:checked="protectSubject" />
+                    </a-form-item>
                   </section>
+                  </a-form>
                 </div>
                 <div class="panel-footer">
                   <div class="footer-summary">
                     <span>{{ summaryText }}</span>
                     <span class="elapsed">{{ elapsedText }}</span>
                   </div>
-                  <button class="btn btn-primary btn-block" type="button" :disabled="processDisabled" @click="runCurrentJob">
-                    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m10.2 2.8-6.4 7h4.1l-1 5.4 6.3-7h-4.1l1.1-5.4Z"></path></svg>
-                    <span>{{ processBtnText }}</span>
-                  </button>
+                  <a-button type="primary" block :disabled="processDisabled" @click="runCurrentJob">{{ processBtnText }}</a-button>
                 </div>
               </aside>
               <section class="preview-panel" aria-label="预览对比区">
@@ -340,7 +248,15 @@
                     </div>
                     <h3>上传商品图片，开始修复</h3>
                     <p>拖拽、点击或粘贴图片。水印蒙版与修复结果都只保留在本机浏览器中。</p>
-                    <button class="btn btn-secondary btn-small" type="button" @click="triggerFileInput">选择图片</button>
+                    <a-upload
+                      :multiple="mode === 'batch'"
+                      :show-upload-list="false"
+                      :before-upload="beforeUpload"
+                      :disabled="processing"
+                      accept="image/jpeg,image/png,image/webp"
+                    >
+                      <a-button>选择图片</a-button>
+                    </a-upload>
                   </div>
                   <div
                     v-show="image"
@@ -409,10 +325,6 @@
                 </footer>
               </section>
             </main>
-            <footer class="compliance-bar">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 7.2v4M8 4.9v.2"></path></svg>
-              <span>仅用于处理你拥有合法使用权的图片，例如自有商品图、授权素材或已完成平台合规处理的图片。本工具不提供绕过版权保护的能力。</span>
-            </footer>
             <div v-if="toastVisible" class="toast" role="status" aria-live="polite">{{ toastMessage }}</div>
           </div>
         </a-layout-content>
@@ -428,6 +340,7 @@ import { useStore } from 'vuex';
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as utils from '@/assets/JS_Model/public_model';
+import { InboxOutlined } from '@ant-design/icons-vue';
 
 // 组件引用=====开始
 import menu_left from '@/components/layout/menu_left.vue'
@@ -602,7 +515,8 @@ export default {
   components: {
     menu_left,
     menu_head,
-    nav_pagination
+    nav_pagination,
+    InboxOutlined
   },
   props: {
     data: { type: Object },
@@ -622,7 +536,6 @@ export default {
     const stageRef = ref(null);
     const previewFrameRef = ref(null);
     const previewCanvasRef = ref(null);
-    const fileInputRef = ref(null);
 
     const mode = ref('manual');
     const image = shallowRef(null);
@@ -659,7 +572,6 @@ export default {
     const statusText = ref('引擎加载中');
     const batch = ref([]);
     const activeBatchId = ref(null);
-    const dragOver = ref(false);
     const toastVisible = ref(false);
     const toastMessage = ref('');
     const frameWidth = ref(0);
@@ -799,19 +711,10 @@ export default {
       return seconds;
     }
 
-    function triggerFileInput() {
-      if (processing.value) return;
-      fileInputRef.value?.click();
-    }
-
-    function onFileChange(event) {
-      handleFiles(Array.from(event.target.files || []));
-      event.target.value = '';
-    }
-
-    function onDrop(event) {
-      dragOver.value = false;
-      handleFiles(Array.from(event.dataTransfer?.files || []));
+    function beforeUpload(file, fileList) {
+      const files = Array.isArray(fileList) && fileList.length ? fileList : [file];
+      if (file === files[files.length - 1]) handleFiles(files);
+      return false;
     }
 
     async function useSample() {
@@ -2198,7 +2101,6 @@ export default {
       stageRef,
       previewFrameRef,
       previewCanvasRef,
-      fileInputRef,
       mode,
       image,
       objectUrl,
@@ -2224,7 +2126,6 @@ export default {
       detecting,
       batch,
       activeBatchId,
-      dragOver,
       toastVisible,
       toastMessage,
       processingTitle,
@@ -2253,9 +2154,7 @@ export default {
       redoMaskDisabled,
       clearMaskDisabled,
       setMode,
-      triggerFileInput,
-      onFileChange,
-      onDrop,
+      beforeUpload,
       useSample,
       resetCurrentImage,
       undoMask,
@@ -2366,23 +2265,15 @@ export default {
   margin: 0;
 }
 
-.watermark-workbench button,
-.watermark-workbench input,
-.watermark-workbench select {
+.watermark-workbench button:not(.ant-btn):not(.ant-switch),
+.watermark-workbench input:not(.ant-input),
+.watermark-workbench select:not(.ant-select-selector) {
   font: inherit;
   color: inherit;
 }
 
-.watermark-workbench button {
-  cursor: pointer;
-  background: none;
-  border: 0;
-  padding: 0;
-}
-
-.watermark-workbench button:focus-visible,
-.watermark-workbench input:focus-visible,
-.watermark-workbench [tabindex]:focus-visible {
+.watermark-workbench button:not(.ant-btn):not(.ant-switch):focus-visible,
+.watermark-workbench [tabindex]:not([class*="ant-"]):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -2475,136 +2366,9 @@ export default {
   white-space: nowrap;
 }
 
-.mode-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  padding: 4px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-.mode-tab {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 58px;
-  padding: 8px 5px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
-}
-
-.mode-tab svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mode-tab:hover {
-  color: var(--fg);
-  background: color-mix(in oklab, var(--fg) 4%, var(--surface));
-}
-
-.mode-tab.is-active {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: var(--surface);
-}
-
-.file-input {
-  display: none;
-}
-
-.dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 15px 12px 12px;
-  border: 1px dashed color-mix(in oklab, var(--fg) 22%, var(--border));
-  border-radius: var(--radius-sm);
-  background: transparent;
-  transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
-}
-
-.dropzone:hover,
-.dropzone.is-dragging {
-  border-color: var(--fg);
-  background: color-mix(in oklab, var(--fg) 4.5%, var(--surface));
-}
-
-.dropzone-icon {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 7px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--fg);
-}
-
-.dropzone-icon svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.dropzone-title {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.dropzone-help {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 10.5px;
-}
-
-.dropzone-formats {
-  margin-top: 4px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.02em;
-}
-
-.text-action {
-  margin-top: 9px;
-  padding: 0 0 1px;
-  border: 0;
-  border-bottom: 1px solid color-mix(in oklab, var(--muted) 45%, transparent);
-  background: transparent;
-  color: var(--muted);
-  font-size: 10.5px;
-}
-
-.text-action:hover {
-  color: var(--fg);
-  border-bottom-color: var(--fg);
-}
-
 .file-card {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 28px;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   margin-top: 10px;
@@ -2687,216 +2451,6 @@ export default {
   cursor: not-allowed;
 }
 
-.range-field + .range-field {
-  margin-top: 12px;
-}
-
-.range-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 5px;
-}
-
-.range-label label {
-  color: var(--fg);
-  font-size: 11.5px;
-}
-
-.range-label output {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-.watermark-workbench input[type="range"] {
-  width: 100%;
-  height: 18px;
-  margin: 0;
-  background: transparent;
-  appearance: none;
-  -webkit-appearance: none;
-  accent-color: var(--fg);
-  cursor: pointer;
-}
-
-.watermark-workbench input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--fg) 12%, transparent);
-}
-
-.watermark-workbench input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
-  border: 2px solid var(--fg);
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 2px color-mix(in oklab, var(--fg) 20%, transparent);
-}
-
-.watermark-workbench input[type="range"]::-moz-range-track {
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--fg) 12%, transparent);
-}
-
-.watermark-workbench input[type="range"]::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--fg);
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.watermark-workbench input[type="range"]:focus-visible {
-  box-shadow: none;
-}
-
-.watermark-workbench input[type="range"]:focus-visible::-webkit-slider-thumb {
-  box-shadow: var(--focus-ring);
-}
-
-.watermark-workbench input[type="range"]:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.field-block + .range-field {
-  margin-top: 13px;
-}
-
-.field-label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--fg);
-  font-size: 11.5px;
-}
-
-.chip-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.check-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 27px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 10.5px;
-  user-select: none;
-  cursor: pointer;
-  transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
-}
-
-.check-chip input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.check-chip::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border: 1px solid color-mix(in oklab, var(--muted) 65%, transparent);
-  border-radius: 50%;
-  transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
-}
-
-.check-chip.is-checked {
-  color: var(--fg);
-  border-color: color-mix(in oklab, var(--fg) 24%, var(--border));
-  background: color-mix(in oklab, var(--fg) 5%, var(--surface));
-}
-
-.check-chip.is-checked::before {
-  border-color: var(--fg);
-  background: var(--fg);
-  box-shadow: inset 0 0 0 2px var(--surface);
-}
-
-.check-chip:has(input:focus-visible) {
-  box-shadow: var(--focus-ring);
-}
-
-.mask-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 12px;
-}
-
-.mini-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 27px;
-  padding: 0 7px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 10.5px;
-  transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
-}
-
-.mini-button svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mini-button:hover {
-  color: var(--fg);
-  background: color-mix(in oklab, var(--fg) 4%, transparent);
-}
-
-.mini-button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.mini-button.danger-text:hover {
-  color: var(--danger);
-  background: color-mix(in oklab, var(--danger) 7%, transparent);
-}
-
-.field-hint {
-  margin-top: 9px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.45;
-}
-
-.button-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.button-row .btn {
-  flex: 1;
-  justify-content: center;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -2935,38 +2489,6 @@ export default {
   cursor: not-allowed;
 }
 
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-on);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.btn-primary:active:not(:disabled) {
-  background: var(--accent-active);
-  border-color: var(--accent-active);
-}
-
-.btn-secondary {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--fg);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  border-color: color-mix(in oklab, var(--fg) 42%, var(--border));
-  background: color-mix(in oklab, var(--fg) 2.5%, var(--surface));
-}
-
-.btn-secondary.is-active {
-  border-color: var(--fg);
-  background: color-mix(in oklab, var(--fg) 7%, var(--surface));
-}
-
 .btn-dark {
   background: var(--fg);
   border-color: var(--fg);
@@ -2998,10 +2520,6 @@ export default {
 .btn-small svg {
   width: 13px;
   height: 13px;
-}
-
-.btn-block {
-  width: 100%;
 }
 
 .region-head {
@@ -3039,7 +2557,7 @@ export default {
 
 .region-item {
   display: grid;
-  grid-template-columns: 7px minmax(0, 1fr) auto 24px;
+  grid-template-columns: 7px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 7px;
   min-height: 39px;
@@ -3093,81 +2611,6 @@ export default {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 8.5px;
-}
-
-.tiny-toggle {
-  position: relative;
-  display: inline-flex;
-  width: 25px;
-  height: 15px;
-}
-
-.tiny-toggle input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.tiny-toggle::before {
-  content: "";
-  width: 25px;
-  height: 15px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--fg) 15%, transparent);
-  transition: background var(--motion-fast) var(--ease-standard);
-}
-
-.tiny-toggle::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--surface);
-  transition: transform var(--motion-fast) var(--ease-standard);
-}
-
-.tiny-toggle:has(input:checked)::before {
-  background: var(--fg);
-}
-
-.tiny-toggle:has(input:checked)::after {
-  transform: translateX(10px);
-}
-
-.region-delete {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--muted);
-}
-
-.region-delete svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.35;
-  stroke-linecap: round;
-}
-
-.region-delete:hover {
-  color: var(--danger);
-  background: color-mix(in oklab, var(--danger) 8%, transparent);
-}
-
-.batch-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .batch-list {
@@ -3296,82 +2739,6 @@ export default {
   background: var(--danger);
 }
 
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  cursor: pointer;
-}
-
-.switch-row > span:first-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.switch-row strong {
-  font-size: 11px;
-  font-weight: 550;
-}
-
-.switch-row small {
-  color: var(--muted);
-  font-size: 9.5px;
-  line-height: 1.4;
-}
-
-.switch {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  width: 30px;
-  height: 18px;
-}
-
-.switch input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.switch-track {
-  width: 30px;
-  height: 18px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--fg) 16%, transparent);
-  transition: background var(--motion-fast) var(--ease-standard);
-}
-
-.switch-track::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 2px color-mix(in oklab, var(--fg) 16%, transparent);
-  transition: transform var(--motion-fast) var(--ease-standard);
-}
-
-.switch input:checked + .switch-track {
-  background: var(--fg);
-}
-
-.switch input:checked + .switch-track::after {
-  transform: translateX(12px);
-}
-
-.switch input:focus-visible + .switch-track {
-  box-shadow: var(--focus-ring);
-}
-
 .panel-footer {
   flex: none;
   padding: 12px 18px 14px;
@@ -3393,10 +2760,6 @@ export default {
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-variant-numeric: tabular-nums;
-}
-
-.panel-footer .btn-primary {
-  min-height: 40px;
 }
 
 .preview-panel {
@@ -3796,32 +3159,6 @@ export default {
   white-space: nowrap;
 }
 
-.compliance-bar {
-  flex: none;
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 6px 18px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 9.5px;
-  line-height: 1.35;
-}
-
-.compliance-bar svg {
-  width: 13px;
-  height: 13px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .toast {
   position: fixed;
   left: 50%;
@@ -3896,9 +3233,6 @@ export default {
     min-height: 500px;
   }
 
-  .compliance-bar {
-    min-height: 38px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -3908,11 +3242,6 @@ export default {
 
   .panel-footer {
     padding: 11px 14px 13px;
-  }
-
-  .mode-tab {
-    min-height: 54px;
-    font-size: 10.5px;
   }
 
   .preview-toolbar {
@@ -3975,17 +3304,9 @@ export default {
     margin-right: auto;
   }
 
-  .mini-button,
   .icon-button,
   .zoom-fit {
     min-height: 32px;
-  }
-
-  .compliance-bar {
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 8px 12px;
-    font-size: 8.5px;
   }
 
   .toast {
@@ -4024,13 +3345,6 @@ export default {
     padding-block: 14px;
   }
 
-  .mode-tab {
-    min-height: 52px;
-  }
-
-  .dropzone {
-    padding-top: 12px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

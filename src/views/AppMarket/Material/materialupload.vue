@@ -280,21 +280,24 @@
                         <!--上传日期-->
                         <div class="black leading-10">
                           上传日期：{{ item.createtime }} 
-                          <template v-if="item.type === 'Net_video'">网络视频</template>
-                          <template v-else-if="item.type === 'Net_image'">网络视频</template>
-                          <template v-else-if="item.type === 'video/mp4'">本地视频</template>
-
                         </div>
 
                         <!--文件大小-->
                         <div class="black leading-5 mb-2">
                           <template v-if="item.file_size === 'None'">
-                            文件大小：- MB - 
+                            文件大小-MB 
                           </template>
                           <template v-else-if="item.file_size != 'None'">
-                            文件大小：{{ (item.file_size / 1048576).toFixed(2) }} MB - 
+                            文件大小-{{ (item.file_size / 1048576).toFixed(2) }} MB - 
                           </template>
-                          文件夹：{{ item.file_path }}
+                            文件夹-{{ item.file_path }}
+
+                          类型-
+                          <template v-if="item.type === 'Net_video'">网络视频</template>
+                          <template v-else-if="item.type === 'Net_image'">网络视频</template>
+                          <template v-else-if="item.type === 'video/mp4'">本地视频</template>
+                          <template v-else>本地图片</template>
+
                         </div>
 
                       </div>

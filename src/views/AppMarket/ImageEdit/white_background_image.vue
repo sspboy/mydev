@@ -24,119 +24,10 @@
 
       <a-layout-content class="content_border white-bg-content">
         <div class="white-bg-workbench">
-          <!-- 左：处理设置 -->
-          <section class="panel panel-settings" aria-label="处理设置">
-            <header class="panel-head">
-              <h1 class="panel-title">白底图处理</h1>
-            </header>
-            <div class="panel-scroll">
-              <section class="group">
-                <h2 class="group-title">去背模式</h2>
-                <div class="option-list">
-                  <label class="option">
-                    <input v-model="settings.mode" type="radio" name="white-bg-mode" value="smart" />
-                    <span class="option-body">
-                      <span class="option-name">智能去背（推荐）</span>
-                      <span class="option-desc">自动识别主体，保留边缘细节，适合大多数商品图</span>
-                    </span>
-                  </label>
-                  <label class="option">
-                    <input v-model="settings.mode" type="radio" name="white-bg-mode" value="flat" />
-                    <span class="option-body">
-                      <span class="option-name">纯色背景（快速）</span>
-                      <span class="option-desc">按全局色差去除单一底色，适合纯色背景场景</span>
-                    </span>
-                  </label>
-                </div>
-                <div class="field">
-                  <div class="field-head">
-                    <label for="white-bg-tolerance">色差容差</label>
-                    <span class="num">{{ settings.tolerance }}</span>
-                  </div>
-                  <input
-                    id="white-bg-tolerance"
-                    v-model.number="settings.tolerance"
-                    type="range"
-                    min="8"
-                    max="40"
-                    step="1"
-                  />
-                  <p class="field-hint">数值越大，去除范围越广（可能误伤边缘）</p>
-                </div>
-                <div class="field">
-                  <div class="field-head">
-                    <label for="white-bg-feather">边缘羽化</label>
-                    <span class="num">{{ settings.feather }} px</span>
-                  </div>
-                  <input
-                    id="white-bg-feather"
-                    v-model.number="settings.feather"
-                    type="range"
-                    min="0"
-                    max="6"
-                    step="1"
-                  />
-                  <p class="field-hint">让主体边缘更自然，减少锯齿感</p>
-                </div>
-              </section>
-
-              <section class="group">
-                <h2 class="group-title">颜色定义</h2>
-                <div class="bg-chip">
-                  <span class="swatch"></span>
-                  <span class="bg-chip-label">输出底色</span>
-                  <span class="num">#FFFFFF</span>
-                </div>
-              </section>
-
-              <section class="group">
-                <h2 class="group-title">导出设置</h2>
-                <div class="field">
-                  <span class="field-label">图片格式</span>
-                  <div class="segmented segmented-sm">
-                    <button
-                      type="button"
-                      class="seg-btn"
-                      :class="{ 'is-active': settings.format === 'jpg' }"
-                      :aria-pressed="settings.format === 'jpg'"
-                      @click="settings.format = 'jpg'"
-                    >
-                      JPG
-                    </button>
-                    <button
-                      type="button"
-                      class="seg-btn"
-                      :class="{ 'is-active': settings.format === 'png' }"
-                      :aria-pressed="settings.format === 'png'"
-                      @click="settings.format = 'png'"
-                    >
-                      PNG（保留透明）
-                    </button>
-                  </div>
-                </div>
-                <div class="field" :class="{ 'is-faded': settings.format === 'png' }">
-                  <div class="field-head">
-                    <label for="white-bg-quality">JPG 质量</label>
-                    <span class="num">{{ settings.quality }}</span>
-                  </div>
-                  <input
-                    id="white-bg-quality"
-                    v-model.number="settings.quality"
-                    type="range"
-                    min="70"
-                    max="100"
-                    step="1"
-                  />
-                </div>
-              </section>
-            </div>
-          </section>
-          <!-- 右：图片队列 -->
+          <!-- 图片队列 -->
           <section
             class="panel panel-queue"
             aria-label="图片队列"
-            @dragover.prevent
-            @drop.prevent="handleQueueDrop"
           >
             <header class="queue-head">
               <div class="queue-head-left">
@@ -168,40 +59,16 @@
             </header>
 
             <div v-show="source === 'local'" class="source-area">
-              <button
-                type="button"
-                class="dropzone"
-                :class="{ 'is-over': dragOver }"
-                @click="openFilePicker"
-                @dragenter.prevent="dragOver = true"
-                @dragover.prevent="dragOver = true"
-                @dragleave.prevent="dragOver = false"
-                @drop.stop.prevent="handleDrop"
-              >
-                <span class="dropzone-icon" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M12 16V4M12 4 7.5 8.5M12 4l4.5 4.5" />
-                    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-                  </svg>
-                </span>
-                <span class="dropzone-title">点击选择图片，或直接拖拽到这里</span>
-                <span class="dropzone-meta">JPG / PNG / WebP · 单张不超过 10MB</span>
-              </button>
-              <input
-                ref="fileInput"
-                type="file"
+              <a-upload-dragger
+                :multiple="true"
+                :show-upload-list="false"
+                :before-upload="beforeUpload"
                 accept="image/png,image/jpeg,image/webp"
-                multiple
-                hidden
-                @change="handleFileChange"
-              />
+              >
+                <p class="ant-upload-drag-icon"><InboxOutlined /></p>
+                <p class="ant-upload-text">点击选择图片，或直接拖拽到这里</p>
+                <p class="ant-upload-hint">JPG / PNG / WebP · 单张不超过 10MB</p>
+              </a-upload-dragger>
             </div>
 
             <div v-show="source === 'library'" class="source-area">
@@ -362,6 +229,7 @@
 <script>
 import { computed, defineAsyncComponent, markRaw, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
+import { InboxOutlined } from '@ant-design/icons-vue';
 // 网络请求工具引用
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -645,6 +513,7 @@ function toBlob(canvas, format, quality) {
 export default {
   name: 'Size_optimization',
   components: {
+    InboxOutlined,
     menu_left,
     menu_head,
     nav_pagination,
@@ -685,8 +554,6 @@ export default {
     const currentItem = ref(null);
     const compareResult = ref('');
     const busy = ref(false);
-    const dragOver = ref(false);
-    const fileInput = ref(null);
     const toastMessage = ref('');
     const toastVisible = ref(false);
     const statusText = STATUS_TEXT;
@@ -828,24 +695,10 @@ export default {
       return item.source === 'library' ? '素材库' : '本地';
     }
 
-    function openFilePicker() {
-      if (fileInput.value) fileInput.value.click();
-    }
-
-    function handleFileChange(event) {
-      addLocalFiles(event.target.files);
-      event.target.value = '';
-    }
-
-    function handleDrop(event) {
-      dragOver.value = false;
-      if (event.dataTransfer && event.dataTransfer.files) addLocalFiles(event.dataTransfer.files);
-    }
-
-    function handleQueueDrop(event) {
-      if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) {
-        addLocalFiles(event.dataTransfer.files);
-      }
+    function beforeUpload(file, fileList) {
+      const list = Array.isArray(fileList) && fileList.length ? fileList : [file];
+      if (file === list[list.length - 1]) addLocalFiles(list);
+      return false;
     }
 
     function toast(message) {
@@ -1025,8 +878,6 @@ export default {
       currentItem,
       compareResult,
       busy,
-      dragOver,
-      fileInput,
       toastMessage,
       toastVisible,
       statusText,
@@ -1035,10 +886,7 @@ export default {
       processLabel,
       compareMeta,
       historyNames,
-      openFilePicker,
-      handleFileChange,
-      handleDrop,
-      handleQueueDrop,
+      beforeUpload,
       addLibraryImages,
       removeItem,
       sourceLabel,
@@ -1109,14 +957,13 @@ export default {
   --radius: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
-  --panel-w: 340px;
   --gap-xs: 8px;
   --gap-sm: 12px;
   --gap-md: 16px;
   --gap-lg: 24px;
 
   display: grid;
-  grid-template-columns: var(--panel-w) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -1190,10 +1037,6 @@ export default {
   background: var(--surface);
 }
 
-.panel-settings {
-  border-right: 1px solid var(--border);
-}
-
 .panel-head {
   padding: var(--gap-lg) var(--gap-lg) var(--gap-md);
   border-bottom: 1px solid var(--border);
@@ -1213,13 +1056,6 @@ export default {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-
-.panel-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--gap-lg);
 }
 
 .group {
@@ -1520,73 +1356,6 @@ input[type="range"] {
   padding: var(--gap-lg) var(--gap-lg) 0;
 }
 
-.dropzone {
-  position: relative;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: var(--gap-lg) var(--gap-md);
-  border: 1.5px dashed var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-  color: var(--muted);
-  text-align: center;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.dropzone::before {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  left: 1px;
-  height: 0;
-  border-top: 1.5px dashed var(--border);
-  pointer-events: none;
-  content: '';
-}
-
-.dropzone:hover,
-.dropzone.is-over {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.dropzone:hover::before,
-.dropzone.is-over::before {
-  border-top-color: var(--accent);
-}
-
-.dropzone-icon {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--accent);
-}
-
-.dropzone-icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.dropzone-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--fg);
-}
-
-.dropzone-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
 .lib-bar {
   display: flex;
   align-items: center;
@@ -1818,6 +1587,11 @@ input[type="range"] {
   padding: var(--gap-md) var(--gap-lg);
   border-top: 1px solid var(--border);
   background: var(--surface);
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  flex-shrink: 0;
+  margin-top: auto;
 }
 
 .action-meta {
@@ -2162,39 +1936,22 @@ input[type="range"] {
   transform: translate(-50%, 0);
 }
 
-@media (max-width: 1080px) {
-  .white-bg-workbench {
-    --panel-w: 300px;
-  }
-}
-
 @media (max-width: 860px) {
   .white-bg-content {
-    overflow: auto;
+    overflow: hidden;
   }
 
   .white-bg-workbench {
     grid-template-columns: 1fr;
-    grid-template-rows: max-content max-content;
-    height: auto;
-    min-height: 100%;
-    align-content: start;
-    align-self: flex-start;
-  }
-
-  .panel-settings {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .panel-scroll {
-    flex: none;
-    overflow: visible;
+    height: 100%;
+    min-height: 0;
+    align-content: stretch;
+    align-self: stretch;
   }
 
   .queue-list {
-    flex: none;
-    overflow: visible;
+    flex: 1;
+    overflow-y: auto;
   }
 
   .compare-grid {

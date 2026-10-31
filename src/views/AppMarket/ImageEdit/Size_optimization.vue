@@ -269,8 +269,8 @@
                 accept="image/png,image/jpeg,image/webp"
               >
                 <p class="ant-upload-drag-icon"><InboxOutlined /></p>
-                <p class="drop-title">拖入图片，或 <span class="link">选择本地图片</span></p>
-                <p class="drop-sub">支持 JPG / PNG / WebP，可多选</p>
+                <p class="ant-upload-text">拖入图片，或选择本地图片</p>
+                <p class="ant-upload-hint">支持 JPG / PNG / WebP，可多选</p>
               </a-upload-dragger>
 
               <div class="queue-list">
@@ -1787,82 +1787,7 @@ export default {
 }
 
 .queue-drop {
-  display: block;
-  flex: none;
   margin-bottom: 12px;
-}
-
-.queue-drop.ant-upload-wrapper {
-  position: relative;
-  border: 1px dashed #d9d9d9;
-  border-radius: 10px;
-  transition: border-color 0.15s ease;
-}
-
-.queue-drop.ant-upload-wrapper::before {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  left: 1px;
-  z-index: 1;
-  height: 0;
-  border-top: 1px dashed #d9d9d9;
-  pointer-events: none;
-  content: '';
-}
-
-.queue-drop.ant-upload-wrapper:hover {
-  border-color: #1677ff;
-}
-
-.queue-drop.ant-upload-wrapper:hover::before {
-  border-top-color: #1677ff;
-}
-
-.queue-drop :deep(.ant-upload-drag) {
-  padding: 20px 16px;
-  background: #fafafa;
-  border: 0;
-  border-radius: 10px;
-  transition: background 0.15s ease;
-}
-
-.queue-drop :deep(.ant-upload-drag:hover) {
-  background: #f0f7ff;
-}
-
-.queue-drop :deep(.ant-upload-drag-icon) {
-  margin: 0 auto 8px;
-}
-
-.queue-drop :deep(.ant-upload-drag-icon .anticon) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  color: #8c8c8c;
-  font-size: 20px;
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  border-radius: 10px;
-}
-
-.drop-title {
-  margin: 0;
-  color: #262626;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.drop-title .link {
-  color: #1677ff;
-}
-
-.drop-sub {
-  margin: 4px 0 0;
-  color: #8c8c8c;
-  font-size: 10px;
 }
 
 .queue-list {
