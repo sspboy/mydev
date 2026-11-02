@@ -41,33 +41,72 @@
     <template v-else-if="PAGEDATA.type === 'video'">
 
         <div style="word-break: break-all;width: 100%;height: 100%;">
-            <p>视频素材:</p>
-            <p>素材ID：{{ PAGEDATA.seach_video.material_id }}</p>
-            <p>所属文件夹ID：{{ PAGEDATA.seach_video.folder_id }}</p>
-            <p>素材名称：{{ PAGEDATA.seach_video.materil_name }}</p>
-            <p>素材地址：{{ PAGEDATA.seach_video.origin_url }}</p>
-            <p>素材类型：{{ PAGEDATA.seach_video.material_type }}</p>
-            <p>状态：{{ PAGEDATA.seach_video.operate_status }}</p>
-            <p>审核状态：{{ PAGEDATA.seach_video.audit_status }}</p>
-            <p>审核失败原因：{{ PAGEDATA.seach_video.audit_reject_desc }}</p>
-            <p>文件大小：{{ PAGEDATA.seach_video.size }} kb</p>
-            <p>素材名称：{{ PAGEDATA.seach_video.materil_name }}</p>
-            <p>素材地址：{{ PAGEDATA.seach_video.byte_url }}</p>
-            <p>图片信息</p>
-            <p>长：{{ PAGEDATA.seach_video.video_info.width }} px</p>
-            <p>宽：{{ PAGEDATA.seach_video.video_info.height }} px</p>
-            <p>图片格式：{{ PAGEDATA.seach_video.video_info.format }}</p>
-            <p>创建时间：{{ PAGEDATA.seach_video.create_time }}</p>
-            <p>更新时间：{{ PAGEDATA.seach_video.update_time }}</p>
-            <video
-                :key="PAGEDATA.seach_video.material_id"
-                controls
-                preload="metadata"
-                width="100%"
-            >
-                <source :src="PAGEDATA.seach_video.origin_url" type="video/mp4">
-                您的浏览器不支持视频播放。
-            </video>
+
+            <!-- 状态 成功 -->
+            <!-- 状态 驳回-->
+            <!-- 状态 失败 -->
+            <!-- 状态 素材不存在 -->
+
+            <div class="leading-loose mt-2 mb-2 text-gray-700">素材名称：{{ PAGEDATA.videodetaile.materil_name }}</div>
+
+            <div style="width: 100%;height: 200px;overflow: hidden;" class="flex justify-center items-center">
+              <!-- 视频封面 -->
+              <img 
+                class="rounded-md"
+                :src="PAGEDATA.videodetaile.video_info.video_cover_url"
+                width="100%">
+              </img>
+
+              <!-- 播放器 -->
+              
+            </div>
+            <div class="leading-loose mt-12 mb-2 text-gray-700">
+              视频信息 ID：{{ PAGEDATA.videodetaile.material_id }}
+            </div>
+              <div class="leading-loose mt-2 mb-2 text-base text-gray-500">
+                <span class="text-gray-700 mr-10">长：{{ PAGEDATA.videodetaile.video_info.width }} px </span>
+                <span class="text-gray-700 mr-10">宽：{{ PAGEDATA.videodetaile.video_info.height }} px</span>
+              </div>
+              <div class="leading-loose mt-2 mb-2 text-base text-gray-500">
+                <span class="text-base text-gray-700 mr-10">格式：{{ PAGEDATA.videodetaile.video_info.format }} </span>
+                <span class="text-base text-gray-700 mr-10">类型：{{ PAGEDATA.videodetaile.material_type }}</span>
+                <span class="text-base text-gray-700">大小：{{ PAGEDATA.videodetaile.size }} kb</span>
+              </div>
+
+            
+            <!-- <div class="leading-loose mt-2 mb-2 text-base text-gray-500">所属文件夹ID：{{ PAGEDATA.videodetaile.folder_id }}</div> -->
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">素材地址：{{ PAGEDATA.videodetaile.origin_url }}</div>
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+              <!-- 视频状态 0-待下载；1-有效； 4-在回收站中；-->
+              <span class="mr-10">
+                视频状态：
+              <template v-if="PAGEDATA.videodetaile.operate_status === 0">待下载</template>
+              <template v-else-if="PAGEDATA.videodetaile.operate_status === 1">有效</template>
+              <template v-else-if="PAGEDATA.videodetaile.operate_status === 4">在回收站中</template></span>
+              <!--视频审核状态 1-待审核 2-审核中 3-通过 4-拒绝；注意：只有AuditStatus=3时ByteUrl才会返回；-->
+              <span class="ml-10">
+                审核状态：
+              <template v-if="PAGEDATA.videodetaile.audit_status === 1">待审核</template>
+              <template v-else-if="PAGEDATA.videodetaile.audit_status === 2">审核中</template>
+              <template v-else-if="PAGEDATA.videodetaile.audit_status === 3">通过</template>
+              <template v-else-if="PAGEDATA.videodetaile.audit_status === 4">拒绝</template>
+            </span>
+
+            </div>
+            
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+              审核失败原因：{{ PAGEDATA.videodetaile.audit_reject_desc }}
+            </div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">
+              播放地址：{{ PAGEDATA.videodetaile.MainUrl }}
+            </div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+              创建时间：{{ PAGEDATA.videodetaile.create_time }} 
+              更新时间：{{ PAGEDATA.videodetaile.update_time }}
+            </div>
+            
         </div>
         
     </template>
@@ -81,31 +120,60 @@
     <!--图片素材 详情 开始-->
     <template v-else-if="PAGEDATA.type === 'image'">
 
+        <!--审核中-->
+        <!--审核 通过-->
+        <!--审核 驳回-->
+        <!-- 状态 素材不存在 -->
         <div style="word-break: break-all;width: 100%;height: 100%;">
+            
+          <div class="leading-loose mt-2 mb-2 text-gray-700">素材名称：{{ PAGEDATA.imagedetaile.materil_name }}</div>
 
-          <!--审核中-->
-          <!--审核 通过-->
-          <!--审核 驳回-->
+            <img 
+              class="rounded-md"
+              :src="PAGEDATA.imagedetaile.byte_url"
+              width="100%">
+            </img>
 
-          
-            {{ PAGEDATA.imagedetaile.material_id }}
-            <img :src="PAGEDATA.imagedetaile.byte_url" width="100%"></img>
-            <p>素材ID：{{ PAGEDATA.imagedetaile.material_id }}</p>
-            <p>所属文件夹ID：{{ PAGEDATA.imagedetaile.folder_id }}</p>
-            <p>素材源地址：{{ PAGEDATA.imagedetaile.origin_url }}</p>
-            <p>素材类型：{{ PAGEDATA.imagedetaile.material_type }}</p>
-            <p>状态：{{ PAGEDATA.imagedetaile.operate_status }}</p>
-            <p>审核状态：{{ PAGEDATA.imagedetaile.audit_status }}</p>
-            <p>审核失败原因：{{ PAGEDATA.imagedetaile.audit_reject_desc }}</p>
-            <p>文件大小：{{ PAGEDATA.imagedetaile.size }} kb</p>
-            <p>素材名称：{{ PAGEDATA.imagedetaile.materil_name }}</p>
-            <p>素材地址：{{ PAGEDATA.imagedetaile.byte_url }}</p>
-            <p>图片信息</p>
-            <p>长：{{ PAGEDATA.imagedetaile.photo_info.width }} px</p>
-            <p>宽：{{ PAGEDATA.imagedetaile.photo_info.height }} px</p>
-            <p>图片格式：{{ PAGEDATA.imagedetaile.photo_info.format }}</p>
-            <p>创建时间：{{ PAGEDATA.imagedetaile.create_time }}</p>
-            <p>更新时间：{{ PAGEDATA.imagedetaile.update_time }}</p>
+            
+
+            <div class="leading-loose mt-12 mb-2 text-gray-700">
+              图片信息 ID：{{ PAGEDATA.imagedetaile.material_id }}
+
+            </div>
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+              <span class="mr-10">长：{{ PAGEDATA.imagedetaile.photo_info.width }} px</span>
+              <span class="mr-10">宽：{{ PAGEDATA.imagedetaile.photo_info.height }} px</span>
+            </div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+              <span class="mr-10">格式：{{ PAGEDATA.imagedetaile.photo_info.format }}</span>
+              <span class="mr-10">类型：{{ PAGEDATA.imagedetaile.material_type }}</span>
+              <span class="mr-10">大小：{{ PAGEDATA.imagedetaile.size }} kb</span>
+            </div>
+
+            <!-- 所属文件夹ID：{{ PAGEDATA.imagedetaile.folder_id }} -->
+             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">素材源地址：</div>
+            
+             <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
+              
+              <div class="leading-loose text-base text-gray-700 truncate" style="width: 80%;float: left;">
+                {{ PAGEDATA.imagedetaile.origin_url }}
+              </div>
+            </a-typography-paragraph>
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+              
+              图片状态：{{ PAGEDATA.imagedetaile.operate_status }}
+
+              审核状态：{{ PAGEDATA.imagedetaile.audit_status }}
+            
+            </div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">审核失败原因：{{ PAGEDATA.imagedetaile.audit_reject_desc }}</div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">素材地址：{{ PAGEDATA.imagedetaile.byte_url }}</div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">创建时间：{{ PAGEDATA.imagedetaile.create_time }} 更新时间：{{ PAGEDATA.imagedetaile.update_time }}</div>
+
         </div>
     </template>
 
@@ -164,12 +232,10 @@ export default defineComponent({
     // 生命周期
     onMounted(() => {
 
-      console.log('异步组件已挂载', props.data.item)
+      // console.log('异步组件已挂载', props.data.item)
 
       let type = props.data.item.type;
       let m_id =  props.data.item.m_id;
-
-      console.log('素材类型', type, m_id)
 
       if(type === 'image/jpeg'){// 判断图片: Net_image, Net_video
         MetariaDetaile.loadimageinfo(m_id);
@@ -227,13 +293,49 @@ export default defineComponent({
 
           }).then((res)=>{
 
-            console.log(res)
+            let material_info = res.data.data.material_info;
+
+            PAGEDATA.videodetaile = material_info;
+
+            return {material_info}
+
+          }).then(({material_info})=>{
+
+            let v_id = material_info.video_info.vid;
+            
+            console.log('视频id', material_info.video_info.vid)
+
+            return axios.post(API.AppSrtoreAPI.material.batchgetvideodetaile,{
+
+              "vid_list":[v_id]// 视频id列表
+
+            })
+
+          }).then((res)=>{
+
+            let MainUrl = Object.values(res.data.data.success_map)[0].MainUrl;
+
+            console.log('播放地址', MainUrl)
+
+            PAGEDATA.videodetaile.MainUrl = MainUrl;
+
+            PAGEDATA.type = 'video';
+
 
           }).catch((error)=>{
+
+            tool.Fun_.message('error','加载视频出错,联系客服人员。')
 
           })
         },
 
+        // 播放视频
+        playvideo:(vid)=>{
+
+          // 播放视频
+          let video = document.createElement('video');
+          video.src = video_url
+        }
 
     })
 
