@@ -2,22 +2,22 @@
 <template>
 <a-layout style="height: 100vh;width: 100vw;">
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
+
 
     <!--右侧内容部分 开始-->
     <a-layout>
 
       <!--左侧 菜单组件  开始-->
-      <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-        <menu_left :menudata="PAGEDATA.menudata"/><!--局部组件-->
-      </a-layout-sider>
+        <menu_left :menudata="PAGEDATA.menudata"/>
       <!--左侧 菜单组件  结束-->
 
 
       <!--右侧 内容组件  开始-->
       <a-layout-content class="content_border">
+
+        <!--head 导航组件  开始-->
+        <menu_head />
+        <!--head 导航组件  结束-->
         
         <div :style="{
             width: PAGEDATA.innerWidth + 'px',

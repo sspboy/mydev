@@ -6,12 +6,15 @@
 -->
 <template>
 <a-layout style="height: 100vh;width: 100vw;">
-    <menu_head />
+    
     <a-layout>
-        <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-            <menu_left :menudata="PAGEDATA.menudata"/>
-        </a-layout-sider>
+        <menu_left :menudata="PAGEDATA.menudata"/>
+        
         <a-layout-content class="content_border">
+            
+            <menu_head />
+
+
             <!-- 筛选条件栏 -->
             <div :style="{width:'100%',height:'42px',backgroundColor:'#f2f2f2',borderRadius:'4px',overflow:'hidden'}">
                 <a-row>
@@ -448,7 +451,7 @@ setup(props,ctx){
 </script>
 
 <style scoped>
-.content_border{padding:10px;background-color:#fff;}
+.content_border{background-color:#fff;}
 .footerStyle{text-align:center;background-color:#fff;padding:0;}
 .font_size_12{font-size:12px;}
 .card_style{margin:0px 10px 10px 0;font-size:12px;text-align:center;}

@@ -2,20 +2,23 @@
   <!--内容部分 菜单 右侧列表 开始-->
   <a-layout class="mainimage-layout">
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
+
 
     <!--内容部分 菜单 右侧列表 开始-->
     <a-layout class="workspace-layout">
 
       <!--左侧 菜单组件  开始-->
-      <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-        <menu_left :menudata="PAGEDATA.menudata" /> <!--局部组件-->
-      </a-layout-sider>
+      <menu_left :menudata="PAGEDATA.menudata" />
       <!--左侧 菜单组件  结束-->
 
-      <a-layout-content class="content_border mainimage-content">
+      <a-layout-content class="content_border">
+
+            <!--head 导航组件  开始-->
+            <menu_head />
+            <!--head 导航组件  结束-->
+
+
+
         <div class="video-workbench" :class="{ 'is-rendering': phase === 'rendering' }">
           <main class="workspace">
             <aside class="panel params" aria-labelledby="paramsTitle">
@@ -400,6 +403,8 @@
             @ended="onBgmEnded"
           ></audio>
         </div>
+
+
       </a-layout-content>
     </a-layout>
   </a-layout>
@@ -1183,15 +1188,6 @@ export default {
   min-height: 0;
 }
 
-.mainimage-content {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden;
-  background: #fff;
-}
 
 .video-workbench {
   --bg: #fafafa;
@@ -1224,6 +1220,7 @@ export default {
 
   width: 100%;
   height: 100%;
+  clear: both;
   min-height: 0;
   overflow: hidden;
   background: var(--bg);

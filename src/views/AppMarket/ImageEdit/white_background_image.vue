@@ -9,20 +9,22 @@
       @add_img_callback="addLibraryImages"
     />
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
+
 
     <!--内容部分 菜单 右侧列表 开始-->
     <a-layout class="workspace-layout">
 
       <!--左侧 菜单组件  开始-->
-      <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
         <menu_left :menudata="PAGEDATA.menudata" /> <!--局部组件-->
-      </a-layout-sider>
       <!--左侧 菜单组件  结束-->
 
-      <a-layout-content class="content_border white-bg-content">
+      <a-layout-content class="content_border">
+
+            <!--head 导航组件  开始-->
+            <menu_head />
+            <!--head 导航组件  结束-->
+
+
         <div class="white-bg-workbench">
           <!-- 图片队列 -->
           <section
@@ -965,8 +967,6 @@ export default {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  height: 100%;
-  min-height: 0;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
@@ -1015,7 +1015,6 @@ export default {
 .white-bg-workbench :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .num {
@@ -1943,7 +1942,6 @@ input[type="range"] {
 
   .white-bg-workbench {
     grid-template-columns: 1fr;
-    height: 100%;
     min-height: 0;
     align-content: stretch;
     align-self: stretch;

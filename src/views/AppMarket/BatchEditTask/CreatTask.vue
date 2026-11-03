@@ -1,65 +1,68 @@
 <template>
 <a-layout style="height: 100vh;width: 100vw;">
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
 
     <!--内容部分 菜单 右侧列表 开始-->
     <a-layout>
 
         <!--左侧 菜单组件  开始-->
-        <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-            <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
-        </a-layout-sider>
+        <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
         <!--左侧 菜单组件  结束-->
 
-      <!-- 组织架构 开始 -->
-      <a-layout-sider style="background-color: #001529;height: 100%;padding: 6px 4px 0 0;">
 
-        <div class="box-left">
-
-            <a-divider orientation="center" class="font_size_12">基础信息</a-divider>
-
-            <a-row :gutter="[6,6]" justify="space-around">
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('TitleEdit')">标题</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('MainImageEdit')">主图</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('RecommendationEdit')">推荐语</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('RemarkEdit')">备注</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('BrandEdit')">品牌</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('AttributeEdit')">属性</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('ItemNoEdit')">货号</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('OnShelfEdit')">上架</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('OffShelfEdit')">下架</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('PriceEdit')">价格</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('StockEdit')">库存</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('SkuCodeEdit')">SKU编码</div></a-col>
-            </a-row>
-
-            <a-divider orientation="center" class="font_size_12">其他信息</a-divider>
-
-            <a-row :gutter="[6,6]">
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('CrossCategoryEdit')">跨类目属性</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('SizeTemplateEdit')">尺码模板</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('FreightTemplateEdit')">运费模板</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('DeliveryModeEdit')">发货模式</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('AfterSalesEdit')">售后服务</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('PurchaseLimitEdit')">限购策略</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('QualificationEdit')">商品资质</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('DeleteProductEdit')">删除商品</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('DetailDescEdit')">详情描述</div></a-col>
-                <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('MerchantCodeEdit')">商家编码</div></a-col>
-
-            </a-row>
-            <a-divider orientation="center" class="font_size_12">服务与履约</a-divider>
-        </div>
-
-      </a-layout-sider>
-      <!-- 组织架构 结束 -->
 
 
         <a-layout-content class="content_border">
-            <div>
+
+            
+            <!--head 导航组件  开始-->
+            <menu_head />
+            <!--head 导航组件  结束-->
+
+            <!-- 组织架构 开始 -->
+            <a-layout-sider style="background-color: #001529;height: 100%;padding: 6px 4px 0 0;float: left;overflow-y: auto;overflow-x: hidden;width: 200px;">
+
+                <div class="box-left">
+
+                    <a-divider orientation="center" class="font_size_12">基础信息</a-divider>
+
+                    <a-row :gutter="[6,6]" justify="space-around">
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('TitleEdit')">标题</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('MainImageEdit')">主图</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('RecommendationEdit')">推荐语</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('RemarkEdit')">备注</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('BrandEdit')">品牌</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('AttributeEdit')">属性</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('ItemNoEdit')">货号</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('OnShelfEdit')">上架</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('OffShelfEdit')">下架</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('PriceEdit')">价格</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('StockEdit')">库存</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('SkuCodeEdit')">SKU编码</div></a-col>
+                    </a-row>
+
+                    <a-divider orientation="center" class="font_size_12">其他信息</a-divider>
+
+                    <a-row :gutter="[6,6]">
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('CrossCategoryEdit')">跨类目属性</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('SizeTemplateEdit')">尺码模板</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('FreightTemplateEdit')">运费模板</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('DeliveryModeEdit')">发货模式</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('AfterSalesEdit')">售后服务</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('PurchaseLimitEdit')">限购策略</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('QualificationEdit')">商品资质</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('DeleteProductEdit')">删除商品</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('DetailDescEdit')">详情描述</div></a-col>
+                        <a-col :span="12"><div class="gutter-box cursor font_size_12" @click="showEditComponent('MerchantCodeEdit')">商家编码</div></a-col>
+
+                    </a-row>
+                    <a-divider orientation="center" class="font_size_12">服务与履约</a-divider>
+                </div>
+
+            </a-layout-sider>
+            <!-- 组织架构 结束 -->
+
+            <div ">
                 <a-form
                     ref="formRef"
                     name="advanced_search"

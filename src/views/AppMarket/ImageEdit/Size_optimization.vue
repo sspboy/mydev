@@ -1,6 +1,6 @@
 <!-- 模板说明：尺寸优化 · 批量图片处理 -->
 <template>
-  <a-layout class="size-layout">
+
     <!-- 异步加载通用素材选择组件 -->
     <selectimg
       v-if="selectImgState.selectimg_open"
@@ -8,14 +8,20 @@
       @add_img_callback="addLibraryImages"
     />
 
-    <menu_head />
+  <a-layout class="size-layout">
 
-    <a-layout class="workspace-layout">
-      <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-        <menu_left :menudata="PAGEDATA.menudata" />
-      </a-layout-sider>
 
-      <a-layout-content class="content_border resize-content">
+    <a-layout>
+      
+      <menu_left :menudata="PAGEDATA.menudata" />
+
+      <a-layout-content class="content_border">
+
+        <!--head 导航组件  开始-->
+        <menu_head />
+        <!--head 导航组件  结束-->
+
+
         <div class="resize-workspace">
           <section class="settings-card">
             <div class="panel-head">
@@ -1331,16 +1337,6 @@ export default {
   min-height: 0;
 }
 
-.resize-content {
-  display: flex;
-  min-height: 0;
-  height: 100%;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden;
-  background: #fff;
-}
-
 .resize-workspace {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
@@ -2122,9 +2118,7 @@ export default {
 }
 
 @media (max-width: 1080px) {
-  .resize-content {
-    overflow-y: auto;
-  }
+
 
   .resize-workspace {
     grid-template-columns: minmax(0, 1fr);

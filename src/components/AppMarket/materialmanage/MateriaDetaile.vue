@@ -95,7 +95,9 @@
             </div>
             
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
-              审核失败原因：{{ PAGEDATA.videodetaile.audit_reject_desc }}
+              <template v-if="PAGEDATA.videodetaile.audit_status === 4">
+                审核失败原因：{{ PAGEDATA.videodetaile.audit_reject_desc }}
+              </template>
             </div>
 
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">
@@ -128,17 +130,19 @@
             
           <div class="leading-loose mt-2 mb-2 text-gray-700">素材名称：{{ PAGEDATA.imagedetaile.materil_name }}</div>
 
-            <img 
+            <a-image 
               class="rounded-md"
               :src="PAGEDATA.imagedetaile.byte_url"
               width="100%">
-            </img>
+            </a-image>
 
             
 
-            <div class="leading-loose mt-12 mb-2 text-gray-700">
-              图片信息 ID：{{ PAGEDATA.imagedetaile.material_id }}
-
+            <div class="leading-loose mt-10 mb-2 text-gray-700">
+              图片信息 ID：             
+              <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
+                <span>{{ PAGEDATA.imagedetaile.material_id }}</span>
+              </a-typography-paragraph>
             </div>
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
               <span class="mr-10">长：{{ PAGEDATA.imagedetaile.photo_info.width }} px</span>
@@ -152,7 +156,37 @@
             </div>
 
             <!-- 所属文件夹ID：{{ PAGEDATA.imagedetaile.folder_id }} -->
-             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">素材源地址：</div>
+             
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+
+              <!--素材状态，0-待下载；1-有效； 4-在回收站中；-->
+              <span>
+                图片状态：
+                <template v-if="PAGEDATA.imagedetaile.operate_status === 0">待下载</template>
+                <template v-else-if="PAGEDATA.imagedetaile.operate_status === 1">有效</template>
+                <template v-else-if="PAGEDATA.imagedetaile.operate_status === 4">在回收站中</template>
+              </span>
+
+              <!--审核状态 1-待审核 2-审核中 3-通过 4-拒绝；注意：只有AuditStatus=3时ByteUrl才会返回；-->
+              <span class="ml-10">
+                审核状态：
+                <template v-if="PAGEDATA.imagedetaile.audit_status === 1">待审核</template>
+                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 2">审核中</template>
+                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 3">通过</template>
+                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 4">拒绝</template>
+              </span>
+            
+            </div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
+
+              <template v-if="PAGEDATA.imagedetaile.audit_status === 4">
+                审核失败原因：{{ PAGEDATA.imagedetaile.audit_reject_desc }}
+              </template>
+
+            </div>
+
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">源头地址：</div>
             
              <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
               
@@ -160,34 +194,19 @@
                 {{ PAGEDATA.imagedetaile.origin_url }}
               </div>
             </a-typography-paragraph>
-            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
-              
-              图片状态：{{ PAGEDATA.imagedetaile.operate_status }}
 
-              审核状态：{{ PAGEDATA.imagedetaile.audit_status }}
-            
-            </div>
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">素材地址：</div>
+             <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
+              <div class="leading-loose text-base text-gray-700 truncate" style="width: 80%;float: left;">
+                {{ PAGEDATA.imagedetaile.byte_url }}
+              </div>
+            </a-typography-paragraph>
 
-            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">审核失败原因：{{ PAGEDATA.imagedetaile.audit_reject_desc }}</div>
-
-            <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">素材地址：{{ PAGEDATA.imagedetaile.byte_url }}</div>
 
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">创建时间：{{ PAGEDATA.imagedetaile.create_time }} 更新时间：{{ PAGEDATA.imagedetaile.update_time }}</div>
 
         </div>
     </template>
-
-
-
-    <!-- <a-layout-footer class="footerStyle">
-
-        <a-button type="dashed" 
-        @click="props.data.open = false" >
-        关闭
-        </a-button>
-  
-    </a-layout-footer> -->
-    
   
   </a-drawer>
 

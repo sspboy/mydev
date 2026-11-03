@@ -17,9 +17,7 @@
     <a-layout>
 
       <!--左侧 菜单组件  开始-->
-      <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-        <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
-      </a-layout-sider>
+        <menu_left :menudata="PAGEDATA.menudata"/>
       <!--左侧 菜单组件  结束-->
 
       <a-layout-content class="content_border">

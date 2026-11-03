@@ -30,7 +30,7 @@ html{margin: 0px; padding: 0px;font-size: 12px;overflow: hidden;}
 .ant-layout-sider{background-color: #fff !important;border-right:1px #f2f2f2 solid ;}
 .ant-menu-light{border: none !important;}
 /* 全局内容区域圆角样式定义*/
-.content_border{margin: 0 0 0 0; padding:14px;background:#fff;}
+.content_border{margin: 0 0 0 0; background:#fff;}
 
 /* 在全局样式文件（如 `styles.css` 或 `App.vue` 的 `<style>` 中） */
 .ant-form-item-label > label {font-size: 12px !important; /* 设置表单标签的字体大小 */}

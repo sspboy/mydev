@@ -1,7 +1,15 @@
 <template>
+<a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" width="140" collapsible>
+
+  <div class="flex justify-center mt-5" style="height: 64px;">
+    <div class="w-22 h-22 rounded-lg cursor bg-gray-50">
+      
+    </div>
+  </div>
 
   <a-menu 
     class="font_size_12"
+    style="padding: 10px 0 0 0;"
     v-model:selectedKeys="state.key"
     :openKeys="state.openKeys"
     mode="inline"
@@ -24,6 +32,8 @@
     </a-button>
   
   </a-affix>
+  
+  </a-layout-sider>
 </template>
 
 

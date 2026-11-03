@@ -6,22 +6,32 @@
 
     <a-layout style="height: 100vh;width: 100vw;">
 
-        <!--head 导航组件  开始-->
-        <menu_head />
-        <!--head 导航组件  结束-->
+
 
         <!--内容部分 菜单 右侧列表 开始-->
         <a-layout>
 
             <!--左侧 菜单组件  开始-->
-            <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-                <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
-            </a-layout-sider>
+            <menu_left :menudata="PAGEDATA.menudata"/>
             <!--左侧 菜单组件  结束-->
 
 
-            <!-- 选择文件夹树形结构 开始 -->
-            <a-layout-sider width="300">
+            
+
+            <!-- 素材列表 不为空状态 -->
+            <a-layout-content class="content_border">
+                <!--head 导航组件  开始-->
+                <menu_head />
+                <!--head 导航组件  结束-->
+                <!-- 查询导航 
+                    面包屑、id查询、关键字查询
+                    开始
+                -->
+
+
+
+<!-- 选择文件夹树形结构 开始 -->
+            <a-layout-sider width="300" style="float: left;">
 
                 <p style="padding: 20px 0 0 18px;font-size: 12px;">
                     <a-space-compact style="width: 100%" block>
@@ -50,7 +60,7 @@
                 <!-- 不为空状态 innerHeight -->
                 <div v-else
                     :style="{
-                        height: PAGEDATA.innerHeight + 50 + 'px',
+                        height: PAGEDATA.innerHeight + 64 + 'px',
                         overflowY:'auto',
                         overflowX:'auto',
                         marginTop:'0px',
@@ -87,24 +97,18 @@
                     </a-tree>
                 </div>
             </a-layout-sider>
+
+
             <!-- 选择文件夹树形结构 结束 -->
-
-            <!-- 素材列表 不为空状态 -->
-            <a-layout-content class="content_border">
-
-                <!-- 查询导航 
-                    面包屑、id查询、关键字查询
-                    开始
-                -->
-
                 <div :style="{
-                    width: '100%',
+                    width: '50%',
                     height:'42px',
                     backgroundColor:'#f2f2f2',
                     borderRadius:'4px',
                     overflow:'hidden',
                 }">
 
+                    
                     <a-row>
 
                         <!--面包屑导航-->

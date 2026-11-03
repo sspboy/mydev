@@ -2,20 +2,21 @@
 <!--内容部分 菜单 右侧列表 开始-->
 <a-layout class="remove-watermark-layout">
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
+
 
     <!--内容部分 菜单 右侧列表 开始-->
     <a-layout class="workspace-layout">
 
         <!--左侧 菜单组件  开始-->
-        <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-        <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
-        </a-layout-sider>
+        <menu_left :menudata="PAGEDATA.menudata"/>
         <!--左侧 菜单组件  结束-->
 
-        <a-layout-content class="content_border remove-watermark-content">
+        <a-layout-content class="content_border">
+
+              <!--head 导航组件  开始-->
+              <menu_head />
+              <!--head 导航组件  结束-->
+
           <div ref="workbenchRef" class="watermark-workbench">
             <main class="workspace">
               <aside class="control-panel" aria-label="去水印操作区">
@@ -2196,15 +2197,7 @@ export default {
   min-height: 0;
 }
 
-.remove-watermark-content {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden;
-  background: #fff;
-}
+
 
 .watermark-workbench {
   --bg: #fafafa;
@@ -3198,9 +3191,7 @@ export default {
 }
 
 @media (max-width: 760px) {
-  .remove-watermark-content {
-    overflow: auto;
-  }
+
 
   .watermark-workbench {
     height: auto;

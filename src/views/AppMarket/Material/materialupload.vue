@@ -6,29 +6,18 @@
 <!--内容部分 菜单 右侧列表 开始-->
 <a-layout style="height: 100vh;width: 100vw;">
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
-    
-    
     <!--内容部分 菜单 右侧列表 开始-->
     <a-layout>
 
         <!--左侧 菜单组件  开始-->
-        <a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" collapsible>
-          <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
-        </a-layout-sider>
+        <menu_left :menudata="PAGEDATA.menudata"/>
         <!--左侧 菜单组件  结束-->
 
+        <a-layout-content class="content_border">
 
-        <!-- <a-layout-sider style="height: 100%;padding: 6px 4px 0 0;">
-          <p>图片操作区域</p>
-          <a-button type="">选择本地图片</a-button>
-          <a-button type="">选择素材库图片</a-button>
-        </a-layout-sider> -->
-
-
-        <a-layout-content class="content_border" >
+          <!--head 导航组件  开始-->
+          <menu_head />
+          <!--head 导航组件  结束-->
 
           <div style="margin: 16px auto;width: 440px;">
 
