@@ -8,9 +8,7 @@
 
 <a-layout style="height: 100vh;width: 100vw;">
 
-    <!--head 导航组件  开始-->
-    <menu_head />
-    <!--head 导航组件  结束-->
+
 
         <!--内容部分 菜单 右侧列表 开始-->
     <a-layout>
@@ -21,6 +19,10 @@
 
       <a-layout-content class="content_border">
 
+        
+        <!--head 导航组件  开始-->
+        <menu_head />
+        <!--head 导航组件  结束-->
 
         <div style="height: 42px;">
             <!--条件查询组件 开始 -->

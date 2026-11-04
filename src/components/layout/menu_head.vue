@@ -1,11 +1,11 @@
 <template>
     
-    <div class="head">
+    <div class="head w-full" style="background-color: #fff;">
       
       <div class="logo_text cursor">
 
         <div style="float: left; margin: 2px 0 0 0;" class="font_size_12">
-          {{ store.state.member.message.user_data.brand_name }}-您的满意是我们最大的追求！
+          {{ store.state.member.message.user_data.brand_name }}
         </div>
       
       </div>
@@ -168,7 +168,7 @@ export default defineComponent({
 
 <style scoped>
 .logo_text{width: 34%; float: left;font-size: 18px;}
-.head{text-align:'center';height: 44px;padding: 16px 10px 0 26px;line-height: '64px';background-color: '#fff';width:100%;border-bottom: 1px #f2f2f2 solid;}
+.head{text-align:'center';height: 44px;padding: 16px 10px 0 26px;line-height: '64px';background-color: '#fff';border-bottom: 1px #f2f2f2 solid;}
 .op_component_base_container{height:30px !important}
 .right_tips{float: right; color: dimgray;margin: 0px 20px 0 0;}
 </style>

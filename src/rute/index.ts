@@ -246,7 +246,7 @@ const routes = [
     {
         path: '/introduction',
         name: 'introduction',
-        component: () => import('../views/AppMarket/Product/IntroductionView.vue'),    // 视图文件
+        component: () => import('../views/AppMarket/home/IntroductionView.vue'),    // 视图文件
         meta:{
             title:'抖小二',
         }

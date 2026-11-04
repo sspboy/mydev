@@ -31,12 +31,17 @@
 
       <!--右侧 内容组件  开始-->
       <a-layout-content class="content_border">
+
+
+
             <!--head 导航组件  开始-->
             <menu_head />
             <!--head 导航组件  结束-->
+
+
+
         <!--条件查询组件 开始 -->        
           <div :style="{
-            width: PAGEDATA.innerWidth + 'px',
             height:'40px',
             backgroundColor:'#f2f2f2',
             borderRadius:'4px',
@@ -50,7 +55,7 @@
 
         <!--列表组件 开始 -->
         
-        <div :style="{
+        <div class="pl-4 pr-4" :style="{
           height: PAGEDATA.innerHeight + 'px',
           overflowY:'auto',
           overflowX:'hidden',
