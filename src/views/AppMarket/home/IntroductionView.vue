@@ -18,7 +18,7 @@
         <menu_head />
         <!--head 导航组件  结束-->
 
-        <div class="relative h-full w-full ...">
+        <div class="relative h-full w-full">
 
           <div class="absolute inset-y-0 left-0 w-4/5">
 

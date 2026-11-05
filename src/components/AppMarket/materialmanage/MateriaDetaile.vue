@@ -16,6 +16,8 @@
     @close="console.log('关闭抽屉')"
   >
 
+
+    <!-- 加载状态 -->
     <template v-if="PAGEDATA.type === undefined">
 
         <!--
@@ -52,9 +54,11 @@
             <div style="width: 100%;height: 200px;overflow: hidden;" class="flex justify-center items-center">
               <!-- 视频封面 -->
               <img 
-                class="rounded-md"
+                class="rounded-md cursor-pointer"
                 :src="PAGEDATA.videodetaile.video_info.video_cover_url"
-                width="100%">
+                width="100%"
+                @click="MetariaDetaile.playvideo"
+                >
               </img>
 
               <!-- 播放器 -->
@@ -207,7 +211,20 @@
 
         </div>
     </template>
-  
+
+
+
+    <!--素材 不存在 -->
+    <div 
+      v-else-if="PAGEDATA.type === 'No_exist'" 
+      style="height: 100%;width: 100%;text-align: center;display: flex;
+          align-items: center;      /* 垂直居中 */
+          justify-content: center;  /* 水平也居中，不需要可删 */">
+          <div style="width: 150px;height: 50px;">
+          <p>素材不存在</p>
+          </div>
+                
+        </div>
   </a-drawer>
 
 </template>
@@ -282,14 +299,18 @@ export default defineComponent({
 
           }).then((res)=>{
 
-            let material_info = res.data.data.material_info;
-            PAGEDATA.imagedetaile = material_info
-            PAGEDATA.type = 'image'
-            console.log(material_info)
+            let code = res.data.code;
 
-            // 加载成功
+            if(code === 10000){// 加载成功 code === 10000
+              let material_info = res.data.data.material_info;
+              PAGEDATA.imagedetaile = material_info
+              PAGEDATA.type = 'image'
+              console.log(material_info)
+            }else if(code === 40004){// 素材不存在 code === 40004
+              tool.Fun_.message('info','素材不存在,请检查素材是否已删除。')
+              PAGEDATA.type = 'No_exist'
+            }
 
-            // 加载失败
 
           }).catch((error)=>{
 
@@ -312,11 +333,26 @@ export default defineComponent({
 
           }).then((res)=>{
 
-            let material_info = res.data.data.material_info;
+            let code = res.data.code;
 
-            PAGEDATA.videodetaile = material_info;
+            console.log('视频详情', res)
 
-            return {material_info}
+            if(code === 10000){// 加载成功 code === 10000
+
+              let material_info = res.data.data.material_info;
+
+              PAGEDATA.videodetaile = material_info;
+
+              return {material_info}
+
+            }else if(code === 40004){// 素材不存在 code === 40004
+
+                PAGEDATA.type = 'No_exist'
+
+                return Promise.reject(new Error('素材不存在')); // 关键：中断后续链路
+            }
+
+            
 
           }).then(({material_info})=>{
 
@@ -342,18 +378,18 @@ export default defineComponent({
 
 
           }).catch((error)=>{
-
-            tool.Fun_.message('error','加载视频出错,联系客服人员。')
-
+            if (error.message !== '素材不存在') {
+              tool.Fun_.message('error', '加载视频出错,联系客服人员。');
+            }else{
+              tool.Fun_.message('info','素材不存在,请检查素材是否已删除。')
+            }
           })
         },
 
-        // 播放视频
-        playvideo:(vid)=>{
-
+        // 新开页面0播放视频
+        playvideo:()=>{
           // 播放视频
-          let video = document.createElement('video');
-          video.src = video_url
+          window.open(PAGEDATA.videodetaile.MainUrl, '_blank');
         }
 
     })
