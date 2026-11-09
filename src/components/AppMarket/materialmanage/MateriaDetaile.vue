@@ -133,13 +133,13 @@
         <div style="word-break: break-all;width: 100%;height: 100%;">
             
           <div class="leading-loose mt-2 mb-2 text-gray-700">素材名称：{{ PAGEDATA.imagedetaile.materil_name }}</div>
-
+            <div class="flex justify-center">
             <a-image 
-              class="rounded-md"
+              class="rounded-md cursor-pointer "
               :src="PAGEDATA.imagedetaile.byte_url"
-              width="100%">
+              height="300px">
             </a-image>
-
+            </div>
             
 
             <div class="leading-loose mt-10 mb-2 text-gray-700">
@@ -220,7 +220,9 @@
       style="height: 100%;width: 100%;text-align: center;display: flex;
           align-items: center;      /* 垂直居中 */
           justify-content: center;  /* 水平也居中，不需要可删 */">
+          
           <div style="width: 150px;height: 50px;">
+            <CloseCircleOutlined style="font-size: 30px;margin-bottom: 20px;"/>
           <p>素材不存在</p>
           </div>
                 
@@ -231,6 +233,7 @@
 
 <script>
 import { defineComponent, ref, computed, watch, onMounted, reactive,onUnmounted } from 'vue'
+import { CloseCircleOutlined } from '@ant-design/icons-vue';
 // 网络请求工具引用
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -240,7 +243,7 @@ export default defineComponent({
   name: '素材详情',
   
   components: {
-    
+    CloseCircleOutlined
   },
   
   props: {
@@ -273,7 +276,7 @@ export default defineComponent({
       let type = props.data.item.type;
       let m_id =  props.data.item.m_id;
 
-      if(type === 'image/jpeg'){// 判断图片: Net_image, Net_video
+      if(type === 'image/jpeg' || type === 'image/png' || type === 'image/webp' || type === 'image/gif' || type === 'Net_image'){// 判断图片: Net_image, Net_video
         MetariaDetaile.loadimageinfo(m_id);
       }else{// 判断是否视频
         MetariaDetaile.loadvideoinfo(m_id);
@@ -298,7 +301,6 @@ export default defineComponent({
               "material_id":m_id
 
           }).then((res)=>{
-
             let code = res.data.code;
 
             if(code === 10000){// 加载成功 code === 10000
@@ -354,23 +356,41 @@ export default defineComponent({
 
             
 
-          }).then(({material_info})=>{
-
-            let v_id = material_info.video_info.vid;
+          }).then(({material_info})=>{ // 加载视频文件详情
             
-            console.log('视频id', material_info.video_info.vid)
+            let v_id = material_info.video_info.vid;
+            let audit_status = material_info.audit_status; // 审核状态1-待审核 2-审核中 3-通过 4-拒绝；注意：只有AuditStatus=3时ByteUrl才会返回；
+            let operate_status = material_info.operate_status; // 素材状态，0-待下载；1-有效； 4-在回收站中；
 
-            return axios.post(API.AppSrtoreAPI.material.batchgetvideodetaile,{
 
-              "vid_list":[v_id]// 视频id列表
+            // 审核通过+状态有效
+            if(audit_status === 3 && operate_status === 1){
 
-            })
+              console.log('视频审核通过+状态有效')
+              
+              console.log('视频id', material_info.video_info.vid)
+              
+              return axios.post(API.AppSrtoreAPI.material.batchgetvideodetaile,{
 
+                "vid_list":[v_id]// 视频id列表
+
+              })
+
+            }else{
+
+              console.log('视频审核未通过或状态无效')
+              
+              PAGEDATA.type = 'video';
+
+              return Promise.reject(new Error('视频审核未通过或状态无效')); // 关键：中断后续链路
+            
+            }
+            
           }).then((res)=>{
 
             let MainUrl = Object.values(res.data.data.success_map)[0].MainUrl;
 
-            console.log('播放地址', MainUrl)
+            console.log('视频素材详情', PAGEDATA.videodetaile)
 
             PAGEDATA.videodetaile.MainUrl = MainUrl;
 
@@ -378,11 +398,13 @@ export default defineComponent({
 
 
           }).catch((error)=>{
+
             if (error.message !== '素材不存在') {
               tool.Fun_.message('error', '加载视频出错,联系客服人员。');
             }else{
               tool.Fun_.message('info','素材不存在,请检查素材是否已删除。')
             }
+
           })
         },
 

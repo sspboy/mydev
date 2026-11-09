@@ -22,19 +22,19 @@
           <div style="margin: 16px auto;width: 440px;">
 
             <!--选择素材文件夹-->
-            <div style="margin: 20px 0;">
+            <div class="mt-20 mb-7">
               
-              <p class="font_size_12">第一步：请选择素材文件夹-<span style="color: red;">必填</span></p>
+              <p class="font_size_12">请选择素材文件夹-<span style="color: red;">必填</span></p>
               
               <a-cascader
-                    v-model:value="OSSUPLOAD.folderId"
-                    :options="netImageFolderOptions"
-                    :load-data="OSSUPLOAD.loadNetImageFolder"
-                    :display-render="OSSUPLOAD.getlable"
-                    placeholder="请选择素材文件夹"
-                    style="width: 100%;"
-                    @change="OSSUPLOAD.changfile"
-                    change-on-select
+                  v-model:value="OSSUPLOAD.folderId"
+                  :options="netImageFolderOptions"
+                  :load-data="OSSUPLOAD.loadNetImageFolder"
+                  :display-render="OSSUPLOAD.getlable"
+                  placeholder="请选择素材文件夹"
+                  style="width: 100%;"
+                  @change="OSSUPLOAD.changfile"
+                  change-on-select
                 />
             
             </div>
@@ -119,7 +119,7 @@
                       <!--素材库 上传成功-->
                       <template v-else-if="file.status === 'done'">
                         <CheckCircleOutlined style="color:green"/> 上传成功 
-                        <a style="color: #1890ff;margin-left: 10px;" href="#" @click="console.log('查看详情-上传记录')">查看详情</a>
+                        <!-- <a style="color: #1890ff;margin-left: 10px;" href="#" @click="console.log(file)">查看详情</a> -->
                       </template>
 
                       <!--抖店素材库 上传失败-->
@@ -240,7 +240,7 @@
               overflow-y: auto;
               overflow-x: hidden;">
                 <a-list
-                  style="height: 86vh;"
+                  style="height: 90vh;"
                   item-layout="horizontal" 
                   :data-source="MaterialUploadRecord.listdata"
                   :loading="MaterialUploadRecord.load_status"
@@ -251,13 +251,24 @@
                     <a-list-item>
 
                       <template #extra>
+
                           <!--素材图片-->
                             <img
+                              v-if="item.type !== 'video/mp4'"
                               width="40"
                               alt="logo"
                               :src="item.oss_url || defaultImg"
                               @error="item.oss_url = defaultImg"
                             />
+                            <!--素材视频-->
+                            <img
+                              v-if="item.type === 'video/mp4'"
+                              width="40"
+                              alt="logo"
+                              :src="item.oss_url || defaultvideoico"
+                              @error="item.oss_url = defaultvideoico"
+                            />
+                            
                       </template>
 
                       <div class="m_info">
@@ -343,6 +354,7 @@ import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
 import defaultImg from '@/assets/image_defule.png';
+import defaultvideoico from '@/assets/video-ico.png';
 
 
 
@@ -406,7 +418,7 @@ export default {
     // 本地上传方法
     const OSSUPLOAD = reactive({
 
-      uploaddragger_stats:true, // 上传图片禁用状态
+      uploaddragger_stats:false, // 上传图片禁用状态
       file_name:undefined,      // 文件路径
       upload_data:{},    // 发送给接口的图片信息
 
@@ -521,7 +533,7 @@ export default {
       },
 
       // 选择上传的素材文件夹id
-      folderId: [],
+      folderId: ['0'], // 默认选择根目录
 
       // 将 treeData 转换为 Cascader 选项
       convertTreeToCascader:(nodes) => {
@@ -543,7 +555,7 @@ export default {
          
          const folderId = targetOption.value;
          
-        //  console.log(folderId)
+         console.log(folderId)
 
          tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
 
@@ -556,28 +568,17 @@ export default {
             const child_folder_list = res.data.data.folder_info.child_folder;
             
             if (child_folder_list.length > 0) {
-                  targetOption.children = child_folder_list.map(obj => ({
-                     value: String(obj.folder_id),
-                     label: obj.folder_name,
-                     isLeaf: true
-                  }));
-                  
-                  // 检查子文件夹是否还有子文件夹
-                  const checks = targetOption.children.map(child => {
-                     return tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
-                        "folder_id": child.value,
-                        "page_num": 1,
-                        "page_size": 10
-                     }).then((childRes) => {
-                        const grandChildren = childRes.data.data.folder_info.child_folder;
-                        child.isLeaf = grandChildren.length === 0;
-                     });
-                  });
-                  
-                  Promise.all(checks).then(() => {
-                     targetOption.loading = false;
-                     netImageFolderOptions.value = [...netImageFolderOptions.value];
-                  });
+
+                targetOption.children = child_folder_list.map(obj => ({
+                    value: String(obj.folder_id),
+                    label: obj.folder_name,
+                    isLeaf: false,
+                }));
+
+                Promise.all(targetOption.children).then(() => {
+                    targetOption.loading = false;
+                    netImageFolderOptions.value = [...netImageFolderOptions.value];
+                });
 
             } else {
                   targetOption.isLeaf = true;
@@ -909,7 +910,7 @@ export default {
       
       // 打开详情
       go:(item)=>{
-
+        console.log('查看详情', item)
         DetaileDate.open = true; // 加载组件
         DetaileDate.item = item;
 
@@ -934,6 +935,7 @@ export default {
       netImageFolderOptions,
       MaterialUploadRecord,
       defaultImg,
+      defaultvideoico,
       netImageForm,
       netVideoForm,
       DetaileDate,

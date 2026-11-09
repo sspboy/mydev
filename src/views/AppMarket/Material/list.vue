@@ -103,7 +103,6 @@
 
             <!-- 选择文件夹树形结构 结束 -->
                 <div :style="{
-                    width: '50%',
                     height:'42px',
                     backgroundColor:'#f2f2f2',
                     borderRadius:'4px',
@@ -177,7 +176,7 @@
                     overflowX:'hidden',
                     marginTop:'10px',
                     marginBottom:'10px',
-                    padding:'10px 0 0 2px'
+                    padding:'10px 0 0 12px'
 
                 }">
                     <a-checkbox-group  v-model:value="PAGEDATA.check_value" style="width: 100%;height: 100%;">
