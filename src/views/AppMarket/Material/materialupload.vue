@@ -85,8 +85,15 @@
 
                     <!--上传预览图片 开始-->
                     <a-col :span="3">  
-                      <div style="width: 40px;height: 40px;">
+                      <div 
+                        v-if="file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif' || file.type === 'Net_image'" 
+                        style="width: 40px;height: 40px;">
                         <img :src="file.thumbUrl" width="100%" style="border-radius: 4px;">
+                      </div>
+                      <div 
+                        v-else-if="file.type === 'video/mp4' " 
+                        style="width: 40px;height: 40px;">
+                        <img :src="defaultvideoico" width="100%" style="border-radius: 4px;">
                       </div>
                     </a-col>
                     <!--上传预览图片 结束-->
@@ -177,11 +184,14 @@
 
             <div>
               <a-space>
+                
                 <a-button 
                 type="primary"
                 :loading="netImageForm.Button_loading"
                 @click="netImageForm.address"
                 >提交</a-button>
+
+
                 <a-button type="dashed" @click="MaterialUploadRecord.changelogo">
                   查看历史记录
                     <LeftOutlined v-if="PAGEDATA.collapsed" />
@@ -252,17 +262,17 @@
 
                       <template #extra>
 
-                          <!--素材图片-->
+                          <!--图片-->
                             <img
-                              v-if="item.type !== 'video/mp4'"
+                              v-if="item.type === 'image/jpeg' || item.type === 'image/png' || item.type === 'image/webp' || item.type === 'image/gif' || item.type === 'Net_image'"
                               width="40"
                               alt="logo"
                               :src="item.oss_url || defaultImg"
                               @error="item.oss_url = defaultImg"
                             />
-                            <!--素材视频-->
+                            <!--视频-->
                             <img
-                              v-if="item.type === 'video/mp4'"
+                              v-if="item.type === 'video/mp4' || item.type === 'Net_video'"
                               width="40"
                               alt="logo"
                               :src="item.oss_url || defaultvideoico"

@@ -20,289 +20,295 @@
 
             <!-- 素材列表 不为空状态 -->
             <a-layout-content class="content_border">
+
+                        
+                
+                
                 <!--head 导航组件  开始-->
                 <menu_head />
                 <!--head 导航组件  结束-->
-                <!-- 查询导航 
-                    面包屑、id查询、关键字查询
-                    开始
-                -->
 
 
+                <div class="relative h-full w-full">
 
-            <!-- 选择文件夹树形结构 开始 -->
-            <a-layout-sider width="300" style="float: left;">
-
-                <p style="padding: 20px 0 0 18px;font-size: 12px;">
-                    <a-space-compact style="width: 100%" block>
-                        <a-tooltip title="素材库">
-                        <a-button><FolderOutlined /></a-button>
-                        </a-tooltip>
-                        <a-tooltip title="用量">
-                            <a-button><a-progress style="width: 100px;margin: 0px;" :percent="PAGEDATA.netdisk_info" size="small" /></a-button>
-                        </a-tooltip>
-                        <a-tooltip title="添加文件夹">
-                            <a-button class="font_size_12" @click="folderManagement.addRootFolder" size="small"><PlusOutlined /> 文件夹</a-button>
-                        </a-tooltip>
-                    </a-space-compact>
-                </p>
-
-                <!-- 加载状态 -->
-                <div v-if="PAGEDATA.treeData.value == []" style="text-align: center;margin-top: 65%;">
-                    <a-spin />
-                </div>
-
-                <!-- 为空状态 -->
-                <div v-else-if="PAGEDATA.treeData.value === 'undefined'" style="text-align: center;margin-top: 65%;">
-                    <a-empty />
-                </div>
-
-                <!-- 不为空状态 innerHeight -->
-                <div v-else
-                    :style="{
-                        height: PAGEDATA.innerHeight + 64 + 'px',
-                        overflowY:'auto',
-                        overflowX:'auto',
-                        marginTop:'0px',
-                        marginBottom:'10px',
-                        padding:'10px 0 0 2px',
-                        
-                    }"
-                >
-
-
-                    <a-tree
-                        v-model:expandedKeys="PAGEDATA.expandedKeys"
-                        v-model:selectedKeys="PAGEDATA.selectedKeys"
-                        :load-data="MaterialListMethod.load.onLoadData"
-                        :tree-data="PAGEDATA.treeData.value"
-                        @select="MaterialListMethod.Tree.handleSelect"
-                        show-icon
-                        style="font-size: 12px;"
+                    <div 
+                        class="absolute inset-y-0 left-0"
+                        style="width: 300px;"
                     >
+                        <!-- 选择文件夹树形结构 开始 -->
+                        <a-layout-sider width="300">
 
-                        <!-- 自定义标题内容：添加按钮 -->
-                        <template #title="{ title, key, dataRef }">
+                            <p style="padding: 20px 0 0 18px;font-size: 12px;">
+                                <a-space-compact style="width: 100%" block>
+                                    <a-tooltip title="素材库">
+                                    <a-button><FolderOutlined /></a-button>
+                                    </a-tooltip>
+                                    <a-tooltip title="用量">
+                                        <a-button class="font_size_12">
+                                            <a-progress style="width: 100px;margin: 0 6px 0 0;" :percent="PAGEDATA.netdisk_info" size="small" />
+                                        </a-button>
+                                    </a-tooltip>
+                                    <a-tooltip title="添加文件夹">
+                                        <a-button class="font_size_12" @click="folderManagement.addRootFolder" size="small"><PlusOutlined /> 文件夹</a-button>
+                                    </a-tooltip>
+                                </a-space-compact>
+                            </p>
+
+                            <!-- 加载状态 -->
+                            <div v-if="PAGEDATA.treeData.value == []" style="text-align: center;margin-top: 65%;">
+                                <a-spin />
+                            </div>
+
+                            <!-- 为空状态 -->
+                            <div v-else-if="PAGEDATA.treeData.value === 'undefined'" style="text-align: center;margin-top: 65%;">
+                                <a-empty />
+                            </div>
+
+                            <!-- 不为空状态 innerHeight -->
+                            <div v-else
+                                :style="{
+                                    height: PAGEDATA.innerHeight + 64 + 'px',
+                                    overflowY:'auto',
+                                    overflowX:'auto',
+                                    marginTop:'0px',
+                                    marginBottom:'10px',
+                                    padding:'10px 0 0 2px',
+                                    
+                                }"
+                            >
+
+
+                                <a-tree
+                                    v-model:expandedKeys="PAGEDATA.expandedKeys"
+                                    v-model:selectedKeys="PAGEDATA.selectedKeys"
+                                    :load-data="MaterialListMethod.load.onLoadData"
+                                    :tree-data="PAGEDATA.treeData.value"
+                                    @select="MaterialListMethod.Tree.handleSelect"
+                                    show-icon
+                                    style="font-size: 12px;"
+                                >
+
+                                    <!-- 自定义标题内容：添加按钮 -->
+                                    <template #title="{ title, key, dataRef }">
+
+                                        <a-row>
+                                            <a-col flex="1" style="min-width: 0"><div class="ellipsis" :title="title"> <FolderOutlined /> {{ title }}</div></a-col>
+                                            <a-col flex="148px" style="text-align: right;display: flex;justify-content: flex-end;gap: 4px;">
+                                                <span class="mater_op" @click.stop="folderManagement.handleAdd(dataRef)"><PlusOutlined /></span>
+                                                <span class="mater_op" @click.stop="folderManagement.handleEdit(dataRef)"><EditOutlined /></span>
+                                                <span class="mater_op" @click.stop="folderManagement.handleDelete(dataRef)"><DeleteOutlined /></span>
+                                            </a-col>
+                                        </a-row>
+                                    </template>
+                                
+                                </a-tree>
+                            </div>
+
+
+                        </a-layout-sider>
+                    </div>
+
+
+                    <div class="absolute inset-y-0 right-0" style="width: calc(100% - 300px);">
+                        
+                        <!-- 选择文件夹树形结构 结束 -->
+                        <div class="ml-2 mt-2 mr-2 pb-2 bg-gray-100">
+                            <a-row>
+
+                                <!--面包屑导航-->
+                                <a-col :span="10">
+                                    <a-space>
+                                        <div style="margin: 10px 0 0 20px;"> 
+                                            <a-breadcrumb>
+                                                <a-breadcrumb-item v-for=" item in PAGEDATA.BreadCrumb" href="#">
+                                                    <FolderOutlined />
+                                                    <span 
+                                                        @click="MaterialListMethod.SelectMaterial.breadcrumb_click(item.folder_id)" 
+                                                        class="font_size_12"
+                                                    >
+                                                    {{ item.folder_name }}
+                                                    </span>
+                                                </a-breadcrumb-item>
+                                            </a-breadcrumb>
+                                        </div>
+                                    </a-space>
+                                </a-col>
+
+                                <a-col :span="14" style="padding:8px 6px 0 0;text-align: right;">
+                                    <a-space style="width: 100%;justify-content: flex-end;">
+                                        <a-input 
+                                            type="text" 
+                                            placeholder="输入素材id"
+                                            v-model:value="MaterialListMethod.SelectMaterial.m_id.value"
+                                            autoComplete="off"
+                                            >
+                                        </a-input>
+                                        <a-input 
+                                            type="text" 
+                                            placeholder="输入关键词"
+                                            v-model:value="MaterialListMethod.SelectMaterial.key_word.value"
+                                            clearable
+                                            autoComplete="off"
+                                        ></a-input>
+                                        <a-button 
+                                        type="primary" 
+                                        size="small"
+                                        @click="MaterialListMethod.SelectMaterial.search"
+                                        >查询</a-button>
+                                        <a-button type="primary" size="small" @click="networkUploadRef.showNetImageModal()">图片地址上传</a-button>
+                                        <a-button type="primary" size="small" @click="networkVideoUploadRef.showNetVideoModal()">视频地址上传</a-button>
+                                        <!-- <a-button type="primary" size="small" @click="localUploadRef.showLocalUploadModal()">本地文件上传</a-button> -->
+
+                                    </a-space>
+                                </a-col>
+
+                            </a-row>
+                        </div>
+                        <!-- 
+                            查询导航 
+                            面包屑、id查询、关键字查询
+                            结束
+                        -->                
+
+
+                        <!-- 素材列表 不为空状态 -->
+                        <div :style="{
+                            height: PAGEDATA.innerHeight + 'px',
+                            overflowY:'auto',
+                            overflowX:'hidden',
+                            marginTop:'4px',
+                            marginBottom:'10px',
+                            padding:'10px 0 0 8px'
+
+                        }">
+                            <a-checkbox-group  v-model:value="PAGEDATA.check_value" style="width: 100%;height: 100%;">
+                            <a-list 
+                                :grid="{ gutter: 0, column: 5 }"
+                                size="default"
+                                :data-source="PAGEDATA.datalist"
+                                :loading="PAGEDATA.loading"
+                            >
+
+                                <template #renderItem="{ item }">
+
+                                    <!--图片 显示方式-->
+                                    <a-card  v-if="item.material_type == 'photo'" size="small" class="card_style" hoverable>
+
+                                        <div class="floating-badge"><PictureOutlined /> 图片</div>
+
+                                        <div class="image_content_">
+                                            <!--图片文件 显示方式-->
+                                            <a-image
+                                                :style="MaterialListMethod.load.material_width(item.photo_info)"
+                                                :src="item.byte_url"
+                                            />
+                                        </div>
+                                        <div class="material-name" :title="item.materil_name">
+                                            {{ item.materil_name }}
+                                        </div>
+                                        <template #actions>
+                                            <a-checkbox 
+                                                :value="item.material_id"
+                                                @change="MaterialListMethod.load.select_img_fun(item)"
+                                            ></a-checkbox>
+                                            <a href="#" class="font_size_12" @click="showChildimgDrawer(item)">详情</a>
+                                            <a href="#" class="font_size_12" @click="MaterialListMethod.del.del_open(item)">删除</a>
+                                            <a href="#" class="font_size_12" @click="MaterialListMethod.del.RecycleBin_open(item)">回收</a>
+                                        </template>
+                                    </a-card>
+
+                                    <!--视频 显示方式-->
+                                    <a-card v-else-if="item.material_type == 'video'" size="small" class="card_style" hoverable>
+                                        
+                                        <div class="floating-badge-video"><PlaySquareOutlined />视频</div>
+
+                                        <div class="image_content_">
+                                        <a-image
+                                            :style="MaterialListMethod.load.video_cover_width(item)"
+                                            :src="item.video_info.video_cover_url"
+                                        />
+                                        </div>
+                                        <div class="material-name" :title="item.materil_name">
+                                            {{ item.materil_name }}
+                                        </div>
+                                        <template #actions>
+                                            <a-checkbox 
+                                                :value="item.material_id"
+                                                @change="MaterialListMethod.load.select_img_fun(item)"
+                                                class="font_size_12" 
+                                            ></a-checkbox>
+                                            <a href="#" class="font_size_12" @click="showChildvideoDrawer(item)">
+                                                详情
+                                            </a>
+                                            <a href="#" class="font_size_12" @click="MaterialListMethod.del.del_open(item)">
+                                                删除
+                                            </a>
+                                            <a href="#" class="font_size_12" @click="MaterialListMethod.del.RecycleBin_open(item)">
+                                                回收
+                                            </a>
+                                        </template>
+                                    </a-card>
+
+                                </template>
+
+                            </a-list>
+                        </a-checkbox-group>
+                        
+                        </div>
+
+
+                        <!-- 翻页 -->
+                        <a-layout-footer class="footerStyle">
 
                             <a-row>
-                                <a-col flex="1" style="min-width: 0"><div class="ellipsis" :title="title"> <FolderOutlined /> {{ title }}</div></a-col>
-                                <a-col flex="148px" style="text-align: right;display: flex;justify-content: flex-end;gap: 4px;">
-                                    <span class="mater_op" @click.stop="folderManagement.handleAdd(dataRef)"><PlusOutlined /></span>
-                                    <span class="mater_op" @click.stop="folderManagement.handleEdit(dataRef)"><EditOutlined /></span>
-                                    <span class="mater_op" @click.stop="folderManagement.handleDelete(dataRef)"><DeleteOutlined /></span>
+
+                                <a-col :span="8" style="text-align: left;">
+                                    
+                                    <p class="font_size_12" style="padding: 6px 0 0 0;">
+
+                                        <a-space>
+
+                                            <a-checkbox v-model:checked="MaterialListMethod.SelectMaterial.checked_status.value" @change="MaterialListMethod.load.onCheckAllChange">全选</a-checkbox>
+                                            <a-tag :bordered="false">
+                                                <PictureOutlined /> 
+                                                已选
+                                                {{ PAGEDATA.confirm_img_list.length }}
+                                                张
+                                            </a-tag>
+
+                                            <a-button type="dashed" 
+                                                size="small"
+                                                class="font_size_12" 
+                                                @click="MaterialListMethod.load.clear_confirm_img_list">
+                                                <ClearOutlined />清空
+                                            </a-button>
+                                            <a-button type="dashed" 
+                                                size="small"
+                                                class="font_size_12" 
+                                                @click="MaterialListMethod.del.BatchDel">
+                                                批量删除
+                                            </a-button>
+                                            <a-button type="dashed" 
+                                                size="small"
+                                                class="font_size_12" 
+                                                @click="MaterialListMethod.del.BatchMovetoRecycleBin">
+                                                批量回收
+                                            </a-button>
+
+                                        </a-space>
+                                    </p>
                                 </a-col>
+
+                                <a-col :span="16">
+                                    <nav_pagination :fandata="PAGEDATA" v-on:complete="MaterialListMethod.page_turning"/>
+                                </a-col>
+
                             </a-row>
-                        </template>
-                    
-                    </a-tree>
+                        </a-layout-footer>
+
+                    </div>
                 </div>
 
-
-            </a-layout-sider>
-
-
-            <!-- 选择文件夹树形结构 结束 -->
-                <div :style="{
-                    height:'42px',
-                    backgroundColor:'#f2f2f2',
-                    borderRadius:'4px',
-                    overflow:'hidden',
-                }">
-
-                    
-                    <a-row>
-
-                        <!--面包屑导航-->
-                        <a-col :span="10">
-                            <a-space>
-                                <div style="margin: 10px 0 0 20px;"> 
-                                    <a-breadcrumb>
-                                        <a-breadcrumb-item v-for=" item in PAGEDATA.BreadCrumb" href="#">
-                                            <FolderOutlined />
-                                            <span 
-                                                @click="MaterialListMethod.SelectMaterial.breadcrumb_click(item.folder_id)" 
-                                                class="font_size_12"
-                                            >
-                                            {{ item.folder_name }}
-                                            </span>
-                                        </a-breadcrumb-item>
-                                    </a-breadcrumb>
-                                </div>
-                            </a-space>
-                        </a-col>
-
-                        <a-col :span="14" style="padding:8px 6px 0 0;">
-                            <a-space style="width: 100%;justify-content: flex-end;">
-                                <a-input 
-                                    type="text" 
-                                    placeholder="输入素材id"
-                                    v-model:value="MaterialListMethod.SelectMaterial.m_id.value"
-                                    autoComplete="off"
-                                    >
-                                </a-input>
-                                <a-input 
-                                    type="text" 
-                                    placeholder="输入关键词"
-                                    v-model:value="MaterialListMethod.SelectMaterial.key_word.value"
-                                    clearable
-                                    autoComplete="off"
-                                ></a-input>
-                                <a-button 
-                                type="primary" 
-                                size="small"
-                                @click="MaterialListMethod.SelectMaterial.search"
-                                >查询</a-button>
-                                <a-button type="primary" size="small" @click="networkUploadRef.showNetImageModal()">图片地址上传</a-button>
-                                <a-button type="primary" size="small" @click="networkVideoUploadRef.showNetVideoModal()">视频地址上传</a-button>
-                                <!-- <a-button type="primary" size="small" @click="localUploadRef.showLocalUploadModal()">本地文件上传</a-button> -->
-
-                            </a-space>
-                        </a-col>
-
-                    </a-row>
-
-                </div>
-                <!-- 
-                    查询导航 
-                    面包屑、id查询、关键字查询
-                    结束
-                -->                
-
-
-                <!-- 素材列表 不为空状态 -->
-                <div :style="{
-                    height: PAGEDATA.innerHeight + 'px',
-                    overflowY:'auto',
-                    overflowX:'hidden',
-                    marginTop:'10px',
-                    marginBottom:'10px',
-                    padding:'10px 0 0 12px'
-
-                }">
-                    <a-checkbox-group  v-model:value="PAGEDATA.check_value" style="width: 100%;height: 100%;">
-                    <a-list 
-                        :grid="{ gutter: 0, column: 5 }"
-                        size="default"
-                        :data-source="PAGEDATA.datalist"
-                        :loading="PAGEDATA.loading"
-                    >
-
-                        <template #renderItem="{ item }">
-
-                            <!--图片 显示方式-->
-                            <a-card  v-if="item.material_type == 'photo'" size="small" class="card_style" hoverable>
-
-                                <div class="floating-badge"><PictureOutlined /> 图片</div>
-
-                                <div class="image_content_">
-                                    <!--图片文件 显示方式-->
-                                    <a-image
-                                        :style="MaterialListMethod.load.material_width(item.photo_info)"
-                                        :src="item.byte_url"
-                                    />
-                                </div>
-                                <div class="material-name" :title="item.materil_name">
-                                    {{ item.materil_name }}
-                                </div>
-                                <template #actions>
-                                    <a-checkbox 
-                                        :value="item.material_id"
-                                        @change="MaterialListMethod.load.select_img_fun(item)"
-                                    ></a-checkbox>
-                                    <a href="#" class="font_size_12" @click="showChildimgDrawer(item)">详情</a>
-                                    <a href="#" class="font_size_12" @click="MaterialListMethod.del.del_open(item)">删除</a>
-                                    <a href="#" class="font_size_12" @click="MaterialListMethod.del.RecycleBin_open(item)">回收</a>
-                                </template>
-                            </a-card>
-
-                            <!--视频 显示方式-->
-                            <a-card v-else-if="item.material_type == 'video'" size="small" class="card_style" hoverable>
-                                
-                                <div class="floating-badge-video"><PlaySquareOutlined />视频</div>
-
-                                <div class="image_content_">
-                                <a-image
-                                    :style="MaterialListMethod.load.video_cover_width(item)"
-                                    :src="item.video_info.video_cover_url"
-                                />
-                                </div>
-                                <div class="material-name" :title="item.materil_name">
-                                    {{ item.materil_name }}
-                                </div>
-                                <template #actions>
-                                    <a-checkbox 
-                                        :value="item.material_id"
-                                        @change="MaterialListMethod.load.select_img_fun(item)"
-                                        class="font_size_12" 
-                                    ></a-checkbox>
-                                    <a href="#" class="font_size_12" @click="showChildvideoDrawer(item)">
-                                        详情
-                                    </a>
-                                    <a href="#" class="font_size_12" @click="MaterialListMethod.del.del_open(item)">
-                                        删除
-                                    </a>
-                                    <a href="#" class="font_size_12" @click="MaterialListMethod.del.RecycleBin_open(item)">
-                                        回收
-                                    </a>
-                                </template>
-                            </a-card>
-
-                        </template>
-
-                    </a-list>
-                </a-checkbox-group>
-                
-                </div>
-
-
-                <!-- 翻页 -->
-                <a-layout-footer class="footerStyle">
-
-                    <a-row>
-
-                        <a-col :span="8" style="text-align: left;">
-                            
-                            <p class="font_size_12" style="padding: 6px 0 0 0;">
-
-                                <a-space>
-
-                                    <a-checkbox v-model:checked="MaterialListMethod.SelectMaterial.checked_status.value" @change="MaterialListMethod.load.onCheckAllChange">全选</a-checkbox>
-                                    <a-tag :bordered="false">
-                                        <PictureOutlined /> 
-                                        已选
-                                        {{ PAGEDATA.confirm_img_list.length }}
-                                        张
-                                    </a-tag>
-
-                                    <a-button type="dashed" 
-                                        size="small"
-                                        class="font_size_12" 
-                                        @click="MaterialListMethod.load.clear_confirm_img_list">
-                                        <ClearOutlined />清空
-                                    </a-button>
-                                    <a-button type="dashed" 
-                                        size="small"
-                                        class="font_size_12" 
-                                        @click="MaterialListMethod.del.BatchDel">
-                                        批量删除
-                                    </a-button>
-                                    <a-button type="dashed" 
-                                        size="small"
-                                        class="font_size_12" 
-                                        @click="MaterialListMethod.del.BatchMovetoRecycleBin">
-                                        批量回收
-                                    </a-button>
-
-                                </a-space>
-                            </p>
-                        </a-col>
-
-                        <a-col :span="16">
-                            <nav_pagination :fandata="PAGEDATA" v-on:complete="MaterialListMethod.page_turning"/>
-                        </a-col>
-
-                    </a-row>
-                </a-layout-footer>
 
             </a-layout-content>
 
@@ -940,7 +946,7 @@ setup(props,ctx) {
 .box-left{background-color: white;height: 100%;overflow-y:auto;width: 100%;white-space:nowrap;padding: 0 6px;}
 .headerStyle{text-align: left;background-color: #fff;height: 64px;line-height: 64px;}
 .contentStyle{text-align: center;background-color: #fff;height: 100%;}
-.footerStyle{text-align: center;background-color: #fff;padding: 0;}
+.footerStyle{text-align: center;background-color: #fff;}
 .confimImg{text-align: left;padding: 10px 0 10px 0;margin: 0 0 10px 0;height:300px;width: 100%;overflow-x: auto;overflow-y: auto;border-bottom: 1px #f2f2f2 solid;}
 .confimbox{width: 60px;height: 60px;margin: 10px 20px 30px 20px;padding: 4px; float: left;border: 1px #f2f2f2 solid;border-radius: 4px;text-align: center;}
 .Listimgbox{border: 1px solid #f2f2f2; border-radius: 6px;padding: 10px 4px 4px 4px;text-align: center;}

@@ -44,28 +44,62 @@
 
         <div style="word-break: break-all;width: 100%;height: 100%;">
 
-            <!-- 状态 成功 -->
-            <!-- 状态 驳回-->
-            <!-- 状态 失败 -->
             <!-- 状态 素材不存在 -->
 
             <div class="leading-loose mt-2 mb-2 text-gray-700">素材名称：{{ PAGEDATA.videodetaile.materil_name }}</div>
-
-            <div style="width: 100%;height: 200px;overflow: hidden;" class="flex justify-center items-center">
-              <!-- 视频封面 -->
-              <img 
-                class="rounded-md cursor-pointer"
-                :src="PAGEDATA.videodetaile.video_info.video_cover_url"
-                width="100%"
-                @click="MetariaDetaile.playvideo"
-                >
-              </img>
-
-              <!-- 播放器 -->
               
-            </div>
-            <div class="leading-loose mt-12 mb-2 text-gray-700">
-              视频信息 ID：{{ PAGEDATA.videodetaile.material_id }}
+              <!-- 审核通过 视频 -->
+              <div               
+                v-if="PAGEDATA.videodetaile.audit_status === 3"
+                
+                class="flex justify-center items-center tips">
+                <!-- 视频封面 -->
+                <img 
+                  class="rounded-md cursor-pointer"
+                  :src="PAGEDATA.videodetaile.video_info.video_cover_url"
+                  width="100%"
+                  @click="MetariaDetaile.playvideo"
+                  />
+              </div>
+
+              <!-- 审核 拒绝 -->
+              <div 
+                v-else-if="PAGEDATA.videodetaile.audit_status === 4" 
+                
+                class="flex justify-center items-center tips">
+                
+                <p class="text-center">
+                  <h3>审核拒绝</h3>
+                  {{ PAGEDATA.videodetaile.audit_reject_desc }}
+                </p>
+
+              </div>
+
+               <!-- 待审核 -->
+              <div 
+                v-else-if="PAGEDATA.videodetaile.audit_status === 1" 
+                
+                class="flex justify-center items-center tips">
+                
+                <p class="text-center"><h3>待审核</h3></p>
+
+              </div>
+
+              <!-- 审核中 -->
+              <div 
+                v-else-if="PAGEDATA.videodetaile.audit_status === 2" 
+                
+                class="flex justify-center items-center tips">
+                
+                <p class="text-center"><h3>审核中</h3></p>
+
+              </div>
+
+            <div class="leading-loose mt-6 mb-2 text-gray-700">
+              视频信息 ID：              
+              <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
+                {{ PAGEDATA.videodetaile.material_id }}
+              </a-typography-paragraph>
             </div>
               <div class="leading-loose mt-2 mb-2 text-base text-gray-500">
                 <span class="text-gray-700 mr-10">长：{{ PAGEDATA.videodetaile.video_info.width }} px </span>
@@ -79,34 +113,45 @@
 
             
             <!-- <div class="leading-loose mt-2 mb-2 text-base text-gray-500">所属文件夹ID：{{ PAGEDATA.videodetaile.folder_id }}</div> -->
-            <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">素材地址：{{ PAGEDATA.videodetaile.origin_url }}</div>
+            <!-- <div class="leading-loose mt-2 mb-2 text-base text-gray-700">源头地址：</div>
+            <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
+              
+              <div class="leading-loose text-base text-gray-700 truncate" style="width: 80%;float: left;">
+                {{ PAGEDATA.videodetaile.origin_url }}
+              </div>
+            </a-typography-paragraph> -->
+
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
               <!-- 视频状态 0-待下载；1-有效； 4-在回收站中；-->
               <span class="mr-10">
-                视频状态：
-              <template v-if="PAGEDATA.videodetaile.operate_status === 0">待下载</template>
-              <template v-else-if="PAGEDATA.videodetaile.operate_status === 1">有效</template>
-              <template v-else-if="PAGEDATA.videodetaile.operate_status === 4">在回收站中</template></span>
+                  视频状态：
+                <template v-if="PAGEDATA.videodetaile.operate_status === 0"><a-tag color="#666">待下载</a-tag></template>
+                <template v-else-if="PAGEDATA.videodetaile.operate_status === 1"><a-tag color="#87d068">有效</a-tag></template>
+                <template v-else-if="PAGEDATA.videodetaile.operate_status === 4"><a-tag color="#f50">在回收站中</a-tag></template>
+              </span>
               <!--视频审核状态 1-待审核 2-审核中 3-通过 4-拒绝；注意：只有AuditStatus=3时ByteUrl才会返回；-->
               <span class="ml-10">
                 审核状态：
-              <template v-if="PAGEDATA.videodetaile.audit_status === 1">待审核</template>
-              <template v-else-if="PAGEDATA.videodetaile.audit_status === 2">审核中</template>
-              <template v-else-if="PAGEDATA.videodetaile.audit_status === 3">通过</template>
-              <template v-else-if="PAGEDATA.videodetaile.audit_status === 4">拒绝</template>
-            </span>
+                <template v-if="PAGEDATA.videodetaile.audit_status === 1"><a-tag color="#666">待审核</a-tag></template>
+                <template v-else-if="PAGEDATA.videodetaile.audit_status === 2"><a-tag color="#999999">审核中</a-tag></template>
+                <template v-else-if="PAGEDATA.videodetaile.audit_status === 3"><a-tag color="#87d068">通过</a-tag></template>
+                <template v-else-if="PAGEDATA.videodetaile.audit_status === 4"><a-tag color="#f50">拒绝</a-tag></template>
+              </span>
 
             </div>
             
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
               <template v-if="PAGEDATA.videodetaile.audit_status === 4">
-                审核失败原因：{{ PAGEDATA.videodetaile.audit_reject_desc }}
+                审核失败原因：<a-tag color="error">{{ PAGEDATA.videodetaile.audit_reject_desc }}</a-tag>
               </template>
             </div>
 
-            <div class="leading-loose mt-2 mb-2 text-base text-gray-700 truncate">
-              播放地址：{{ PAGEDATA.videodetaile.MainUrl }}
-            </div>
+            <div class="leading-loose mt-2 mb-2 text-base text-gray-700">播放地址：</div>
+            <a-typography-paragraph :copyable="{ tooltip: true }" class="leading-loose text-base">
+              <div class="leading-loose text-base text-gray-700 truncate" style="width: 80%;float: left;">
+                {{ PAGEDATA.videodetaile.MainUrl }}
+              </div>
+            </a-typography-paragraph>
 
             <div class="leading-loose mt-2 mb-2 text-base text-gray-700">
               创建时间：{{ PAGEDATA.videodetaile.create_time }} 
@@ -126,19 +171,40 @@
     <!--图片素材 详情 开始-->
     <template v-else-if="PAGEDATA.type === 'image'">
 
-        <!--审核中-->
-        <!--审核 通过-->
-        <!--审核 驳回-->
         <!-- 状态 素材不存在 -->
         <div style="word-break: break-all;width: 100%;height: 100%;">
             
           <div class="leading-loose mt-2 mb-2 text-gray-700">素材名称：{{ PAGEDATA.imagedetaile.materil_name }}</div>
-            <div class="flex justify-center">
-            <a-image 
-              class="rounded-md cursor-pointer "
-              :src="PAGEDATA.imagedetaile.byte_url"
-              height="300px">
-            </a-image>
+            <!-- 审核通过的图片 -->
+            <div
+              v-if="PAGEDATA.imagedetaile.audit_status === 3"
+              class="flex justify-center" >
+              <a-image 
+                class="rounded-md cursor-pointer "
+                :src="PAGEDATA.imagedetaile.byte_url"
+                height="300px">
+              </a-image>
+            </div>
+
+            <!-- 审核未通过的图片 -->
+            <div
+              v-else-if="PAGEDATA.imagedetaile.audit_status === 4"
+              class="flex justify-center" >
+              <p><h3>审核拒绝</h3>{{ PAGEDATA.imagedetaile.audit_reject_desc }}</p>
+            </div>
+
+            <!-- 待审核图片 -->
+            <div
+              v-else-if="PAGEDATA.imagedetaile.audit_status === 1"
+              class="flex justify-center" >
+              <p><h3>待审核</h3></p>
+            </div>
+
+            <!-- 审核中图片 -->
+            <div
+              v-else-if="PAGEDATA.imagedetaile.audit_status === 2"
+              class="flex justify-center" >
+              <p><h3>审核中</h3></p>
             </div>
             
 
@@ -166,18 +232,18 @@
               <!--素材状态，0-待下载；1-有效； 4-在回收站中；-->
               <span>
                 图片状态：
-                <template v-if="PAGEDATA.imagedetaile.operate_status === 0">待下载</template>
-                <template v-else-if="PAGEDATA.imagedetaile.operate_status === 1">有效</template>
-                <template v-else-if="PAGEDATA.imagedetaile.operate_status === 4">在回收站中</template>
+                <template v-if="PAGEDATA.imagedetaile.operate_status === 0"><a-tag color="#999">待下载</a-tag></template>
+                <template v-else-if="PAGEDATA.imagedetaile.operate_status === 1"><a-tag color="#87d068">有效</a-tag></template>
+                <template v-else-if="PAGEDATA.imagedetaile.operate_status === 4"><a-tag color="#f50">在回收站中</a-tag></template>
               </span>
 
               <!--审核状态 1-待审核 2-审核中 3-通过 4-拒绝；注意：只有AuditStatus=3时ByteUrl才会返回；-->
               <span class="ml-10">
                 审核状态：
-                <template v-if="PAGEDATA.imagedetaile.audit_status === 1">待审核</template>
-                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 2">审核中</template>
-                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 3">通过</template>
-                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 4">拒绝</template>
+                <template v-if="PAGEDATA.imagedetaile.audit_status === 1"><a-tag color="#999">待审核</a-tag></template>
+                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 2"><a-tag color="#999">审核中</a-tag></template>
+                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 3"><a-tag color="#87d068">通过</a-tag></template>
+                <template v-else-if="PAGEDATA.imagedetaile.audit_status === 4"><a-tag color="#f50">拒绝</a-tag></template>
               </span>
             
             </div>
@@ -351,7 +417,7 @@ export default defineComponent({
 
                 PAGEDATA.type = 'No_exist'
 
-                return Promise.reject(new Error('素材不存在')); // 关键：中断后续链路
+                return Promise.reject(new Error('1')); // 关键：中断后续链路
             }
 
             
@@ -365,10 +431,6 @@ export default defineComponent({
 
             // 审核通过+状态有效
             if(audit_status === 3 && operate_status === 1){
-
-              console.log('视频审核通过+状态有效')
-              
-              console.log('视频id', material_info.video_info.vid)
               
               return axios.post(API.AppSrtoreAPI.material.batchgetvideodetaile,{
 
@@ -377,12 +439,10 @@ export default defineComponent({
               })
 
             }else{
-
-              console.log('视频审核未通过或状态无效')
               
               PAGEDATA.type = 'video';
 
-              return Promise.reject(new Error('视频审核未通过或状态无效')); // 关键：中断后续链路
+              return Promise.reject(new Error('2')); // 关键：中断后续链路
             
             }
             
@@ -399,10 +459,12 @@ export default defineComponent({
 
           }).catch((error)=>{
 
-            if (error.message !== '素材不存在') {
-              tool.Fun_.message('error', '加载视频出错,联系客服人员。');
+            if (error.message === '1'){
+              tool.Fun_.message('error', '素材不存在,请检查素材是否已删除。');
+            }else if(error.message === '2'){
+              // tool.Fun_.message('info','视频审核未通过或状态无效')
             }else{
-              tool.Fun_.message('info','素材不存在,请检查素材是否已删除。')
+              tool.Fun_.message('info','加载视频出错,联系客服人员')
             }
 
           })
@@ -461,4 +523,5 @@ export default defineComponent({
   border: 1px solid #eee;
 
 }
+.tips{width: 100%;height: 200px;overflow: hidden;background-color: #f5f5f5;}
 </style>

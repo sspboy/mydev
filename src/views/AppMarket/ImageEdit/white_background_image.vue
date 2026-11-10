@@ -20,9 +20,9 @@
 
       <a-layout-content class="content_border">
 
-            <!--head 导航组件  开始-->
-            <menu_head />
-            <!--head 导航组件  结束-->
+        <!--head 导航组件  开始-->
+        <menu_head />
+        <!--head 导航组件  结束-->
 
 
         <div class="white-bg-workbench">
@@ -143,7 +143,10 @@
                 </button>
               </div>
             </footer>
+            
           </section>
+
+
           <!-- 历史记录抽屉 -->
           <div v-if="historyOpen" class="scrim" @click="closeHistory"></div>
           <aside
@@ -221,6 +224,7 @@
             {{ toastMessage }}
           </div>
         </div>
+
       </a-layout-content>
 
     </a-layout>
@@ -1590,7 +1594,6 @@ input[type="range"] {
   bottom: 0;
   z-index: 4;
   flex-shrink: 0;
-  margin-top: auto;
 }
 
 .action-meta {
