@@ -224,7 +224,7 @@
                   
                   查看历史记录
                   <LeftOutlined v-if="PAGEDATA.collapsed" />
-                    <RightOutlined v-else />
+                  <RightOutlined v-else />
 
                 </a-button>
               </a-space>
@@ -338,10 +338,10 @@
 
 
 
-      </a-layout>
+    </a-layout>
 
 
-  </a-layout>
+</a-layout>
 
 
   

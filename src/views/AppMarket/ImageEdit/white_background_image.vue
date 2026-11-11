@@ -1,21 +1,12 @@
 <template>
 <!--内容部分 菜单 右侧列表 开始-->
-  <a-layout class="white-bg-layout">
-
-    <!-- 异步加载通用素材选择组件 -->
-    <selectimg
-      v-if="selectImgState.selectimg_open"
-      :data="selectImgState"
-      @add_img_callback="addLibraryImages"
-    />
-
-
+<a-layout style="height: 100vh;width: 100vw;">
 
     <!--内容部分 菜单 右侧列表 开始-->
-    <a-layout class="workspace-layout">
+    <a-layout>
 
       <!--左侧 菜单组件  开始-->
-        <menu_left :menudata="PAGEDATA.menudata" /> <!--局部组件-->
+      <menu_left :menudata="PAGEDATA.menudata" /> <!--局部组件-->
       <!--左侧 菜单组件  结束-->
 
       <a-layout-content class="content_border">
@@ -24,211 +15,92 @@
         <menu_head />
         <!--head 导航组件  结束-->
 
+        <div class="relative h-full w-full">
 
-        <div class="white-bg-workbench">
-          <!-- 图片队列 -->
-          <section
-            class="panel panel-queue"
-            aria-label="图片队列"
-          >
-            <header class="queue-head">
-              <div class="queue-head-left">
-                <h2 class="panel-title-sm">图片队列</h2>
-                <span class="tag">{{ items.length }} 张</span>
-              </div>
-              <div class="segmented" role="tablist" aria-label="图片来源">
-                <button
-                  type="button"
-                  class="seg-btn"
-                  :class="{ 'is-active': source === 'local' }"
-                  role="tab"
-                  :aria-selected="source === 'local'"
-                  @click="source = 'local'"
-                >
-                  本地图片
-                </button>
-                <button
-                  type="button"
-                  class="seg-btn"
-                  :class="{ 'is-active': source === 'library' }"
-                  role="tab"
-                  :aria-selected="source === 'library'"
-                  @click="source = 'library'"
-                >
-                  素材库
-                </button>
-              </div>
-            </header>
+          <div class="absolute inset-x-0 p-4 top-0 h-1/17 pb-6">
+              <a-space>
+                <a-button type="dashed">添加本地图片</a-button>
 
-            <div v-show="source === 'local'" class="source-area">
-              <a-upload-dragger
-                :multiple="true"
-                :show-upload-list="false"
-                :before-upload="beforeUpload"
-                accept="image/png,image/jpeg,image/webp"
-              >
-                <p class="ant-upload-drag-icon"><InboxOutlined /></p>
-                <p class="ant-upload-text">点击选择图片，或直接拖拽到这里</p>
-                <p class="ant-upload-hint">JPG / PNG / WebP · 单张不超过 10MB</p>
-              </a-upload-dragger>
-            </div>
+                <a-button type="dashed">添加素材图片</a-button>
 
-            <div v-show="source === 'library'" class="source-area">
-              <div class="lib-bar">
-                <div class="lib-bar-text">
-                  <p class="lib-bar-title">从线上素材库挑选商品图</p>
-                  <p class="lib-bar-meta">支持图片素材批量选择，确认后加入白底图处理队列</p>
-                </div>
-                <button type="button" class="btn btn-secondary" @click="openDrawer">打开素材库</button>
-              </div>
-            </div>
-
-            <ul v-if="items.length" class="queue-list">
-              <li v-for="item in items" :key="item.id" class="queue-item">
-                <span class="queue-thumb">
-                  <img :src="item.resultThumb || item.src" :alt="item.name" />
-                </span>
-                <span class="queue-info">
-                  <span class="queue-name">{{ item.name }}</span>
-                  <span class="queue-meta">
-                    <span class="src-badge">{{ sourceLabel(item) }}</span>
-                    {{ item.width }} × {{ item.height }} · {{ item.sizeText }}
-                  </span>
-                </span>
-                <span class="queue-actions">
-                  <span class="status-pill" :class="'status-' + item.status">{{ statusText[item.status] }}</span>
-                  <template v-if="item.status === 'done'">
-                    <button type="button" class="mini-btn" aria-label="查看对比" @click="openCompare(item)">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </button>
-                    <button type="button" class="mini-btn" aria-label="下载这张" @click="downloadOne(item)">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 4v11m0 0 4-4m-4 4-4-4" />
-                        <path d="M5 19h14" />
-                      </svg>
-                    </button>
-                  </template>
-                  <button type="button" class="mini-btn" aria-label="移除图片" @click="removeItem(item)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                      <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
-                    </svg>
-                  </button>
-                </span>
-              </li>
-            </ul>
-
-            <div v-if="!items.length" class="queue-empty">
-              <p class="queue-empty-title">队列里还没有图片</p>
-              <p class="queue-empty-desc">上方「本地图片」上传本地文件，或切到「素材库」挑选线上商品图。</p>
-            </div>
-
-            <footer class="action-bar">
-              <div class="action-meta">
-                <span class="num">{{ items.length }}</span> 张
-                <span class="dot">·</span>
-                待处理 <span class="num">{{ pendingCount }}</span>
-                <span class="dot">·</span>
-                已完成 <span class="num">{{ doneCount }}</span>
-              </div>
-              <div class="action-btns">
-                <button type="button" class="btn btn-secondary" @click="openHistory">查看记录</button>
-                <button type="button" class="btn btn-secondary" :disabled="busy || doneCount === 0" @click="downloadAll">
-                  下载全部
-                </button>
-                <button type="button" class="btn btn-primary" :disabled="busy || pendingCount === 0" @click="processAll">
-                  {{ processLabel }}
-                </button>
-              </div>
-            </footer>
-            
-          </section>
-
-
-          <!-- 历史记录抽屉 -->
-          <div v-if="historyOpen" class="scrim" @click="closeHistory"></div>
-          <aside
-            v-if="historyOpen"
-            class="drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="whiteBgHistoryTitle"
-          >
-            <header class="drawer-head">
-              <h2 id="whiteBgHistoryTitle" class="panel-title-sm">白底图处理明细记录</h2>
-              <button type="button" class="icon-btn" aria-label="关闭处理记录" @click="closeHistory">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </header>
-            <div class="drawer-body">
-              <div class="history-list">
-                <div v-for="record in history" :key="record.id" class="history-item">
-                  <div class="history-item-head">
-                    <span class="history-time">{{ record.time }}</span>
-                    <span class="history-count">共 {{ record.count }} 张</span>
-                  </div>
-                  <div class="history-names">{{ historyNames(record) }}</div>
-                </div>
-              </div>
-              <p v-if="!history.length" class="history-empty">暂无处理记录</p>
-            </div>
-          </aside>
-
-          <!-- 处理结果对比 -->
-          <div
-            v-if="compareOpen && currentItem"
-            class="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="whiteBgCompareTitle"
-            @click.self="closeCompare"
-          >
-            <div class="modal-panel">
-              <header class="modal-head">
-                <h2 id="whiteBgCompareTitle" class="panel-title-sm">{{ currentItem.name }}</h2>
-                <button type="button" class="icon-btn" aria-label="关闭对比" @click="closeCompare">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
-                </button>
-              </header>
-              <div class="compare-grid">
-                <figure class="compare-cell">
-                  <figcaption>原图</figcaption>
-                  <div class="compare-stage">
-                    <img :src="currentItem.src" :alt="currentItem.name + ' 原图'" />
-                  </div>
-                </figure>
-                <figure class="compare-cell">
-                  <figcaption>白底图</figcaption>
-                  <div class="compare-stage">
-                    <img :src="compareResult" :alt="currentItem.name + ' 白底图'" />
-                  </div>
-                </figure>
-              </div>
-              <footer class="modal-foot">
-                <span class="meta">{{ compareMeta }}</span>
-                <div class="row">
-                  <button type="button" class="btn btn-secondary" @click="downloadOne(currentItem)">下载这张</button>
-                  <button type="button" class="btn btn-primary" @click="closeCompare">完成</button>
-                </div>
-              </footer>
-            </div>
+                <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
+              </a-space>
           </div>
 
-          <div class="toast" :class="{ 'is-visible': toastVisible }" role="status" aria-live="polite">
-            {{ toastMessage }}
+          <div v-if="data.length===0" class="absolute inset-x-0 top-19 h-14/17 pt-6 pb-6 bg-gray-50 justify_content">
+            <a-list :data-source="data"></a-list>
           </div>
+
+          <div v-else class="absolute inset-x-0 top-20 h-14/17 pt-5 pb-6 bg-gray-50 overflow-auto">
+
+            <!--列表-->
+            <a-list
+              :grid="{ gutter:[0,10], column:6 }"
+              size="default"
+              :data-source="data"
+            >
+              <template #renderItem="{ item }">
+                <a-list-item style="margin: 0; padding: 0 10px;">
+                  <a-card size="small" class="card_style" hoverable>
+                    <div class="flex justify-start">
+                      <div class="w-22 h-22 rounded-md bg-blue-100 cursor">
+                        asdas
+                      </div>
+
+                      <div class="w-22 ml-4 rounded-md bg-blue-100">
+                        {{ item.name }}
+                      </div>
+                    </div>
+                  </a-card>
+
+                </a-list-item>
+              </template>
+            </a-list>
+          </div>
+
+
+          <div class="absolute pt-4 pl-4 inset-x-0 bottom-0 h-2/17" >
+            <a-space>
+              <a-button type="dashed" @click="console.log('开始处理')">开始处理</a-button>
+              <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
+            </a-space>
+          </div>
+
         </div>
 
       </a-layout-content>
 
+
+      <!--右侧容器 显示 上传素材日志 开始-->
+      <a-layout-sider 
+        :width="PAGEDATA.collopenwidth"
+        :collapsed-width="PAGEDATA.collclosdwidth"
+        v-model:collapsed="PAGEDATA.collapsed" 
+        :trigger="null" collapsible>
+
+        <div class="right_box">
+
+          <div style="padding:20px;width: 500px;
+            overflow-y: auto;
+            overflow-x: hidden;">
+              
+          </div>
+
+          <a-affix :offset-bottom="PAGEDATA.collbutton" >
+              <div style="text-align: center;" class="pt-4">
+                <a-space>
+
+                </a-space>
+              </div>
+          </a-affix>
+
+        </div>
+      </a-layout-sider>
+      <!--右侧容器 显示 上传素材日志 结束-->
+
     </a-layout>
-  </a-layout>
+
+</a-layout>
 
 </template>
 
@@ -245,276 +117,6 @@ import * as utils from '@/assets/JS_Model/public_model';
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
-
-// 白底图处理常量
-const HISTORY_KEY = 'mydev.whiteBackground.history.v1';
-const HISTORY_MAX = 100;
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const STATUS_TEXT = { pending: '待处理', processing: '处理中', done: '已完成', error: '失败' };
-function sizeText(bytes) {
-  if (!bytes) return '—';
-  if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  return (bytes / 1024 / 1024).toFixed(1) + ' MB';
-}
-
-function baseName(name) {
-  return String(name).replace(/\.[^.]+$/, '');
-}
-
-function loadImage(src, isBlob) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    if (!isBlob && src.slice(0, 5) !== 'data:') image.crossOrigin = 'anonymous';
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('图片加载失败'));
-    image.src = src;
-  });
-}
-
-function nextFrame() {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => setTimeout(resolve, 0));
-  });
-}
-
-function clamp(value, low, high) {
-  if (value < low) return low;
-  if (value > high) return high;
-  return value;
-}
-
-// 阴影：按暗于背景的程度换算成柔和的不透明度（最高 35%）
-function shadowAlphaOf(darker) {
-  return Math.min(255, Math.round(clamp(darker / 40, 0, 1) * 0.35 * 255));
-}
-
-function blurAlpha(alpha, width, height, radius) {
-  const temp = new Uint8ClampedArray(alpha.length);
-  const output = new Uint8ClampedArray(alpha.length);
-  const inverse = 1 / (2 * radius + 1);
-  let x;
-  let y;
-  let sum;
-  for (y = 0; y < height; y++) {
-    const row = y * width;
-    sum = 0;
-    for (x = -radius; x <= radius; x++) sum += alpha[row + clamp(x, 0, width - 1)];
-    for (x = 0; x < width; x++) {
-      temp[row + x] = sum * inverse;
-      sum -= alpha[row + clamp(x - radius, 0, width - 1)];
-      sum += alpha[row + clamp(x + radius + 1, 0, width - 1)];
-    }
-  }
-  for (x = 0; x < width; x++) {
-    sum = 0;
-    for (y = -radius; y <= radius; y++) sum += temp[clamp(y, 0, height - 1) * width + x];
-    for (y = 0; y < height; y++) {
-      output[y * width + x] = sum * inverse;
-      sum -= temp[clamp(y - radius, 0, height - 1) * width + x];
-      sum += temp[clamp(y + radius + 1, 0, height - 1) * width + x];
-    }
-  }
-  return output;
-}
-
-function erodeAlpha(alpha, width, height) {
-  const output = new Uint8ClampedArray(alpha.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const index = y * width + x;
-      let min = alpha[index];
-      if (x > 0 && alpha[index - 1] < min) min = alpha[index - 1];
-      if (x < width - 1 && alpha[index + 1] < min) min = alpha[index + 1];
-      if (y > 0 && alpha[index - width] < min) min = alpha[index - width];
-      if (y < height - 1 && alpha[index + width] < min) min = alpha[index + width];
-      output[index] = min;
-    }
-  }
-  return output;
-}
-
-// 去背 + 合成纯白底
-function processToWhite(image, settings) {
-  const maxSide = 2000;
-  const naturalWidth = image.naturalWidth || image.width;
-  const naturalHeight = image.naturalHeight || image.height;
-  const scale = Math.min(1, maxSide / Math.max(naturalWidth, naturalHeight));
-  const width = Math.max(1, Math.round(naturalWidth * scale));
-  const height = Math.max(1, Math.round(naturalHeight * scale));
-
-  const work = document.createElement('canvas');
-  work.width = width;
-  work.height = height;
-  const workCtx = work.getContext('2d', { willReadFrequently: true });
-  workCtx.drawImage(image, 0, 0, width, height);
-
-  const imageData = workCtx.getImageData(0, 0, width, height);
-  const pixels = imageData.data;
-  const total = width * height;
-
-  // 背景基色：取四边像素均值
-  const samples = [];
-  const stepX = Math.max(1, Math.floor(width / 24));
-  const stepY = Math.max(1, Math.floor(height / 24));
-  let x;
-  let y;
-  let index;
-  for (x = 0; x < width; x += stepX) {
-    samples.push(x);
-    samples.push((height - 1) * width + x);
-  }
-  for (y = 0; y < height; y += stepY) {
-    samples.push(y * width);
-    samples.push(y * width + width - 1);
-  }
-  let bgR = 0;
-  let bgG = 0;
-  let bgB = 0;
-  for (let p = 0; p < samples.length; p++) {
-    index = samples[p] * 4;
-    bgR += pixels[index];
-    bgG += pixels[index + 1];
-    bgB += pixels[index + 2];
-  }
-  bgR /= samples.length;
-  bgG /= samples.length;
-  bgB /= samples.length;
-  const bgLuma = 0.2126 * bgR + 0.7152 * bgG + 0.0722 * bgB;
-
-  // 每个像素到背景色的距离
-  const distance = new Float32Array(total);
-  for (let p = 0, i = 0; p < total; p++, i += 4) {
-    const dr = pixels[i] - bgR;
-    const dg = pixels[i + 1] - bgG;
-    const db = pixels[i + 2] - bgB;
-    distance[p] = Math.sqrt(dr * dr + dg * dg + db * db) / 1.732;
-  }
-
-  const threshold = 6 + settings.tolerance * 0.85;
-  const soft = threshold + Math.max(6, threshold * 0.45);
-  let alpha = new Uint8ClampedArray(total);
-
-  if (settings.mode === 'flat') {
-    // 纯色背景：全局色度键
-    for (let p = 0; p < total; p++) {
-      const d = distance[p];
-      const ramp = d <= threshold ? 0 : (d <= soft ? Math.round((d - threshold) / (soft - threshold) * 255) : 255);
-      const darker = bgLuma - (0.2126 * pixels[p * 4] + 0.7152 * pixels[p * 4 + 1] + 0.0722 * pixels[p * 4 + 2]);
-      if (darker > 6 && d <= soft) {
-        alpha[p] = settings.keepShadow ? Math.max(ramp, shadowAlphaOf(darker)) : 0;
-      } else {
-        alpha[p] = ramp;
-      }
-    }
-  } else {
-    // 智能去背：从四边泛洪，仅连通到画外的背景被去除
-    const visited = new Uint8Array(total);
-    const stack = new Int32Array(total);
-    let stackPointer = 0;
-    const push = (pixelIndex) => {
-      if (!visited[pixelIndex]) {
-        visited[pixelIndex] = 1;
-        stack[stackPointer++] = pixelIndex;
-      }
-    };
-    for (x = 0; x < width; x++) {
-      push(x);
-      push((height - 1) * width + x);
-    }
-    for (y = 0; y < height; y++) {
-      push(y * width);
-      push(y * width + width - 1);
-    }
-    while (stackPointer > 0) {
-      const current = stack[--stackPointer];
-      const cx = current % width;
-      const cy = (current / width) | 0;
-      if (cx > 0 && !visited[current - 1] && distance[current - 1] <= soft) push(current - 1);
-      if (cx < width - 1 && !visited[current + 1] && distance[current + 1] <= soft) push(current + 1);
-      if (cy > 0 && !visited[current - width] && distance[current - width] <= soft) push(current - width);
-      if (cy < height - 1 && !visited[current + width] && distance[current + width] <= soft) push(current + width);
-    }
-    for (let p = 0; p < total; p++) {
-      if (!visited[p]) {
-        alpha[p] = 255;
-        continue;
-      }
-      const d = distance[p];
-      const luma = 0.2126 * pixels[p * 4] + 0.7152 * pixels[p * 4 + 1] + 0.0722 * pixels[p * 4 + 2];
-      const darker = bgLuma - luma;
-      const ramp = d <= threshold ? 0 : Math.round((d - threshold) / (soft - threshold) * 255);
-      if (darker > 6) {
-        alpha[p] = settings.keepShadow ? Math.max(ramp, shadowAlphaOf(darker)) : 0;
-      } else {
-        alpha[p] = ramp;
-      }
-    }
-  }
-
-  if (settings.feather > 0) alpha = blurAlpha(alpha, width, height, settings.feather);
-  if (settings.dewhite) alpha = erodeAlpha(alpha, width, height);
-
-  for (let p = 0, i = 0; p < total; p++, i += 4) pixels[i + 3] = alpha[p];
-  workCtx.putImageData(imageData, 0, 0);
-
-  // 自动裁掉主体外的多余留白
-  let sourceX = 0;
-  let sourceY = 0;
-  let sourceWidth = width;
-  let sourceHeight = height;
-  if (settings.autocrop) {
-    let minX = width;
-    let minY = height;
-    let maxX = -1;
-    let maxY = -1;
-    for (y = 0; y < height; y++) {
-      for (x = 0; x < width; x++) {
-        if (alpha[y * width + x] > 14) {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    if (maxX > minX && maxY > minY) {
-      const pad = Math.round(Math.max(width, height) * 0.02);
-      sourceX = Math.max(0, minX - pad);
-      sourceY = Math.max(0, minY - pad);
-      sourceWidth = Math.min(width - sourceX, maxX - minX + 1 + pad * 2);
-      sourceHeight = Math.min(height - sourceY, maxY - minY + 1 + pad * 2);
-    }
-  }
-
-  const output = document.createElement('canvas');
-  output.width = Math.max(1, sourceWidth);
-  output.height = Math.max(1, sourceHeight);
-  const outputCtx = output.getContext('2d');
-  outputCtx.fillStyle = 'rgb(255, 255, 255)';
-  outputCtx.fillRect(0, 0, output.width, output.height);
-  outputCtx.drawImage(work, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, output.width, output.height);
-  return output;
-}
-
-function thumbOf(canvas, maxSize) {
-  const max = maxSize || 220;
-  const scale = Math.min(1, max / Math.max(canvas.width, canvas.height));
-  const thumb = document.createElement('canvas');
-  thumb.width = Math.max(1, Math.round(canvas.width * scale));
-  thumb.height = Math.max(1, Math.round(canvas.height * scale));
-  const ctx = thumb.getContext('2d');
-  ctx.fillStyle = 'rgb(255, 255, 255)';
-  ctx.fillRect(0, 0, thumb.width, thumb.height);
-  ctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
-  return thumb.toDataURL('image/jpeg', 0.86);
-}
-
-function toBlob(canvas, format, quality) {
-  return new Promise((resolve) => {
-    const mime = format === 'png' ? 'image/png' : 'image/jpeg';
-    canvas.toBlob((blob) => resolve(blob), mime, format === 'png' ? undefined : quality / 100);
-  });
-}
 
 export default {
   name: 'Size_optimization',
@@ -537,1443 +139,190 @@ export default {
       menudata: {
         key: '105',
         openKeys: 'PicEdit'
-      }
-    });
-
-    const settings = reactive({
-      mode: 'smart',
-      tolerance: 22,
-      feather: 2,
-      keepShadow: true,
-      dewhite: true,
-      autocrop: true,
-      format: 'jpg',
-      quality: 92
-    });
-
-    const items = ref([]);
-    const source = ref('local');
-    const selectImgState = reactive({ selectimg_open: false });
-    const historyOpen = ref(false);
-    const history = ref(readHistory());
-    const compareOpen = ref(false);
-    const currentItem = ref(null);
-    const compareResult = ref('');
-    const busy = ref(false);
-    const toastMessage = ref('');
-    const toastVisible = ref(false);
-    const statusText = STATUS_TEXT;
-
-    let toastTimer = null;
-    let sequence = 0;
-    let unmounted = false;
-
-    const pendingCount = computed(() => items.value.filter((item) => item.status !== 'done').length);
-    const doneCount = computed(() => items.value.filter((item) => item.status === 'done').length);
-
-    const processLabel = computed(() => {
-      if (busy.value) return '处理中…';
-      if (pendingCount.value > 0) return '开始处理（' + pendingCount.value + '）';
-      return '开始处理';
-    });
-
-    const compareMeta = computed(() => {
-      const item = currentItem.value;
-      if (!item) return '';
-      const formatLabel = settings.format === 'png' ? 'PNG' : 'JPG ' + settings.quality;
-      return item.width + ' × ' + item.height + ' · 背景 #FFFFFF · ' + formatLabel;
-    });
-
-    function readHistory() {
-      try {
-        const raw = localStorage.getItem(HISTORY_KEY);
-        if (!raw) return [];
-        const list = JSON.parse(raw);
-        return Array.isArray(list) ? list : [];
-      } catch (error) {
-        return [];
-      }
-    }
-
-    function historyNames(record) {
-      const names = Array.isArray(record.names) ? record.names : [];
-      let text = names.slice(0, 3).join('、');
-      if (names.length > 3) {
-        text += ' 等 ' + names.length + ' 张';
-      } else if (names.length) {
-        text += '（' + names.length + ' 张）';
-      }
-      return text;
-    }
-
-    function persistHistory() {
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(history.value));
-      } catch (error) {
-        // 隐私模式或容量不足时忽略持久化失败
-      }
-    }
-
-    function addHistoryEntry(doneItems) {
-      if (!doneItems.length) return;
-      const now = new Date();
-      const pad = (num) => (num < 10 ? '0' : '') + num;
-      const time = now.getFullYear() + '-'
-        + pad(now.getMonth() + 1) + '-'
-        + pad(now.getDate()) + ' '
-        + pad(now.getHours()) + ':'
-        + pad(now.getMinutes()) + ':'
-        + pad(now.getSeconds());
-      const entry = {
-        id: 'hist-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-        time,
-        count: doneItems.length,
-        names: doneItems.map((item) => item.name)
-      };
-      history.value.unshift(entry);
-      if (history.value.length > HISTORY_MAX) history.value = history.value.slice(0, HISTORY_MAX);
-      persistHistory();
-    }
-
-    function addItem(options) {
-      sequence += 1;
-      items.value.push({
-        id: 'item-' + sequence,
-        name: options.name,
-        source: options.source,
-        src: options.src,
-        isBlob: !!options.isBlob,
-        width: options.width,
-        height: options.height,
-        sizeText: options.sizeText,
-        status: 'pending',
-        resultCanvas: null,
-        resultThumb: null,
-        error: ''
-      });
-    }
-
-    function addLocalFiles(files) {
-      const list = Array.from(files || []);
-      let rejected = 0;
-      list.forEach((file) => {
-        if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_FILE_SIZE) {
-          rejected += 1;
-          return;
+      },
+      collapsed:true,      // 右侧日志容器
+      collopenwidth:500,    // 右侧日志容器展开时候的宽度
+      collclosdwidth:0,     // 右侧日志容器收起时候的宽度
+      collbutton:10,        // 底部按钮距离
+      // 切换右侧组件
+      changelogo:()=>{
+        // PAGEDATA.open=true;
+        // console.log('开启抽屉，查看历史记录')
+        if(PAGEDATA.collapsed){ // 开启日志容器状态
+          PAGEDATA.collapsed = !PAGEDATA.collapsed;
+        }else{// 关闭状态
+          PAGEDATA.collapsed = !PAGEDATA.collapsed;
         }
-        const url = URL.createObjectURL(file);
-        loadImage(url, true).then((image) => {
-          if (unmounted) {
-            URL.revokeObjectURL(url);
-            return;
-          }
-          addItem({
-            name: file.name,
-            source: 'local',
-            src: url,
-            isBlob: true,
-            width: image.naturalWidth,
-            height: image.naturalHeight,
-            sizeText: sizeText(file.size)
-          });
-        }).catch(() => {
-          URL.revokeObjectURL(url);
-          rejected += 1;
-        });
-      });
-      if (rejected > 0) {
-        toast(rejected + ' 个文件不支持（仅 JPG / PNG / WebP，单张 ≤10MB）');
-      } else if (list.length) {
-        toast('已加入 ' + list.length + ' 张图片');
-      }
-    }
-
-    function removeItem(item) {
-      const index = items.value.findIndex((entry) => entry.id === item.id);
-      if (index < 0) return;
-      const removed = items.value[index];
-      if (removed.isBlob && removed.src) URL.revokeObjectURL(removed.src);
-      items.value.splice(index, 1);
-      if (currentItem.value && currentItem.value.id === item.id) closeCompare();
-    }
-
-    function sourceLabel(item) {
-      return item.source === 'library' ? '素材库' : '本地';
-    }
-
-    function beforeUpload(file, fileList) {
-      const list = Array.isArray(fileList) && fileList.length ? fileList : [file];
-      if (file === list[list.length - 1]) addLocalFiles(list);
-      return false;
-    }
-
-    function toast(message) {
-      toastMessage.value = message;
-      toastVisible.value = true;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastVisible.value = false;
-      }, 2400);
-    }
-
-    function openDrawer() {
-      source.value = 'library';
-      selectImgState.selectimg_open = true;
-    }
-
-    async function addLibraryImages(selectedMaterials) {
-      const photos = (Array.isArray(selectedMaterials) ? selectedMaterials : [])
-        .filter((material) => material.material_type === 'photo' && material.byte_url);
-      if (!photos.length) {
-        toast('请选择图片素材');
-        return;
-      }
-
-      let added = 0;
-      let failed = 0;
-      for (const material of photos) {
-        try {
-          const image = await loadImage(material.byte_url);
-          if (unmounted) return;
-          const photoInfo = material.photo_info || {};
-          addItem({
-            name: material.materil_name || ('素材图-' + material.material_id),
-            source: 'library',
-            src: material.byte_url,
-            width: photoInfo.width || image.naturalWidth,
-            height: photoInfo.height || image.naturalHeight,
-            sizeText: material.size ? material.size + ' KB' : (photoInfo.format || '素材库图片').toUpperCase()
-          });
-          added += 1;
-        } catch (error) {
-          failed += 1;
-        }
-      }
-
-      if (added) {
-        toast('已从素材库加入 ' + added + ' 张图片' + (failed ? '，' + failed + ' 张加载失败' : ''));
-      } else {
-        toast('素材图片加载失败，请重试');
-      }
-    }
-
-    function openHistory() {
-      history.value = readHistory();
-      historyOpen.value = true;
-    }
-
-    function closeHistory() {
-      historyOpen.value = false;
-    }
-
-    async function processAll() {
-      if (busy.value) return;
-      const targets = items.value.filter((item) => item.status === 'pending' || item.status === 'error');
-      if (!targets.length) {
-        toast('没有待处理的图片');
-        return;
-      }
-
-      busy.value = true;
-      let okCount = 0;
-      const doneItems = [];
-      for (let index = 0; index < targets.length; index++) {
-        if (unmounted) break;
-        const item = targets[index];
-        item.status = 'processing';
-        item.error = '';
-        await nextFrame();
-        try {
-          const image = await loadImage(item.src, item.isBlob);
-          const canvas = processToWhite(image, settings);
-          item.resultCanvas = markRaw(canvas);
-          item.resultThumb = thumbOf(canvas, 240);
-          item.status = 'done';
-          okCount += 1;
-          doneItems.push({ name: item.name });
-        } catch (error) {
-          item.status = 'error';
-          item.error = error && error.message ? error.message : '处理失败';
-        }
-      }
-      busy.value = false;
-      if (doneItems.length > 0) addHistoryEntry(doneItems);
-      toast(okCount ? '处理完成，' + okCount + ' 张已生成白底图' : '处理失败，请检查图片');
-    }
-
-    function extFor() {
-      return settings.format === 'png' ? 'png' : 'jpg';
-    }
-
-    function downloadOne(item) {
-      if (!item || !item.resultCanvas) return;
-      toBlob(item.resultCanvas, settings.format, settings.quality).then((blob) => {
-        if (!blob) {
-          toast('导出失败，请重试');
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = baseName(item.name) + '-白底.' + extFor();
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        toast('已导出 ' + anchor.download);
-      });
-    }
-
-    function downloadAll() {
-      const done = items.value.filter((item) => item.status === 'done' && item.resultCanvas);
-      if (!done.length) {
-        toast('还没有可下载的结果');
-        return;
-      }
-      done.forEach((item, index) => {
-        setTimeout(() => downloadOne(item), index * 350);
-      });
-      toast('正在导出 ' + done.length + ' 张白底图');
-    }
-
-    function openCompare(item) {
-      if (!item || !item.resultCanvas) return;
-      currentItem.value = item;
-      compareResult.value = thumbOf(item.resultCanvas, 900);
-      compareOpen.value = true;
-    }
-
-    function closeCompare() {
-      compareOpen.value = false;
-      currentItem.value = null;
-      compareResult.value = '';
-    }
-
-    function handleKeydown(event) {
-      if (event.key !== 'Escape') return;
-      if (compareOpen.value) {
-        closeCompare();
-        return;
-      }
-      if (historyOpen.value) closeHistory();
-    }
-
-    onMounted(() => {
-      document.addEventListener('keydown', handleKeydown);
+      },
     });
 
-    onBeforeUnmount(() => {
-      unmounted = true;
-      document.removeEventListener('keydown', handleKeydown);
-      clearTimeout(toastTimer);
-      items.value.forEach((item) => {
-        if (item.isBlob && item.src) URL.revokeObjectURL(item.src);
-      });
-    });
+
+    const data = ref([
+      {
+        name: 'Title 1',// 图片名称
+        url:'',// 图片链接
+        task_id:'',// 任务id
+        status:'0',// 任务状态0=处理中1=处理程2=处理失败
+        w_url:undefined // 白底图地址
+      },
+      {
+        name: 'Title 1',// 图片名称
+        url:'',// 图片链接
+        task_id:'',// 任务id
+        status:'1',// 任务状态0=处理中1=处理程2=处理失败
+        w_url:undefined // 白底图地址
+      },
+      {
+        name: 'Title 1',// 图片名称
+        url:'',// 图片链接
+        task_id:'',// 任务id
+        status:'2',// 任务状态0=处理中1=处理程2=处理失败
+        w_url:undefined // 白底图地址
+
+      },
+      {
+        title: 'Title 4',
+      },
+      {
+        title: 'Title 5',
+      },
+      {
+        title: 'Title 6',
+      },
+            {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 3',
+      },
+      {
+        title: 'Title 4',
+      },
+      {
+        title: 'Title 5',
+      },
+      {
+        title: 'Title 6',
+      },
+            {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 3',
+      },
+      {
+        title: 'Title 4',
+      },
+      {
+        title: 'Title 5',
+      },
+      {
+        title: 'Title 6',
+      },
+            {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 3',
+      },
+      {
+        title: 'Title 4',
+      },
+      {
+        title: 'Title 5',
+      },
+      {
+        title: 'Title 6',
+      },
+            {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 3',
+      },
+      {
+        title: 'Title 4',
+      },
+      {
+        title: 'Title 5',
+      },
+      {
+        title: 'Title 6',
+      },
+            {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      {
+        title: 'Title 1',
+      },
+      {
+        title: 'Title 2',
+      },
+      
+    ]);
+    const FUN = reactive({
+      
+      clearlist:()=>{
+        console.log(data)
+        data.value = []
+      },
+
+    })
+
+
+    
 
     return {
       PAGEDATA,
       store,
-      settings,
-      items,
-      source,
-      selectImgState,
-      historyOpen,
-      history,
-      compareOpen,
-      currentItem,
-      compareResult,
-      busy,
-      toastMessage,
-      toastVisible,
-      statusText,
-      pendingCount,
-      doneCount,
-      processLabel,
-      compareMeta,
-      historyNames,
-      beforeUpload,
-      addLibraryImages,
-      removeItem,
-      sourceLabel,
-      openDrawer,
-      openHistory,
-      closeHistory,
-      processAll,
-      downloadOne,
-      downloadAll,
-      openCompare,
-      closeCompare
+      data,
+      FUN
     };
   }
 }
 </script>
 
 <style scoped>
-.white-bg-layout {
-  height: 100vh;
-  width: 100vw;
-  background: #fff;
-}
-
-.workspace-layout {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.white-bg-content {
-  display: flex;
-  min-height: 0;
-  height: 100%;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden;
-  background: #fff;
-}
-
-.white-bg-workbench {
-  /* 基础色板 */
-  --bg: #FAFAFA;
-  --surface: #FFFFFF;
-  --fg: #101828;
-  --muted: #667085;
-  --border: #E4E7EC;
-  --accent: #2F6FEB;
-  --success: #12B76A;
-  --danger: #F04438;
-
-  /* 派生色 */
-  --accent-soft: rgba(47, 111, 235, 0.10);
-  --accent-line: rgba(47, 111, 235, 0.34);
-  --fg-soft: rgba(16, 24, 40, 0.05);
-  --border-soft: rgba(16, 24, 40, 0.08);
-  --success-soft: rgba(18, 183, 106, 0.12);
-  --danger-soft: rgba(240, 68, 56, 0.10);
-  --scrim: rgba(16, 24, 40, 0.42);
-  --shadow: 0 16px 40px rgba(16, 24, 40, 0.14);
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --swatch-white: #FFFFFF;
-
-  /* 字体 */
-  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-
-  /* 尺度 */
-  --radius: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --gap-xs: 8px;
-  --gap-sm: 12px;
-  --gap-md: 16px;
-  --gap-lg: 24px;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-.white-bg-workbench,
-.white-bg-workbench *,
-.white-bg-workbench *::before,
-.white-bg-workbench *::after {
-  box-sizing: border-box;
-}
-
-.white-bg-workbench img,
-.white-bg-workbench svg {
-  display: block;
-  max-width: 100%;
-}
-
-.white-bg-workbench button,
-.white-bg-workbench input,
-.white-bg-workbench select {
-  font: inherit;
-}
-
-.white-bg-workbench button {
-  cursor: pointer;
-}
-
-.white-bg-workbench p,
-.white-bg-workbench h1,
-.white-bg-workbench h2,
-.white-bg-workbench h3 {
-  margin: 0;
-}
-
-.white-bg-workbench h1,
-.white-bg-workbench h2,
-.white-bg-workbench h3 {
-  text-wrap: balance;
-}
-
-.white-bg-workbench :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  background: var(--surface);
-}
-
-.panel-head {
-  padding: var(--gap-lg) var(--gap-lg) var(--gap-md);
-  border-bottom: 1px solid var(--border);
-}
-
-.panel-title {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.panel-title-sm {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.group {
-  padding-bottom: var(--gap-lg);
-  margin-bottom: var(--gap-lg);
-  border-bottom: 1px solid var(--border);
-}
-
-.group:last-of-type {
-  border-bottom: 0;
-}
-
-.group-title {
-  margin: 0 0 var(--gap-md);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-.option-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-xs);
-  margin-bottom: var(--gap-md);
-}
-
-.option {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.option:hover {
-  border-color: var(--accent-line);
-}
-
-.option:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.option input[type="radio"] {
-  appearance: none;
-  -webkit-appearance: none;
-  margin: 2px 0 0;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  border: 1.5px solid var(--muted);
-  border-radius: 50%;
-  background: var(--surface);
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.option input[type="radio"]:checked {
-  border-color: var(--accent);
-  border-width: 5px;
-}
-
-.option-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.option-name {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.option-desc {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: var(--gap-md);
-}
-
-.field.is-faded {
-  opacity: 0.45;
-}
-
-.field-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--gap-sm);
-}
-
-.field-head label,
-.field-label {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.field-head .num {
-  font-size: 13px;
-  color: var(--fg);
-}
-
-.field-hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-input[type="range"] {
-  width: 100%;
-  height: 20px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.input {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 14px;
-}
-
-.input:focus {
-  outline: 2px solid var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.bg-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 13px;
-}
-
-.bg-chip-label {
-  color: var(--muted);
-}
-
-.bg-chip .num {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--swatch-white);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 9px 16px;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: var(--surface);
-  border-color: var(--accent);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--accent) 86%, black);
-}
-
-.btn-secondary {
-  background: var(--surface);
-  color: var(--fg);
-  border-color: var(--border);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  border-color: var(--muted);
-  background: var(--fg-soft);
-}
-
-.icon-btn {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.icon-btn:hover {
-  color: var(--fg);
-  border-color: var(--muted);
-}
-
-.icon-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  gap: 2px;
-  background: var(--fg-soft);
-  border-radius: var(--radius);
-}
-
-.seg-btn {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 6px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.seg-btn:hover {
-  color: var(--fg);
-}
-
-.seg-btn.is-active {
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: var(--shadow-sm);
-}
-
-.segmented-sm .seg-btn {
-  padding: 5px 12px;
-  font-size: 12px;
-}
-
-.queue-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-md);
-  padding: var(--gap-md) var(--gap-lg);
-  border-bottom: 1px solid var(--border);
-}
-
-.queue-head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.source-area {
-  padding: var(--gap-lg) var(--gap-lg) 0;
-}
-
-.lib-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-md);
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-}
-
-.lib-bar-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.lib-bar-meta {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.quick-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: var(--gap-sm);
-  margin-top: var(--gap-md);
-}
-
-.quick-card {
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: left;
-  transition: border-color 0.15s ease, transform 0.12s ease;
-}
-
-.quick-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-.quick-thumb {
-  aspect-ratio: 1 / 1;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--fg-soft);
-}
-
-.quick-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.quick-name {
-  display: block;
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--fg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.queue-list {
-  list-style: none;
-  margin: 0;
-  padding: var(--gap-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-xs);
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.queue-item {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  gap: var(--gap-sm);
-  align-items: center;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  transition: border-color 0.15s ease;
-}
-
-.queue-item:hover {
-  border-color: var(--muted);
-}
-
-.queue-thumb {
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--border-soft);
-  background: var(--fg-soft);
-}
-
-.queue-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.queue-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.queue-name {
-  font-size: 13px;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.queue-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.src-badge {
-  padding: 1px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-family: var(--font-body);
-  font-size: 11px;
-}
-
-.queue-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.status-pending {
-  background: var(--fg-soft);
-  color: var(--muted);
-}
-
-.status-processing {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.status-done {
-  background: var(--success-soft);
-  color: var(--success);
-}
-
-.status-error {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.mini-btn {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.mini-btn:hover {
-  color: var(--fg);
-  border-color: var(--muted);
-}
-
-.mini-btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-.mini-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.queue-empty {
-  padding: var(--gap-lg);
-  text-align: center;
-}
-
-.queue-empty-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.queue-empty-desc {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.action-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-md);
-  padding: var(--gap-md) var(--gap-lg);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  flex-shrink: 0;
-}
-
-.action-meta {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.action-meta .num {
-  color: var(--fg);
-}
-
-.dot {
-  margin: 0 6px;
-  opacity: 0.5;
-}
-
-.action-btns {
-  display: flex;
-  gap: var(--gap-xs);
-}
-
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: var(--scrim);
-  animation: white-bg-fade-in 0.18s ease;
-}
-
-.drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 31;
-  width: 480px;
-  max-width: 92vw;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  animation: white-bg-slide-in-right 0.22s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.drawer-left {
-  right: auto;
-  left: 0;
-  border-left: 0;
-  border-right: 1px solid var(--border);
-  animation-name: white-bg-slide-in-left;
-}
-
-@keyframes white-bg-slide-in-right {
-  from { transform: translateX(24px); opacity: 0.4; }
-  to { transform: none; opacity: 1; }
-}
-
-@keyframes white-bg-slide-in-left {
-  from { transform: translateX(-24px); opacity: 0.4; }
-  to { transform: none; opacity: 1; }
-}
-
-@keyframes white-bg-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--gap-md) var(--gap-lg);
-  border-bottom: 1px solid var(--border);
-}
-
-.drawer-search {
-  padding: var(--gap-md) var(--gap-lg) var(--gap-sm);
-}
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 var(--gap-lg) var(--gap-md);
-}
-
-.chip {
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.chip:hover {
-  color: var(--fg);
-  border-color: var(--muted);
-}
-
-.chip.is-active {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: var(--surface);
-}
-
-.drawer-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0 var(--gap-lg) var(--gap-lg);
-}
-
-.lib-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-md);
-}
-
-.lib-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--surface);
-  transition: border-color 0.15s ease;
-}
-
-.lib-card:hover {
-  border-color: var(--accent);
-}
-
-.lib-thumb {
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  background: var(--fg-soft);
-}
-
-.lib-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.lib-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-}
-
-.lib-name {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.lib-info {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.lib-add {
-  margin-top: auto;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.lib-add:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--surface);
-}
-
-.lib-empty {
-  grid-column: 1 / -1;
-  padding: var(--gap-lg) 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-xs);
-}
-
-.history-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.history-item-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-sm);
-}
-
-.history-time {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.history-count {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.history-names {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--fg);
-  word-break: break-word;
-}
-
-.history-empty {
-  margin: var(--gap-lg) 0 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  padding: var(--gap-lg);
-  background: var(--scrim);
-}
-
-.modal-panel {
-  width: min(920px, 100%);
-  max-height: 88vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--gap-md) var(--gap-lg);
-  border-bottom: 1px solid var(--border);
-}
-
-.compare-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: auto;
-  background: var(--border);
-}
-
-.compare-cell {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-}
-
-.compare-cell figcaption {
-  padding: 10px var(--gap-lg);
-  border-bottom: 1px solid var(--border-soft);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.compare-stage {
-  min-height: 320px;
-  display: grid;
-  place-items: center;
-  padding: var(--gap-lg);
-  background: var(--bg);
-}
-
-.compare-stage img {
-  max-width: 100%;
-  max-height: 420px;
-  object-fit: contain;
-}
-
-.modal-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-md);
-  padding: var(--gap-md) var(--gap-lg);
-  border-top: 1px solid var(--border);
-}
-
-.modal-foot .row {
-  display: flex;
-  gap: var(--gap-xs);
-}
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 60;
-  padding: 9px 16px;
-  border-radius: var(--radius);
-  background: var(--fg);
-  color: var(--surface);
-  font-size: 13px;
-  box-shadow: var(--shadow);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 12px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-@media (max-width: 860px) {
-  .white-bg-content {
-    overflow: hidden;
-  }
-
-  .white-bg-workbench {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    align-content: stretch;
-    align-self: stretch;
-  }
-
-  .queue-list {
-    flex: 1;
-    overflow-y: auto;
-  }
-
-  .compare-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .queue-head,
-  .action-bar {
-    flex-wrap: wrap;
-  }
-
-  .action-btns {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .lib-bar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
+.right_box{height: 100%;width: 100%;border-left: 1px #f2f2f2 solid;}
+.card_style{margin:0px;font-size: 12px;text-align: center;}
+.justify_content{text-align: center;display: flex;align-items: center;/* 垂直居中 */justify-content: center;  /* 水平也居中，不需要可删 */}
 </style>

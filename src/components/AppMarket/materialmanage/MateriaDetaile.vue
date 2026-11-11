@@ -375,7 +375,7 @@ export default defineComponent({
               PAGEDATA.type = 'image'
               console.log(material_info)
             }else if(code === 40004){// 素材不存在 code === 40004
-              tool.Fun_.message('info','素材不存在,请检查素材是否已删除。')
+              // tool.Fun_.message('info','素材不存在,请检查素材是否已删除。')
               PAGEDATA.type = 'No_exist'
             }
 
@@ -460,7 +460,7 @@ export default defineComponent({
           }).catch((error)=>{
 
             if (error.message === '1'){
-              tool.Fun_.message('error', '素材不存在,请检查素材是否已删除。');
+              // tool.Fun_.message('error', '素材不存在,请检查素材是否已删除。');
             }else if(error.message === '2'){
               // tool.Fun_.message('info','视频审核未通过或状态无效')
             }else{
