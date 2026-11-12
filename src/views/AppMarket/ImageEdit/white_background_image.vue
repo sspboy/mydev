@@ -35,7 +35,7 @@
 
             <!--列表-->
             <a-list
-              :grid="{ gutter:[0,10], column:6 }"
+              :grid="{ gutter:[0,10], column:4 }"
               size="default"
               :data-source="data"
             >
@@ -50,6 +50,14 @@
                       <div class="w-22 ml-4 rounded-md bg-blue-100">
                         {{ item.name }}
                       </div>
+
+                      <div class="bg-blue-100 ml-4 text-left">
+                        <p class="m-0">文件名称{{ item.name }}伟大大苏打的</p>
+                        <p class="m-0">状态{{ item.name }}</p>
+                        <p class="m-0">预览对比{{ item.name }}</p>
+
+                      </div>
+
                     </div>
                   </a-card>
 
@@ -119,7 +127,6 @@ import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
 
 export default {
-  name: 'Size_optimization',
   components: {
     InboxOutlined,
     menu_left,
