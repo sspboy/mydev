@@ -21,6 +21,7 @@
 
         <div class="video-workbench" :class="{ 'is-rendering': phase === 'rendering' }">
           <main class="workspace">
+            
             <aside class="panel params" aria-labelledby="paramsTitle">
               <div class="panel-head">
                 <div>

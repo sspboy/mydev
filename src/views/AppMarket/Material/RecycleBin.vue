@@ -21,13 +21,7 @@
                 <!--head 导航组件  结束-->
                 
                 <!-- 筛选条件 开始 -->
-                <div :style="{
-                    width: '100%',
-                    height:'42px',
-                    backgroundColor:'#f2f2f2',
-                    borderRadius:'4px',
-                    overflow:'hidden',
-                }">
+                <div class="select_box">
                     <a-row>
                         
                         <a-col :span="24" style="padding:6px 6px 0 10px;">
@@ -400,5 +394,5 @@ export default {
 }
 .floating-badge {background-color: black;color: #fff;height: 20px;position: absolute;z-index: 100;border-radius: 4px;padding: 0 4px;font-size: 12px;opacity: 0.5}
 .floating-badge-video {background-color:blue;color: #fff;height: 20px;position: absolute;z-index: 100;border-radius: 4px;padding: 0 4px;font-size: 12px;opacity: 0.5}
-
+.select_box{height:42px;background:#f2f2f2;border-radius:4px;overflow:hidden;margin:10px}
 </style>

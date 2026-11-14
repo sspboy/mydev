@@ -23,12 +23,19 @@
 
                 <a-button type="dashed">添加素材图片</a-button>
 
+                <div>储存文件夹：</div>
+
                 <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
               </a-space>
           </div>
 
-          <div v-if="data.length===0" class="absolute inset-x-0 top-19 h-14/17 pt-6 pb-6 bg-gray-50 justify_content">
-            <a-list :data-source="data"></a-list>
+          <div v-if="data.length===0" class="absolute inset-x-0 top-19 h-14/17 pt-6 pb-6 bg-gray-50">
+            <!--justify_content-->
+            <div>白底图创建推荐教程：</div>
+            <div>白底图审核规则说明：</div>
+
+            <div>选择图片创建白底图</div>
+
           </div>
 
           <div v-else class="absolute inset-x-0 top-20 h-14/17 pt-5 pb-6 bg-gray-50 overflow-auto">
@@ -53,7 +60,7 @@
 
                       <div class="bg-blue-100 ml-4 text-left">
                         <p class="m-0">文件名称{{ item.name }}伟大大苏打的</p>
-                        <p class="m-0">状态{{ item.name }}</p>
+                        <p class="m-0">任务状态{{ item.name }} 检测状态：通过</p>
                         <p class="m-0">预览对比{{ item.name }}</p>
 
                       </div>

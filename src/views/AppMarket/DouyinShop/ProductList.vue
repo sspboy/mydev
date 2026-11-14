@@ -37,12 +37,7 @@
         <!--head 导航组件  结束-->
 
         <!--条件查询组件 开始 -->        
-          <div :style="{
-            height:'40px',
-            backgroundColor:'#f2f2f2',
-            borderRadius:'4px',
-            overflow:'hidden'
-            }">
+          <div class="select_box">
             <Siftcondition :data="PAGEDATA" @sift_callback="sift_select"/>
           </div>
         <!--条件查询组件 结束 -->
@@ -867,5 +862,6 @@ export default {
 .check_status_5{background-color: #ff0000;}
 .check_status_7{background-color: #66FFFF;}
 .ant-card .ant-card-body {padding: 0px}
+.select_box{height:42px;background:#f2f2f2;border-radius:4px;overflow:hidden;margin:10px}
 
 </style>
