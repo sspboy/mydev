@@ -1,8 +1,14 @@
 <!--
-素材详情组件
-支持查看图片素材详情、视频素材详情
+
+当前组件：：素材详情组件
+
+支持在素材上传试图文件》》》历史记录中》》》查看图片素材详情》》查看视频素材详情；
+
+支持查看图片素材详情、视频素材详情；
+
 -->
 <template>
+
 <!--素材详情 开始-->
   <a-drawer
     v-model:open="props.data.open"
@@ -15,7 +21,6 @@
     placement="right"
     @close="console.log('关闭抽屉')"
   >
-
 
     <!-- 加载状态 -->
     <template v-if="PAGEDATA.type === undefined">

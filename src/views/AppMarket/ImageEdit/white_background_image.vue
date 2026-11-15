@@ -23,13 +23,20 @@
 
                 <a-button type="dashed">添加素材图片</a-button>
 
-                <div>储存文件夹：</div>
+                <div class="text-sm">
+
+                  选择储存文件夹：
+
+                </div>
+
+                <a-button type="primary" @click="console.log('开始处理')">开始处理</a-button>
 
                 <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
+
               </a-space>
           </div>
 
-          <div v-if="data.length===0" class="absolute inset-x-0 top-19 h-14/17 pt-6 pb-6 bg-gray-50">
+          <div v-if="data.length===0" class="absolute inset-x-0 top-19 h-16/17 pt-6 pb-6 bg-gray-50">
             <!--justify_content-->
             <div>白底图创建推荐教程：</div>
             <div>白底图审核规则说明：</div>
@@ -38,34 +45,88 @@
 
           </div>
 
-          <div v-else class="absolute inset-x-0 top-20 h-14/17 pt-5 pb-6 bg-gray-50 overflow-auto">
+          <div v-else class="absolute inset-x-0 top-20 h-16/17 pt-5 pb-6 bg-gray-50 overflow-auto">
 
             <!--列表-->
             <a-list
-              :grid="{ gutter:[0,10], column:4 }"
+              :grid="{ gutter:[0,10], column:5 }"
               size="default"
               :data-source="data"
             >
               <template #renderItem="{ item }">
+
                 <a-list-item style="margin: 0; padding: 0 10px;">
+
                   <a-card size="small" class="card_style" hoverable>
+                    
                     <div class="flex justify-start">
-                      <div class="w-22 h-22 rounded-md bg-blue-100 cursor">
-                        asdas
+
+                      <div class="rounded-md bg-blue-100 cursor w-[80px] flex-shrink-0">
+                        <a-image
+                          style="width: 80px;height: 80px;border-radius: 4px;"
+                          :src="item.url"
+                        />
                       </div>
 
-                      <div class="w-22 ml-4 rounded-md bg-blue-100">
-                        {{ item.name }}
+                      <div class="ml-4 w-[80px] rounded-md bg-blue-100 flex-shrink-0">
+
+                        <!--图片 待处理 loading图标-->
+                        <div class="flex justify-center items-center" v-if="item.status === '0'" style="width: 80px;height: 80px;">
+                          <a-spin />
+                        </div>
+                        
+                        <!--图片 处理成功 可预览-->
+                        <span v-if="item.status === '1'">
+                          <a-image
+                          style="width: 80px;height: 80px;border-radius: 4px;"
+                          :src="item.w_url"
+                        />
+                        </span>
+
+                        <!--图片 处理失败 查看失败原因-->
+                        <span v-if="item.status === '2'">
+
+                        </span>
+
+                        <!--图片 -->
+                        <span v-if="item.status === '3'">处理失败</span>
+
                       </div>
 
-                      <div class="bg-blue-100 ml-4 text-left">
-                        <p class="m-0">文件名称{{ item.name }}伟大大苏打的</p>
-                        <p class="m-0">任务状态{{ item.name }} 检测状态：通过</p>
-                        <p class="m-0">预览对比{{ item.name }}</p>
+                      <div class="ml-4 flex-1 text-left min-w-0">
+
+                        <div class="mt-1 pb-2 text-nowrap eading-loose text-base text-gray-700 truncate">
+
+                          {{ item.name }}
+
+                        </div>
+
+                        <div class="grid mt-2 grid-cols-2">
+                          
+                          <div class="text-nowrap text-base truncate">
+                            
+                            任务状态: {{ item.status }}
+
+                          </div>
+
+                          <div class="text-nowrap text-base truncate">
+
+                            检测状态：通过
+
+                          </div>
+
+                        </div>
+
+                        <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
+
+                          平台白底图检测返回结果
+
+                        </p>
 
                       </div>
 
                     </div>
+
                   </a-card>
 
                 </a-list-item>
@@ -74,9 +135,8 @@
           </div>
 
 
-          <div class="absolute pt-4 pl-4 inset-x-0 bottom-0 h-2/17" >
+          <div class="absolute pt-5 pl-4 inset-x-0 bottom-0 h-36 bg-white" >
             <a-space>
-              <a-button type="dashed" @click="console.log('开始处理')">开始处理</a-button>
               <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
             </a-space>
           </div>
@@ -173,18 +233,18 @@ export default {
 
     const data = ref([
       {
-        name: 'Title 1',// 图片名称
-        url:'',// 图片链接
-        task_id:'',// 任务id
-        status:'0',// 任务状态0=处理中1=处理程2=处理失败
-        w_url:undefined // 白底图地址
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'123',// 任务id
+        status:'0',// 任务状态0=处理中1=处理成功2=处理失败
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
         name: 'Title 1',// 图片名称
-        url:'',// 图片链接
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'',// 任务id
-        status:'1',// 任务状态0=处理中1=处理程2=处理失败
-        w_url:undefined // 白底图地址
+        status:'1',// 任务状态0=处理中1=处理成功2=处理失败
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
         name: 'Title 1',// 图片名称
@@ -304,17 +364,23 @@ export default {
       },
       {
         title: 'Title 2',
-      },
-      {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
+      }
       
     ]);
+
     const FUN = reactive({
-      
+
+      // 选择本地图片
+
+      // 选择素材图片
+
+      // 选择存储文件夹 >> 
+
+      // 开始处理
+
+      // 查看历史记录
+
+      // 清除表内容
       clearlist:()=>{
         console.log(data)
         data.value = []
@@ -322,7 +388,9 @@ export default {
 
     })
 
+    // 调用白底图处理接口
 
+    // 返回结果写入日志列表
     
 
     return {
