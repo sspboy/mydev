@@ -9,139 +9,144 @@
       <menu_left :menudata="PAGEDATA.menudata" /> <!--局部组件-->
       <!--左侧 菜单组件  结束-->
 
-      <a-layout-content class="content_border">
+      <a-layout-content class="content_border flex flex-col h-screen overflow-hidden">
 
         <!--head 导航组件  开始-->
         <menu_head />
         <!--head 导航组件  结束-->
 
-        <div class="relative h-full w-full">
 
-          <div class="absolute inset-x-0 p-4 top-0 h-1/17 pb-6">
-              <a-space>
-                <a-button type="dashed">添加本地图片</a-button>
 
-                <a-button type="dashed">添加素材图片</a-button>
 
-                <div class="text-sm">
+        <div  class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
+            <a-space>
+              <a-button type="dashed">添加本地图片</a-button>
 
-                  选择储存文件夹：
+              <a-button type="dashed">添加素材图片</a-button>
 
-                </div>
+              <div class="text-sm">
 
-                <a-button type="primary" @click="console.log('开始处理')">开始处理</a-button>
+                选择储存文件夹：
 
-                <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
+              </div>
 
-              </a-space>
-          </div>
+              <a-button type="primary" @click="console.log('开始处理')">开始处理</a-button>
 
-          <div v-if="data.length===0" class="absolute inset-x-0 top-19 h-16/17 pt-6 pb-6 bg-gray-50">
-            <!--justify_content-->
-            <div>白底图创建推荐教程：</div>
-            <div>白底图审核规则说明：</div>
+              <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
 
-            <div>选择图片创建白底图</div>
+            </a-space>
+        </div>
 
-          </div>
 
-          <div v-else class="absolute inset-x-0 top-20 h-16/17 pt-5 pb-6 bg-gray-50 overflow-auto">
 
-            <!--列表-->
-            <a-list
-              :grid="{ gutter:[0,10], column:5 }"
-              size="default"
-              :data-source="data"
-            >
-              <template #renderItem="{ item }">
+        <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4">
+          <!--justify_content-->
+          <div>白底图创建推荐教程：</div>
+          <div>白底图审核规则说明：</div>
 
-                <a-list-item style="margin: 0; padding: 0 10px;">
+          <div>选择图片创建白底图</div>
 
-                  <a-card size="small" class="card_style" hoverable>
-                    
-                    <div class="flex justify-start">
+        </div>
 
-                      <div class="rounded-md bg-blue-100 cursor w-[80px] flex-shrink-0">
+
+
+        <div v-else class="flex-1 overflow-y-auto bg-gray-50 p-4">
+
+          <!--列表-->
+          <a-list
+            :grid="{ gutter:[0,10], column:4 }"
+            size="default"
+            :data-source="data"
+          >
+            <template #renderItem="{ item }">
+
+              <a-list-item style="margin: 0; padding: 0 10px;">
+
+                <a-card size="small" class="card_style" hoverable>
+                  
+                  <div class="flex justify-start">
+
+                    <div class="rounded-md bg-blue-100 cursor w-[80px] flex-shrink-0">
+                      <a-image
+                        style="width: 80px;height: 80px;border-radius: 4px;"
+                        :src="item.url"
+                      />
+                    </div>
+
+                    <div class="ml-4 w-[80px] rounded-md bg-blue-100 flex-shrink-0">
+
+                      <!--图片 待处理 loading图标-->
+                      <div class="flex justify-center items-center" v-if="item.status === '0'" style="width: 80px;height: 80px;">
+                        <a-spin />
+                      </div>
+                      
+                      <!--图片 处理成功 可预览-->
+                      <span v-if="item.status === '1'">
                         <a-image
-                          style="width: 80px;height: 80px;border-radius: 4px;"
-                          :src="item.url"
-                        />
-                      </div>
+                        style="width: 80px;height: 80px;border-radius: 4px;"
+                        :src="item.w_url"
+                      />
+                      </span>
 
-                      <div class="ml-4 w-[80px] rounded-md bg-blue-100 flex-shrink-0">
+                      <!--图片 处理失败 查看失败原因-->
+                      <span v-if="item.status === '2'">
 
-                        <!--图片 待处理 loading图标-->
-                        <div class="flex justify-center items-center" v-if="item.status === '0'" style="width: 80px;height: 80px;">
-                          <a-spin />
-                        </div>
-                        
-                        <!--图片 处理成功 可预览-->
-                        <span v-if="item.status === '1'">
-                          <a-image
-                          style="width: 80px;height: 80px;border-radius: 4px;"
-                          :src="item.w_url"
-                        />
-                        </span>
+                      </span>
 
-                        <!--图片 处理失败 查看失败原因-->
-                        <span v-if="item.status === '2'">
-
-                        </span>
-
-                        <!--图片 -->
-                        <span v-if="item.status === '3'">处理失败</span>
-
-                      </div>
-
-                      <div class="ml-4 flex-1 text-left min-w-0">
-
-                        <div class="mt-1 pb-2 text-nowrap eading-loose text-base text-gray-700 truncate">
-
-                          {{ item.name }}
-
-                        </div>
-
-                        <div class="grid mt-2 grid-cols-2">
-                          
-                          <div class="text-nowrap text-base truncate">
-                            
-                            任务状态: {{ item.status }}
-
-                          </div>
-
-                          <div class="text-nowrap text-base truncate">
-
-                            检测状态：通过
-
-                          </div>
-
-                        </div>
-
-                        <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
-
-                          平台白底图检测返回结果
-
-                        </p>
-
-                      </div>
+                      <!--图片 -->
+                      <span v-if="item.status === '3'">处理失败</span>
 
                     </div>
 
-                  </a-card>
+                    <div class="ml-4 flex-1 text-left min-w-0">
 
-                </a-list-item>
-              </template>
-            </a-list>
-          </div>
+                      <div class="mt-1 pb-2 text-nowrap eading-loose text-base text-gray-700 truncate">
 
+                        {{ item.name }}
 
-          <div class="absolute pt-5 pl-4 inset-x-0 bottom-0 h-36 bg-white" >
-            <a-space>
-              <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
-            </a-space>
-          </div>
+                      </div>
 
+                      <div class="grid mt-2 grid-cols-2">
+                        
+                        <div class="text-nowrap text-base truncate">
+                          
+                          任务状态: {{ item.status }}
+
+                        </div>
+
+                        <div class="text-nowrap text-base truncate">
+
+                          检测状态：通过
+
+                        </div>
+
+                      </div>
+
+                      <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
+
+                        平台白底图检测返回结果
+
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </a-card>
+
+              </a-list-item>
+            </template>
+          </a-list>
         </div>
+
+
+
+        <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
+          <a-space>
+            <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
+          </a-space>
+        </div>
+
 
       </a-layout-content>
 
@@ -255,15 +260,23 @@ export default {
 
       },
       {
+                name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+
         title: 'Title 4',
       },
       {
+                name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+
         title: 'Title 5',
       },
       {
+                name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+
         title: 'Title 6',
       },
             {
+                      name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+
         title: 'Title 1',
       },
       {
