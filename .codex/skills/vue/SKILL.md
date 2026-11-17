@@ -16,7 +16,7 @@ description: 新建视图文件
 
 ---
 
-## 1、创建视图
+## 创建视图
 
 当 <command> 为 '新建视图' 时：
 
@@ -48,11 +48,29 @@ description: 新建视图文件
 
 ## 写入布局
 当 <command> 为 '添加布局' 时：
-- 读取 --name <文件名称> --type <布局类型>
-- 布局类型'上中下'、'左中右'、'左中'、'左右'
+- 读取 --name <文件路径&文件名称> --type <布局类型>
+- `<布局类型>` 可选范围：'上中下'、'左+上中下', '左中右'、'左右', 不在这个范围内容的值不执行；
+
+- 根据 --type 执行对应的命令：
+
+- 上中下：生成纵向三栏布局，参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+```vue
+   <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white"></div>
+   <div class="flex-1 overflow-y-auto bg-gray-50 p-4"></div>
+   <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" ></div>
+
+- 左+上中下：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+
+- 左中右：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+
+- 左中：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+
+- 左右：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+
+
 
 ## 右侧画布
-当 <command> 为 '画布' 时：
+当 <command> 为 '右侧画布' 时：
 
 ## 查询片段
 当 <command> 为 '查询条件' 时：

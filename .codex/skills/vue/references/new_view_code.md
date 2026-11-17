@@ -9,7 +9,7 @@
       <menu_left :menudata="PAGEDATA.menudata" /> <!--局部组件-->
       <!--左侧 菜单组件  结束-->
 
-      <a-layout-content class="content_border">
+      <a-layout-content class="content_border flex flex-col h-screen overflow-hidden">
 
 
         <!--head 导航组件  开始-->
