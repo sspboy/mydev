@@ -15,11 +15,33 @@
         <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
         <!--左侧 菜单组件  结束-->
 
-        <a-layout-content class="content_border" >
-                <!--head 导航组件  开始-->
-        <menu_head />
-        <!--head 导航组件  结束-->
-          <h1>低价检测</h1>
+        <a-layout-content class="content_border flex flex-col overflow-hidden">
+            <!--head 导航组件  开始-->
+            <menu_head />
+            <!--head 导航组件  结束-->
+
+
+            <div class="flex-1 flex overflow-hidden bg-gray-50">
+                <!-- 左侧固定宽度区域 -->
+                <div class="w-[300px] flex-shrink-0 overflow-y-auto bg-white border-r border-gray-200 p-4">
+                    左侧菜单/导航
+                </div>
+
+                <!-- 中间自适应区域 -->
+                <div class="flex-1 overflow-y-auto p-4">
+                    中间主要内容
+
+                </div>
+
+                <!-- 右侧固定宽度区域 -->
+                <div class="w-[300px] flex-shrink-0 overflow-y-auto bg-white border-l border-gray-200 p-4">
+                    右侧详情/辅助信息
+                </div>
+
+
+            </div>
+
+
 
         </a-layout-content>
 

@@ -48,25 +48,66 @@ description: 新建视图文件
 
 ## 写入布局
 当 <command> 为 '添加布局' 时：
-- 读取 --name <文件路径&文件名称> --type <布局类型>
+- 读取 --name <文件路径> --type <布局类型>
 - `<布局类型>` 可选范围：'上中下'、'左+上中下', '左中右'、'左右', 不在这个范围内容的值不执行；
 
 - 根据 --type 执行对应的命令：
 
-- 上中下：生成纵向三栏布局，参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+- 上中下：生成纵向三栏布局，参考代码片段写入`<文件路径>`vue文件的a-layout-content标签中；
 ```vue
    <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white"></div>
    <div class="flex-1 overflow-y-auto bg-gray-50 p-4"></div>
-   <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" ></div>
+   <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]"></div>
 
 - 左+上中下：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+```vue
+   <div class="absolute inset-y-0 left-0" style="width: 300px;"></div>
+   <div class="absolute inset-y-0 right-0" style="width: calc(100% - 300px);">
+      <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white"></div>
+      <div class="flex-1 overflow-y-auto bg-gray-50 p-4"></div>
+      <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]"></div>
+   </div>
 
 - 左中右：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+```vue
+    <div class="flex-1 flex overflow-hidden bg-gray-50">
+      <!-- 左侧固定宽度区域 -->
+      <div class="w-[250px] flex-shrink-0 overflow-y-auto bg-white border-r border-gray-200 p-4">
+        左侧菜单/导航
+      </div>
 
-- 左中：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+      <!-- 中间自适应区域 -->
+      <div class="flex-1 overflow-y-auto p-4">
+        中间主要内容
+      </div>
+
+      <!-- 右侧固定宽度区域 -->
+      <div class="w-[300px] flex-shrink-0 overflow-y-auto bg-white border-l border-gray-200 p-4">
+        右侧详情/辅助信息
+      </div>
+
+    </div>
 
 - 左右：参考代码片段写入`<文件路径&文件名称>`vue文件的a-layout-content标签中；
+```vue
+    <div class="flex-1 flex overflow-hidden bg-gray-50">
+      
+      <!-- 左侧固定宽度区域 -->
+      <div class="w-[250px] flex-shrink-0 overflow-y-auto bg-white border-r border-gray-200 p-4">
+        左侧菜单/导航
+      </div>
 
+      <!-- 右侧自适应区域 -->
+      <div class="flex-1 overflow-y-auto p-4">
+        右侧主要内容
+      </div>
+
+    </div>
+
+    <!-- 底部区域 (可选) -->
+    <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]">
+      底部 Footer
+    </div>
 
 
 ## 右侧画布
