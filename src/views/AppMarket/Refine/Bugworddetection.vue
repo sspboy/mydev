@@ -42,6 +42,17 @@
             
 
         </a-layout-content>
+        
+        <a-button type="" @click="PAGEDATA.changelogo">查看右侧画布</a-button>
+
+        <!--右侧容器 画布 开始-->
+        <a-layout-sider
+          :width="PAGEDATA.collopenwidth"
+          :collapsed-width="PAGEDATA.collclosdwidth"
+          v-model:collapsed="PAGEDATA.collapsed"
+          :trigger="null" collapsible>
+        </a-layout-sider>
+        <!--右侧容器 画布 结束-->
 
       </a-layout>
   </a-layout>
@@ -85,6 +96,10 @@ setup(props,ctx) {
                 'key':'101',
                 'openKeys':'Refine',
                 },
+            collapsed:true,       // 右侧日志容器
+            collopenwidth:500,    // 右侧日志容器展开时候的宽度
+            collclosdwidth:0,     // 右侧日志容器收起时候的宽度
+            collbutton:10,        // 底部按钮距离
             loading:true,         // 列表load状态
             justify:'center',     // 列表内容对齐：loading加载居中设定
             align:'center',       // 列表内容对齐：loading加载居中设定
@@ -93,7 +108,15 @@ setup(props,ctx) {
             total_number:0,     // 内容总数
             List_conditions:ref({
                 page:1
-            })
+            }),
+            // 开启抽屉查看历史记录
+            changelogo:()=>{
+              if(PAGEDATA.collapsed){ // 开启
+                PAGEDATA.collapsed = !PAGEDATA.collapsed;
+              }else{// 关闭状态
+                PAGEDATA.collapsed = !PAGEDATA.collapsed;
+              }
+            },
     })
 
        return{

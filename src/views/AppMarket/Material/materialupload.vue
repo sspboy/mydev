@@ -333,6 +333,8 @@
             </a-affix>
 
           </div>
+
+
         </a-layout-sider>
         <!--右侧容器 显示 上传素材日志 结束-->
 
@@ -401,10 +403,11 @@ export default {
         loading:true,         // 列表load状态
         justify:'center',     // 列表内容对齐：loading加载居中设定
         align:'center',       // 列表内容对齐：loading加载居中设定
-        collapsed:true,      // 右侧日志容器
-        collopenwidth:500,        // 右侧日志容器展开时候的宽度
-        collclosdwidth:0,// 右侧日志容器收起时候的宽度
-        collbutton:10,// 底部按钮距离
+        
+        collapsed:true,       // 右侧日志容器
+        collopenwidth:500,    // 右侧日志容器展开时候的宽度
+        collclosdwidth:0,     // 右侧日志容器收起时候的宽度
+        collbutton:10,        // 底部按钮距离
         
         // 上传记录抽屉状态
         open:false,
@@ -877,7 +880,6 @@ export default {
             MaterialUploadRecord.listdata = [];// 清空日志记录
             MaterialUploadRecord.page = 1;
           }, 100);
-
         }
       },
 
