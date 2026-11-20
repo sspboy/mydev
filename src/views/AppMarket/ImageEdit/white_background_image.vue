@@ -20,35 +20,51 @@
 
         <div  class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
             <a-space>
+
+              <div class="text-sm">
+
+                <a-cascader
+                  v-model:value="OSSUPLOAD.folderId"
+                  :options="netImageFolderOptions"
+                  :load-data="OSSUPLOAD.loadNetImageFolder"
+                  :display-render="OSSUPLOAD.getlable"
+                  placeholder="请选择素材文件夹"
+                  style="width: 100%;"
+                  @change="OSSUPLOAD.changfile"
+                  change-on-select
+                />
+
+              </div>
+
               <a-button type="dashed">添加本地图片</a-button>
 
               <a-button type="dashed">添加素材图片</a-button>
 
-              <div class="text-sm">
 
-                选择储存文件夹：
 
-              </div>
 
-              <a-button type="primary" @click="console.log('开始处理')">开始处理</a-button>
-
-              <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
 
             </a-space>
         </div>
 
 
 
-        <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4">
+        <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4 justify_content">
+          
           <!--justify_content-->
-          <div>白底图创建推荐教程：</div>
-          <div>白底图审核规则说明：</div>
 
-          <div>选择图片创建白底图</div>
+          <div class="w-122 h-22">
+
+            <div class="m-3 text-base">+ 选择处理的本地图片</div>
+
+            <div class="m-3 text-base">+ 选择处理的素材图片</div>
+
+            <div class="m-3 text-base">图片处理后 自动经过平台检测</div>
+
+          </div>
+
 
         </div>
-
-
 
         <div v-else class="flex-1 overflow-y-auto bg-gray-50 p-4">
 
@@ -77,7 +93,7 @@
 
                       <!--图片 待处理 loading图标-->
                       <div class="flex justify-center items-center" v-if="item.status === '0'" style="width: 80px;height: 80px;">
-                        <a-spin />
+                        <a-spin size="small"/>
                       </div>
                       
                       <!--图片 处理成功 可预览-->
@@ -107,21 +123,23 @@
                       </div>
 
                       <div class="grid mt-2 grid-cols-2">
-                        
-                        <div class="text-nowrap text-base truncate">
-                          
-                          任务状态: {{ item.status }}
 
+                        <!---任务处理状态--->
+                        <div class="text-nowrap text-base truncate">
+                          <template v-if="item.status === '0'">处理中ing</template>
+                          <template v-else-if="item.status === '1'">处理成功</template>
+                          <template v-else-if="item.status === '2'">处理失败</template>
                         </div>
 
+                        <!---图片检测状态--->
                         <div class="text-nowrap text-base truncate">
-
-                          检测状态：通过
-
+                          <template v-if="item.detection === '0'">待检测ing</template>
+                          <template v-else-if="item.status === '1'">检测通过</template>
+                          <template v-else-if="item.status === '2'">检测驳回</template>
                         </div>
 
                       </div>
-
+                      <!--图片检测失败的-原因说明-->
                       <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
 
                         平台白底图检测返回结果
@@ -139,14 +157,17 @@
           </a-list>
         </div>
 
-
-
         <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
           <a-space>
-            <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
+
+              <a-button type="primary" @click="console.log('开始处理')">开始处理</a-button>
+
+              <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
+
+              <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
+
           </a-space>
         </div>
-
 
       </a-layout-content>
 
@@ -212,7 +233,8 @@ export default {
   setup(props, ctx) {
 
     const store = useStore();// 共享数据
-
+    const tool = new TOOL.TOOL()// 工具方法
+    const API = new utils.A_Patch()// 请求接口地址合集
     const PAGEDATA = reactive({
       title: '白底图',
       menudata: {
@@ -242,13 +264,15 @@ export default {
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
         status:'0',// 任务状态0=处理中1=处理成功2=处理失败
+        detection:'0', // 检测状态0=待检测-1=检测中-2=检测完毕
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
-        name: 'Title 1',// 图片名称
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'',// 任务id
+        task_id:'123',// 任务id
         status:'1',// 任务状态0=处理中1=处理成功2=处理失败
+        detection:'0', // 检测状态
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
@@ -256,6 +280,7 @@ export default {
         url:'',// 图片链接
         task_id:'',// 任务id
         status:'2',// 任务状态0=处理中1=处理程2=处理失败
+        detection:'0', // 检测状态
         w_url:undefined // 白底图地址
 
       },
@@ -381,6 +406,99 @@ export default {
       
     ]);
 
+
+
+
+
+    // 选择素材文件夹方式
+    const OSSUPLOAD = reactive({
+
+      // 选择上传的素材文件夹id
+      folderId: ['0'], // 默认选择根目录
+
+
+      // 异步加载联级选择器子文件夹
+      loadNetImageFolder:(selectedOptions) => {
+        
+         const targetOption = selectedOptions[selectedOptions.length - 1];
+
+         targetOption.loading = true;
+         
+         const folderId = targetOption.value;
+         
+         console.log(folderId)
+
+         tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
+
+            "folder_id": folderId,
+            "page_num": 1,
+            "page_size": 100
+
+         }).then((res) => {
+            
+            const child_folder_list = res.data.data.folder_info.child_folder;
+            
+            if (child_folder_list.length > 0) {
+
+                targetOption.children = child_folder_list.map(obj => ({
+                    value: String(obj.folder_id),
+                    label: obj.folder_name,
+                    isLeaf: false,
+                }));
+
+                Promise.all(targetOption.children).then(() => {
+                    targetOption.loading = false;
+                    netImageFolderOptions.value = [...netImageFolderOptions.value];
+                });
+
+            } else {
+                  targetOption.isLeaf = true;
+                  targetOption.loading = false;
+                  netImageFolderOptions.value = [...netImageFolderOptions.value];
+            }
+         });
+      },
+
+      // 文件夹-选择器-change事件
+      changfile:()=>{
+
+        // console.log('选择的文件夹id', OSSUPLOAD.folderId);
+
+        if(OSSUPLOAD.folderId === undefined){ // 文件夹为空
+          OSSUPLOAD.uploaddragger_stats = true; // 禁用上传拖拽
+        }else if(OSSUPLOAD.folderId.length > 0){// 文件夹不为空
+          OSSUPLOAD.uploaddragger_stats = false; // 启用上传拖拽
+        }
+      },
+      // 获取选择labels
+      getlable:(lable)=>{
+        OSSUPLOAD.file_name = lable.labels.join('/')
+        return lable.labels.join('/')
+      },
+
+      // 将 treeData 转换为 Cascader 选项
+      convertTreeToCascader:(nodes) => {
+         if (!nodes || nodes.length === 0) return [];
+         return nodes.map(node => ({
+            value: String(node.key),
+            label: node.title,
+            isLeaf: node.isLeaf,
+            children: node.children ? convertTreeToCascader(node.children) : undefined
+         }));
+      },
+
+
+    })
+
+    // 联级选择器文件夹选项-初始默认值
+    const netImageFolderOptions = ref([{
+      value: '0',
+      label: '素材库',
+      isLeaf: false,
+      children: OSSUPLOAD.convertTreeToCascader([])
+    }]);
+    // 联级选择器文件夹选项
+
     const FUN = reactive({
 
       // 选择本地图片
@@ -410,7 +528,9 @@ export default {
       PAGEDATA,
       store,
       data,
-      FUN
+      FUN,
+      OSSUPLOAD,
+      netImageFolderOptions
     };
   }
 }
