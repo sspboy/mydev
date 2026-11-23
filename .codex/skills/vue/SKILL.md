@@ -143,6 +143,8 @@ description: 新建视图文件
 当 <command> 为 '查询条件' 时：
 
 1、表单form代码片段
+  - 当用户需要表格、列表时，请读取并参考 `references/form-template.vue` 的内容。
+  - 根据用户的具体字段需求，修改模板中的 `columns` 和 `dataSource`。
 2、表单fromdata代码片段
 3、提交、取消、清除数据方法绑定
 4、添加位置固定为顶部布局的容器中

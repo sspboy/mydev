@@ -237,7 +237,7 @@ export default defineComponent({
             // 图片组件获取地址后添加到页面容器：：：回调方法
             Add_Callback:(data)=>{
                 var type = PAGEDATA.setimg_name;        // 添加类型
-                if(type == 'long_img_List'){      // 判断回调type：：：3:4长图添加
+                if(type == 'long_img_List'){            // 判断回调type：：：3:4长图添加
                     Longimg_Fun.add(data)               // 添加长图方法
                 }else if(type == 'white_img'){          // 判断回调type：：：白底图添加
                     whiteimg_Fun.add(data)              // 添加白底图方法

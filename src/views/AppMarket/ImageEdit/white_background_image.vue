@@ -1,4 +1,16 @@
 <template>
+
+<!--调用组件 开始-->
+
+<!--选择素材图片组件-->
+<selectimg 
+  v-if="PAGEDATA.selectimg_open" 
+  v-on:add_img_callback="PAGEDATA.Add_Callback" 
+  :data="PAGEDATA"
+/>
+
+<!--调用组件 结束-->
+
 <!--内容部分 菜单 右侧列表 开始-->
 <a-layout style="height: 100vh;width: 100vw;">
 
@@ -14,9 +26,6 @@
         <!--head 导航组件  开始-->
         <menu_head />
         <!--head 导航组件  结束-->
-
-
-
 
         <div  class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
             <a-space>
@@ -38,7 +47,7 @@
 
               <a-button type="dashed">添加本地图片</a-button>
 
-              <a-button type="dashed">添加素材图片</a-button>
+              <a-button type="dashed" @click="PAGEDATA.changimgopen">添加素材图片</a-button>
 
 
 
@@ -49,17 +58,48 @@
 
 
 
-        <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4 justify_content">
+        <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4 flex justify-center">
           
           <!--justify_content-->
 
-          <div class="w-122 h-22">
+          <div class="w-122 h-22 mt-90 text-center">
+            
+            
+            <!--显示图标-->
+            <div class="m-3 text-base mb-10">
+              <img src="/public/w_1.png" />
+            </div>
 
-            <div class="m-3 text-base">+ 选择处理的本地图片</div>
+            <div class="m-3 text-base mb-5">
+              选择需要处理的图片素材 支持批量处理 平台自动检测
+            </div>
 
-            <div class="m-3 text-base">+ 选择处理的素材图片</div>
 
-            <div class="m-3 text-base">图片处理后 自动经过平台检测</div>
+            <!--选择本地图片 处理白底图-->
+            <div class="m-3 text-base">
+              <a-space>
+                <a-upload
+                  v-model:file-list="FUN.fileList"
+                  name="file"
+                  action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                  @change="FUN.handleChange"
+                >
+                  <a-button>
+                    <PlusOutlined />
+                    本地图片
+                  </a-button>
+                </a-upload>
+
+
+                <!--选择素材图片 处理白底图-->
+                <a-button @click="PAGEDATA.changimgopen">
+                  <PlusOutlined />
+                  素材图片
+                </a-button>
+
+
+              </a-space>
+            </div>
 
           </div>
 
@@ -208,7 +248,7 @@
 <script>
 import { computed, defineAsyncComponent, markRaw, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
-import { InboxOutlined } from '@ant-design/icons-vue';
+import { InboxOutlined,PlusOutlined } from '@ant-design/icons-vue';
 // 网络请求工具引用
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -222,6 +262,7 @@ import nav_pagination from "@/components/nav_pagination.vue";
 export default {
   components: {
     InboxOutlined,
+    PlusOutlined,
     menu_left,
     menu_head,
     nav_pagination,
@@ -255,6 +296,31 @@ export default {
           PAGEDATA.collapsed = !PAGEDATA.collapsed;
         }
       },
+      // 选择素材
+      selectimg_open:false,           // 选择图片插件开启状态；
+      setimg_name:'',                 // 添加图片的对象['PicList','long_img_List','white_img','video','des']
+      // 图片组件获取地址后添加到页面容器：：：回调方法
+      Add_Callback:(data)=>{
+          var type = PAGEDATA.setimg_name;        // 添加类型
+          if(type == 'long_img_List'){            // 判断回调type：：：3:4长图添加
+              Longimg_Fun.add(data)               // 添加长图方法
+          }else if(type == 'white_img'){          // 判断回调type：：：白底图添加
+              whiteimg_Fun.add(data)              // 添加白底图方法
+          }else if(type == 'video_info'){
+              video_Fun.add(data)                 // 添加视频方法
+          }else if(type == 'des'){                // 添加描述详情
+              DES.add_img(data)
+          }else if(type == 'spec_img'){           // 添加规格图片
+              SPECS.add_img(data)
+          }else if(type == 'tag_img'){            // 添加吊牌水洗标
+              CATE.add_img(data)
+          }
+      },
+      // 选择素材按钮方法
+      changimgopen:()=>{
+        PAGEDATA.selectimg_open = !PAGEDATA.selectimg_open;
+        console.log(PAGEDATA.selectimg_open)
+      }
     });
 
 
@@ -502,7 +568,11 @@ export default {
     const FUN = reactive({
 
       // 选择本地图片
-
+      fileList:ref([]),
+      // 
+      handleChange:()=>{
+        console.log('选择本地图片')
+      },
       // 选择素材图片
 
       // 选择存储文件夹 >> 
