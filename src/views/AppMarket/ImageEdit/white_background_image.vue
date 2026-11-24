@@ -5,7 +5,7 @@
 <!--选择素材图片组件-->
 <selectimg 
   v-if="PAGEDATA.selectimg_open" 
-  v-on:add_img_callback="PAGEDATA.Add_Callback" 
+  v-on:add_img_callback="FUN.Add_Callback" 
   :data="PAGEDATA"
 />
 
@@ -28,30 +28,41 @@
         <!--head 导航组件  结束-->
 
         <div  class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
+          
             <a-space>
 
-              <div class="text-sm">
-
+              <div class="text-sm w-122">
                 <a-cascader
                   v-model:value="OSSUPLOAD.folderId"
                   :options="netImageFolderOptions"
                   :load-data="OSSUPLOAD.loadNetImageFolder"
                   :display-render="OSSUPLOAD.getlable"
-                  placeholder="请选择素材文件夹"
+                  placeholder="选择存储白底图的素材文件夹"
                   style="width: 100%;"
                   @change="OSSUPLOAD.changfile"
                   change-on-select
                 />
-
               </div>
 
-              <a-button type="dashed">添加本地图片</a-button>
+                <a-upload
+                  v-model:file-list="FUN.fileList"
+                  name="file"
+                  @change="FUN.handleChange"
+                  :action="API.AppSrtoreAPI.oss.UploadImage"
+                  :showUploadList="false"
+                  :maxCount="10"
+                  :before-upload="FUN.beforeUpload"
+                  :multiple="true"
+                >
+                  <a-button type="dashed">
+                    <PlusOutlined />
+                    本地图片
+                  </a-button>
+                </a-upload>
 
-              <a-button type="dashed" @click="PAGEDATA.changimgopen">添加素材图片</a-button>
+              <a-button type="dashed" @click="FUN.changimgopen"><PlusOutlined /> 素材图片</a-button>
 
-
-
-
+              <a-button type="primary" @click="FUN.pushAddwhitepic">开始处理</a-button>
 
             </a-space>
         </div>
@@ -60,45 +71,19 @@
 
         <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4 flex justify-center">
           
-          <!--justify_content-->
+          <!--暂无数据的列表样式-->
 
           <div class="w-122 h-22 mt-90 text-center">
-            
-            
+
             <!--显示图标-->
-            <div class="m-3 text-base mb-10">
+            <div class="m-3 text-base mb-6">
               <img src="/public/w_1.png" />
             </div>
-
             <div class="m-3 text-base mb-5">
-              选择需要处理的图片素材 支持批量处理 平台自动检测
+              暂无图片
             </div>
-
-
-            <!--选择本地图片 处理白底图-->
-            <div class="m-3 text-base">
-              <a-space>
-                <a-upload
-                  v-model:file-list="FUN.fileList"
-                  name="file"
-                  action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                  @change="FUN.handleChange"
-                >
-                  <a-button>
-                    <PlusOutlined />
-                    本地图片
-                  </a-button>
-                </a-upload>
-
-
-                <!--选择素材图片 处理白底图-->
-                <a-button @click="PAGEDATA.changimgopen">
-                  <PlusOutlined />
-                  素材图片
-                </a-button>
-
-
-              </a-space>
+            <div class="m-3 text-base mb-5">
+              添加图片素材 支持批量 自动检测
             </div>
 
           </div>
@@ -106,30 +91,36 @@
 
         </div>
 
-        <div v-else class="flex-1 overflow-y-auto bg-gray-50 p-4">
+        <div v-else class="flex-1 overflow-y-auto bg-gray-50 pt-4">
 
           <!--列表-->
           <a-list
-            :grid="{ gutter:[0,10], column:4 }"
+            :grid="{ gutter:[0,10], column:5 }"
             size="default"
             :data-source="data"
           >
-            <template #renderItem="{ item }">
+            <template #renderItem="{ item,index }">
 
               <a-list-item style="margin: 0; padding: 0 10px;">
 
                 <a-card size="small" class="card_style" hoverable>
                   
-                  <div class="flex justify-start">
+                  <!--处理图片 白底图-->
+                  <div class="flex justify-center pt-2">
 
-                    <div class="rounded-md bg-blue-100 cursor w-[80px] flex-shrink-0">
+
+                    <!--原始图片-->
+                    <div class="rounded-md mr-4 bg-blue-100 cursor w-[80px] flex-shrink-0">
                       <a-image
                         style="width: 80px;height: 80px;border-radius: 4px;"
                         :src="item.url"
+                        fallback="/src/assets/image_defule.png" 
                       />
                     </div>
 
-                    <div class="ml-4 w-[80px] rounded-md bg-blue-100 flex-shrink-0">
+
+                    <!--处理好的白底图片-->
+                    <div class="ml-4 w-[80px] ml-4 rounded-md bg-blue-100 flex-shrink-0">
 
                       <!--图片 待处理 loading图标-->
                       <div class="flex justify-center items-center" v-if="item.status === '0'" style="width: 80px;height: 80px;">
@@ -139,9 +130,9 @@
                       <!--图片 处理成功 可预览-->
                       <span v-if="item.status === '1'">
                         <a-image
-                        style="width: 80px;height: 80px;border-radius: 4px;"
-                        :src="item.w_url"
-                      />
+                          style="width: 80px;height: 80px;border-radius: 4px;"
+                          :src="item.w_url"
+                        />
                       </span>
 
                       <!--图片 处理失败 查看失败原因-->
@@ -154,41 +145,51 @@
 
                     </div>
 
-                    <div class="ml-4 flex-1 text-left min-w-0">
+                  </div>
 
-                      <div class="mt-1 pb-2 text-nowrap eading-loose text-base text-gray-700 truncate">
 
-                        {{ item.name }}
+                  <!--图片名称-->
+                  <div class="mt-1 pt-2 text-nowrap eading-loose text-base text-gray-700 truncate text-left">
 
+                    {{ item.name }}
+
+                  </div>
+
+                  <!--处理状态-->
+                  <div class=" flex-1 text-left min-w-0">
+
+                    <div class="grid mt-2 grid-cols-2">
+
+                      <!---任务处理状态--->
+                      <div class="text-nowrap text-base truncate">
+                        <template v-if="item.status === '0'">处理中ing</template>
+                        <template v-else-if="item.status === '1'">处理成功</template>
+                        <template v-else-if="item.status === '2'">处理失败</template>
                       </div>
 
-                      <div class="grid mt-2 grid-cols-2">
-
-                        <!---任务处理状态--->
-                        <div class="text-nowrap text-base truncate">
-                          <template v-if="item.status === '0'">处理中ing</template>
-                          <template v-else-if="item.status === '1'">处理成功</template>
-                          <template v-else-if="item.status === '2'">处理失败</template>
-                        </div>
-
-                        <!---图片检测状态--->
-                        <div class="text-nowrap text-base truncate">
-                          <template v-if="item.detection === '0'">待检测ing</template>
-                          <template v-else-if="item.status === '1'">检测通过</template>
-                          <template v-else-if="item.status === '2'">检测驳回</template>
-                        </div>
-
+                      <!---图片检测状态--->
+                      <div class="text-nowrap text-base truncate">
+                        <template v-if="item.detection === '0'">待检测ing</template>
+                        <template v-else-if="item.status === '1'">检测通过</template>
+                        <template v-else-if="item.status === '2'">检测驳回</template>
                       </div>
-                      <!--图片检测失败的-原因说明-->
-                      <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
-
-                        平台白底图检测返回结果
-
-                      </p>
 
                     </div>
 
+
+                    <!--图片检测失败的-原因说明
+                    <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
+
+                      平台白底图检测返回结果
+
+                    </p>-->
+
                   </div>
+
+                  <template #actions>
+                      <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比预览</a>
+                      <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">移除</a>
+                  </template>
 
                 </a-card>
 
@@ -200,7 +201,6 @@
         <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
           <a-space>
 
-              <a-button type="primary" @click="console.log('开始处理')">开始处理</a-button>
 
               <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
 
@@ -296,31 +296,7 @@ export default {
           PAGEDATA.collapsed = !PAGEDATA.collapsed;
         }
       },
-      // 选择素材
-      selectimg_open:false,           // 选择图片插件开启状态；
-      setimg_name:'',                 // 添加图片的对象['PicList','long_img_List','white_img','video','des']
-      // 图片组件获取地址后添加到页面容器：：：回调方法
-      Add_Callback:(data)=>{
-          var type = PAGEDATA.setimg_name;        // 添加类型
-          if(type == 'long_img_List'){            // 判断回调type：：：3:4长图添加
-              Longimg_Fun.add(data)               // 添加长图方法
-          }else if(type == 'white_img'){          // 判断回调type：：：白底图添加
-              whiteimg_Fun.add(data)              // 添加白底图方法
-          }else if(type == 'video_info'){
-              video_Fun.add(data)                 // 添加视频方法
-          }else if(type == 'des'){                // 添加描述详情
-              DES.add_img(data)
-          }else if(type == 'spec_img'){           // 添加规格图片
-              SPECS.add_img(data)
-          }else if(type == 'tag_img'){            // 添加吊牌水洗标
-              CATE.add_img(data)
-          }
-      },
-      // 选择素材按钮方法
-      changimgopen:()=>{
-        PAGEDATA.selectimg_open = !PAGEDATA.selectimg_open;
-        console.log(PAGEDATA.selectimg_open)
-      }
+      
     });
 
 
@@ -351,125 +327,53 @@ export default {
 
       },
       {
-                name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-
-        title: 'Title 4',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:'1',
+        detection:'0',
+        w_url:'',
       },
       {
-                name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-
-        title: 'Title 5',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:'1',
+        detection:'0',
+        w_url:'',
       },
       {
-                name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-
-        title: 'Title 6',
-      },
-            {
-                      name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-
-        title: 'Title 1',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:'1',
+        detection:'0',
+        w_url:'',
       },
       {
-        title: 'Title 2',
+        name: '图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:'1',
+        detection:'0',
+        w_url:'',
       },
       {
-        title: 'Title 1',
+        name: 'Title 2',
+        url:'',
+        task_id:'',
+        status:'1',
+        detection:'0',
+        w_url:'',
       },
       {
-        title: 'Title 2',
+        name: 'Title 1',
+        url:'',
+        task_id:'1',
+        status:'1',
+        detection:'0',
+        w_url:'',
       },
-      {
-        title: 'Title 3',
-      },
-      {
-        title: 'Title 4',
-      },
-      {
-        title: 'Title 5',
-      },
-      {
-        title: 'Title 6',
-      },
-            {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
-      {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
-      {
-        title: 'Title 3',
-      },
-      {
-        title: 'Title 4',
-      },
-      {
-        title: 'Title 5',
-      },
-      {
-        title: 'Title 6',
-      },
-            {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
-      {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
-      {
-        title: 'Title 3',
-      },
-      {
-        title: 'Title 4',
-      },
-      {
-        title: 'Title 5',
-      },
-      {
-        title: 'Title 6',
-      },
-            {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
-      {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      },
-      {
-        title: 'Title 3',
-      },
-      {
-        title: 'Title 4',
-      },
-      {
-        title: 'Title 5',
-      },
-      {
-        title: 'Title 6',
-      },
-            {
-        title: 'Title 1',
-      },
-      {
-        title: 'Title 2',
-      }
-      
     ]);
 
 
@@ -553,7 +457,6 @@ export default {
          }));
       },
 
-
     })
 
     // 联级选择器文件夹选项-初始默认值
@@ -566,25 +469,124 @@ export default {
     // 联级选择器文件夹选项
 
     const FUN = reactive({
+      // 上传地址
 
       // 选择本地图片
       fileList:ref([]),
-      // 
-      handleChange:()=>{
-        console.log('选择本地图片')
+      // 选择素材
+      selectimg_open:false,           // 选择图片插件开启状态；
+      setimg_name:'',                 // 添加图片的对象['PicList','long_img_List','white_img','video','des']
+
+      // 图片组件获取地址后添加到页面容器：：：回调方法
+      Add_Callback:(select_data)=>{
+
+        // 验证格式
+        select_data.forEach(element => {
+
+          // 格式
+          var type = element.photo_info;
+
+          if(type){
+            console.log('格式', element, element.origin_url)
+            var sucai_obj = {
+              name: element.materil_name,// 图片名称
+              url: element.origin_url,
+              task_id:undefined,
+              status:'1',
+              detection:'0',
+              w_url:undefined,
+            }
+
+            data.value.unshift(sucai_obj)// 图片格式添加 到页面处理列表
+
+          }
+
+        });
+        
       },
-      // 选择素材图片
 
-      // 选择存储文件夹 >> 
+      // 选择素材按钮方法
+      changimgopen:()=>{
+        PAGEDATA.selectimg_open = !PAGEDATA.selectimg_open;
+      },
 
-      // 开始处理
+      // 本地图片选择操作监听时间
+      handleChange:async(info)=>{
+
+        // console.log('选择本地图片:',info.file.status)
+
+      },
+
+      // 上传前===方法拦截==[验证]，返回true继续上传，回复false中断上传
+      beforeUpload:file => {
+
+        // 验证选择文件格式，仅支持图片主流格式
+        let isPNG = FUN.verification_image_type(file)// 验证上传文件格式类型
+        if(isPNG !== true){ // 不匹配的格式
+          return false
+        }else{// 符合的格式
+          console.log('格式', isPNG)
+        }
+
+        // 文件大小验证
+        const isLt10M = file.size / 1024 / 1024 < 10;
+        console.log('文件大小',isLt10M)
+
+        // 验证数量
+
+        // 验证大小
+
+        // 上传到云oss，返回地址；
+
+        // 添加到页面列表
+
+        if (!isLt10M) {
+          message.error('文件大小不能超过 10MB');
+          return false; // 校验不通过，阻止上传
+        }
+
+        // 将上传的图片地址添加到页面地址
+
+        // 核心：返回 false 阻止组件默认的自动上传行为
+        return false; 
+
+      },
+
+      // 开始处理白底图
+      pushAddwhitepic:()=>{
+
+        console.log('开始处理',OSSUPLOAD.folderId) // 验证选择素材文件是否为空
+        
+        // 读取列表
+        // 筛选出未处理的图片
+        // 将图片发送给接口，回调白底图地址；
+        // 处理好的图片存储到素材文件夹
+      },
 
       // 查看历史记录
 
       // 清除表内容
       clearlist:()=>{
-        console.log(data)
         data.value = []
+      },
+      // 清除记录
+      handleDelete:(index)=>{
+        console.log(index)
+        data.value.splice(index, 1); 
+      },
+
+      // 图片格式验证
+      verification_image_type:(file_obj)=>{
+        let type_list = ['image/png','image/jpg','image/webp','image/gif']
+        let type = file_obj.type;// 文件格式类型
+        if(type_list.includes(type)){
+          console.log('格式验证通过',type)
+          return true
+        }else{
+          file_obj.status = 'type_error';
+          console.log('格式验证失败',type)
+          return false
+        }
       },
 
     })
@@ -600,7 +602,9 @@ export default {
       data,
       FUN,
       OSSUPLOAD,
-      netImageFolderOptions
+      netImageFolderOptions,
+      API,
+
     };
   }
 }
