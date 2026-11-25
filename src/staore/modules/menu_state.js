@@ -53,7 +53,7 @@ const mutations = {
             // 菜单id
             if(colums.field_name === "id"){
               colums['align'] = 'center'
-              colums['width'] = 174
+              colums['width'] = 74
             }
             // 菜单父id
             if(colums.field_name === "parent_id"){
@@ -70,6 +70,11 @@ const mutations = {
               colums['align'] = 'center'
               colums['width'] = 174
             }
+            // 视图路径
+            if(colums.field_name === "view_path"){
+              colums['align'] = 'left'
+              colums['width'] = 144
+            }
             // 功能字符
             if(colums.field_name === "field"){
               colums['align'] = 'center'
@@ -83,13 +88,14 @@ const mutations = {
             // 创建时间
             if(colums.field_name === "create_time"){
               colums['align'] = 'center'
-              colums['width'] = 200
+              colums['width'] = 100
             }
             // 更新时间
             if(colums.field_name === "update_time"){
               colums['align'] = 'center'
-              colums['width'] = 200
+              colums['width'] = 100
             }
+            
         }
 
         var op = {

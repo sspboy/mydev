@@ -4,6 +4,11 @@ import server_err from '../views/otherRes/server_err.vue'
 import NotPermissions from '../views/otherRes/NotPermissions.vue'
 import NotLoginPermissions from '../views/otherRes/NotLoginPermissions.vue'
 
+// 迭代路由
+// 通过菜单配置：遍历出有效菜单路由信息
+
+// 添加自定义路由
+
 const routes = [
     {
         path: '/home',
@@ -286,7 +291,7 @@ const routes = [
     {
         path: '/inefficient',
         name: 'inefficient',
-        component: () => import('../views/AppMarket/DouyinShop/Inefficient.vue'),    // 视图文件
+        component: () => import('../views/AppMarket/Refine/Inefficient.vue'),    // 视图文件
         meta:{
             title:'低效商品',
         }
@@ -307,6 +312,9 @@ const routes = [
             title:'尺寸优化',
         }
     },
+
+
+    
     {   // 404 报错页面
         path: '/:catchAll(.*)', // 使用捕获所有路由的模式
         name:"Error404",
@@ -342,8 +350,8 @@ const routes = [
 ]
 
 const router = createRouter({
-    history: createWebHistory(),
-    routes
-})
+        history: createWebHistory(),
+        routes
+    })
 
 export default router

@@ -60,7 +60,9 @@
                   </a-button>
                 </a-upload>
 
-              <a-button type="dashed" @click="FUN.changimgopen"><PlusOutlined /> 素材图片</a-button>
+              <a-button type="dashed" @click="FUN.changimgopen">
+                <PlusOutlined /> 素材图片
+              </a-button>
 
               <a-button type="primary" @click="FUN.pushAddwhitepic">开始处理</a-button>
 
@@ -110,9 +112,9 @@
 
 
                     <!--原始图片-->
-                    <div class="rounded-md mr-4 bg-blue-100 cursor w-[80px] flex-shrink-0">
+                    <div class="rounded-md p-1 border border-gray-200 cursor w-[80px] flex-shrink-0">
                       <a-image
-                        style="width: 80px;height: 80px;border-radius: 4px;"
+                        style="height: 76px;"
                         :src="item.url"
                         fallback="/src/assets/image_defule.png" 
                       />
@@ -120,28 +122,48 @@
 
 
                     <!--处理好的白底图片-->
-                    <div class="ml-4 w-[80px] ml-4 rounded-md bg-blue-100 flex-shrink-0">
+                    <div class="ml-4 w-[80px] rounded-md border border-gray-200 flex-shrink-0">
 
                       <!--图片 待处理 loading图标-->
                       <div class="flex justify-center items-center" v-if="item.status === '0'" style="width: 80px;height: 80px;">
-                        <a-spin size="small"/>
+                        
+                        <div class="mt-4">
+                          <a-spin size="small"/>
+                          <p class="text-sm text-gray-300">处理中</p>
+                        </div>
+
                       </div>
                       
                       <!--图片 处理成功 可预览-->
-                      <span v-if="item.status === '1'">
+                      <span v-else-if="item.status === '1'">
                         <a-image
-                          style="width: 80px;height: 80px;border-radius: 4px;"
+                          style="height: 80px;border-radius: 4px;"
                           :src="item.w_url"
+                          fallback="/src/assets/image_defule.png" 
                         />
                       </span>
 
-                      <!--图片 处理失败 查看失败原因-->
-                      <span v-if="item.status === '2'">
+                      <!--图片 处理失败 -->
+                      <div 
+                        v-else-if="item.status === '2'" 
+                        class="flex justify-center items-center text-sm text-red-300" 
+                        style="width: 80px;height: 80px;">
+                        <div class="mt-4">
+                          <ExclamationCircleOutlined two-tone-color="#eb2f96" style="font-size: 18px;"/>
+                          <br />
+                          处理失败
+                        </div>
+                      </div>
 
-                      </span>
 
-                      <!--图片 -->
-                      <span v-if="item.status === '3'">处理失败</span>
+                      
+                      <!--等待处理-->
+                      <div 
+                        v-else-if="item.status === undefined" 
+                        class="flex-1 flex items-center justify-center text-sm text-gray-300" 
+                        style="width: 80px;height: 80px;">
+                        等待处理
+                      </div>
 
                     </div>
 
@@ -149,7 +171,7 @@
 
 
                   <!--图片名称-->
-                  <div class="mt-1 pt-2 text-nowrap eading-loose text-base text-gray-700 truncate text-left">
+                  <div class="mt-1 pt-2 text-nowrap eading-loose text-base text-gray-700 truncate">
 
                     {{ item.name }}
 
@@ -158,23 +180,7 @@
                   <!--处理状态-->
                   <div class=" flex-1 text-left min-w-0">
 
-                    <div class="grid mt-2 grid-cols-2">
-
-                      <!---任务处理状态--->
-                      <div class="text-nowrap text-base truncate">
-                        <template v-if="item.status === '0'">处理中ing</template>
-                        <template v-else-if="item.status === '1'">处理成功</template>
-                        <template v-else-if="item.status === '2'">处理失败</template>
-                      </div>
-
-                      <!---图片检测状态--->
-                      <div class="text-nowrap text-base truncate">
-                        <template v-if="item.detection === '0'">待检测ing</template>
-                        <template v-else-if="item.status === '1'">检测通过</template>
-                        <template v-else-if="item.status === '2'">检测驳回</template>
-                      </div>
-
-                    </div>
+                
 
 
                     <!--图片检测失败的-原因说明
@@ -187,7 +193,7 @@
                   </div>
 
                   <template #actions>
-                      <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比预览</a>
+                      <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a>
                       <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">移除</a>
                   </template>
 
@@ -248,7 +254,7 @@
 <script>
 import { computed, defineAsyncComponent, markRaw, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
-import { InboxOutlined,PlusOutlined } from '@ant-design/icons-vue';
+import { InboxOutlined,PlusOutlined,ExclamationCircleOutlined } from '@ant-design/icons-vue';
 // 网络请求工具引用
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -263,6 +269,7 @@ export default {
   components: {
     InboxOutlined,
     PlusOutlined,
+    ExclamationCircleOutlined,
     menu_left,
     menu_head,
     nav_pagination,
@@ -321,7 +328,7 @@ export default {
         name: 'Title 1',// 图片名称
         url:'',// 图片链接
         task_id:'',// 任务id
-        status:'2',// 任务状态0=处理中1=处理程2=处理失败
+        status:'2',// 任务状态0=处理中1=处理成功2=处理失败
         detection:'0', // 检测状态
         w_url:undefined // 白底图地址
 
@@ -330,49 +337,49 @@ export default {
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'',
         task_id:'',
-        status:'1',
+        status:undefined,
         detection:'0',
-        w_url:'',
+        w_url:undefined,
       },
       {
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'',
         task_id:'',
-        status:'1',
+        status:undefined,
         detection:'0',
-        w_url:'',
+        w_url:undefined,
       },
       {
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'',
         task_id:'',
-        status:'1',
+        status:undefined,
         detection:'0',
-        w_url:'',
+        w_url:undefined,
       },
       {
         name: '图片文件名称',// 图片名称
         url:'',
         task_id:'',
-        status:'1',
+        status:undefined,
         detection:'0',
-        w_url:'',
+        w_url:undefined,
       },
       {
         name: 'Title 2',
         url:'',
         task_id:'',
-        status:'1',
+        status:undefined,
         detection:'0',
-        w_url:'',
+        w_url:undefined,
       },
       {
         name: 'Title 1',
         url:'',
         task_id:'1',
-        status:'1',
+        status:undefined,
         detection:'0',
-        w_url:'',
+        w_url:undefined,
       },
     ]);
 
@@ -492,8 +499,8 @@ export default {
               name: element.materil_name,// 图片名称
               url: element.origin_url,
               task_id:undefined,
-              status:'1',
-              detection:'0',
+              status:undefined,
+              detection:undefined,
               w_url:undefined,
             }
 

@@ -1,10 +1,21 @@
 <template>
     
     <div class="head w-full" style="background-color: #fff;">
-      
+
       <div class="logo_text cursor">
 
-        <div style="float: left; margin: 2px 0 0 0;" class="font_size_12">
+        <!--收起 弹出按钮-->
+        <a-button 
+          type="text" 
+          size="small" 
+          style="float: left;" 
+          class="mt-2 mr-4"
+          @click="() => { store.commit('menu/change') }">
+            <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
+            <menu-fold-outlined v-else class="trigger" />
+        </a-button>
+        
+        <div style="float: left; margin: 11px 0 0 0;" class="font_size_12">
           {{ store.state.member.message.user_data.brand_name }}
         </div>
       
@@ -33,7 +44,7 @@
 import {defineComponent,computed, reactive,ref,onBeforeMount,onMounted} from 'vue';
 
 import { useStore } from 'vuex'
-import {LogoutOutlined, MehOutlined,BellOutlined} from '@ant-design/icons-vue'
+import {LogoutOutlined, MehOutlined,BellOutlined,MenuFoldOutlined,MenuUnfoldOutlined} from '@ant-design/icons-vue'
 import axios from 'axios';
 import { useRouter } from "vue-router"; // 导入路由
 // 组件引用
@@ -47,6 +58,8 @@ export default defineComponent({
   name: "menu_head",
 
   components: {
+    MenuFoldOutlined,
+    MenuUnfoldOutlined,
     BellOutlined,
     LogoutOutlined,
     MehOutlined,
@@ -60,6 +73,7 @@ export default defineComponent({
   },
 
   setup(props){
+    const bottom = ref(10);
 
     const tool = new TOOL.TOOL()   // 工具方法
     const API = new utils.A_Patch()// 请求接口
@@ -83,6 +97,7 @@ export default defineComponent({
         }
 
         var s = store.state.member.message.shop.id;//店铺id
+        
         shopid.value = s;
         
         tool.mc_token.resh_mc_token(s).then((res)=>{
@@ -161,6 +176,7 @@ export default defineComponent({
       store,
       props,
       Login_out,
+      bottom,
     }
   }
 })
@@ -168,7 +184,7 @@ export default defineComponent({
 
 <style scoped>
 .logo_text{width: 34%; float: left;font-size: 18px;}
-.head{text-align:'center';height: 44px;padding: 16px 10px 0 26px;line-height: '64px';background-color: '#fff';border-bottom: 1px #f2f2f2 solid;}
+.head{text-align:'center';height: 44px;padding: 6px 10px 0 16px;line-height: '64px';background-color: '#fff';border-bottom: 1px #f2f2f2 solid;}
 .op_component_base_container{height:30px !important}
-.right_tips{float: right; color: dimgray;margin: 0px 20px 0 0;}
+.right_tips{float: right; color: dimgray;margin: 12px 20px 0 0;}
 </style>

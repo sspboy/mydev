@@ -24,11 +24,6 @@
             <!--条件查询组件 开始 -->
             <a-row type="flex">
               <a-col :span="1" :order="1">
-                  <!--导航收起按钮-->
-                  <a-button type="primary" size="small" style="font-size: 12px;  margin:3px 16px 0 0;" @click="() => { store.commit('menu/change') }">
-                    <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
-                    <menu-fold-outlined v-else class="trigger" />
-                  </a-button>
 
               </a-col>
               <a-col :span="23" :order="5">

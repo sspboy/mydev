@@ -21,7 +21,7 @@
   >
   </a-menu>
 
-  <!--收起 弹出按钮-->
+  <!--收起 弹出按钮
   <a-affix :offset-bottom="bottom" style="bottom: 18px;right:10px;position:absolute;color: black;">
     <a-button 
       type="text" size="small" 
@@ -30,8 +30,7 @@
         <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
         <menu-fold-outlined v-else class="trigger" />
     </a-button>
-  
-  </a-affix>
+  </a-affix>-->
   
   </a-layout-sider>
 </template>

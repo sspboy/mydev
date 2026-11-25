@@ -415,7 +415,14 @@
 
               <div class="RightMiniBox mt-2 m-4" style="background-color: #fff;">
 
-                <h4 style="font-weight: bold;">AI生图/生视频托管</h4>
+                <h4 style="font-weight: bold;">
+                  
+                  AI生图/生视频托管
+
+                  <!--通知插件-->
+                  <!-- <div ref="myDiv" id="mytest" style="font-size: 12px;"></div> -->
+
+                </h4>
                 <p 
                   class="font_size_12" 
                   style="margin:16px 0 16px 0;"
@@ -957,6 +964,47 @@ export default {
       // 【suggest_offline】牵引优化商品【初始化】
       Get_Offline_Product_List.Get_Product_Suggestion_List('suggest_offline')
       // 抖店组件SDK初始化----结束
+
+
+
+    // 封装================显示消息插件方法
+    const Load_MessagePlus = async (shop_id, token) => {
+
+      try {
+          
+          await tool.Fun_.loadScript(API.AppSrtoreAPI.shoptool.MessagePlus_SDK, {crossOrigin: 'anonymous' }).then(()=>{
+
+            ecopen.start({
+                "appId":"583",
+                "shopId":shop_id,
+                "token":token,
+                // "componentId": 317,
+                blockedDistributeComponents: [317,524],
+                "extra": {}
+            });
+            
+            ecopen.bixi(myDiv.value, {
+                // "appId":"583",
+                // "shopId":shop_id,
+                // "token":token,
+                "componentId": 317,
+                "extra": {},
+            })
+            
+            // 全局挂在埋点上报方法
+            store.report = ecopen.__internal_tea__(shop_id);
+
+          })
+
+      } catch (e) {
+
+          console.error(e)
+
+      }
+    }
+
+
+
 
         return{
           PAGEDATA,

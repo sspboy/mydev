@@ -27,14 +27,7 @@
             <a-row type="flex">
 
               <a-col :span="5" :order="1">
-                  <!--导航收起按钮-->
-                  <a-button type="primary" size="small" style="font-size: 12px; margin-right: 16px;" @click="() => { store.commit('menu/change') }">
-                    <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
-                    <menu-fold-outlined v-else class="trigger" />
-                  </a-button>
-                  <!-- {{ PAGEDATA.title }} -->
-
-                <a-button type="primary" size="small" style="font-size:12px;" @click="Add_fun">
+                <a-button type="primary" size="small" class="mt-3 ml-2" @click="Add_fun">
                   <template #icon><PlusOutlined /></template>
                   添加菜单
                 </a-button>
@@ -45,7 +38,7 @@
         </div>
 
 
-          <div :style="innerHeight">
+          <div>
           <!--表格组件：：发送初始化数据  开始-->
           <a-table
               :loading="loading"
@@ -54,6 +47,7 @@
               :scroll="{ x: 1200, y: innerHeight}"
               :pagination="false"
               style="font-size:12px;"
+              class="ml-2 mr-2 border border-gray-100"
               :row-selection="rowSelection"
           >
 
@@ -67,7 +61,7 @@
               <!--定义操作按钮 结束-->
 
               <!--定义操作按钮 开始-->
-              <template v-if="column.key === '6'">
+              <template v-if="column.key === '7'">
                   <span v-for="value in JSON.parse(record.function_info)">
                     <span>{{ value.label }}-</span>
                   </span>
@@ -127,7 +121,7 @@ export default {
     const API = new utils.A_Patch()       // 请求接口地址合集
     const TO = new TABLE.TableOperate()   // 表格操作方法
     const store = useStore();             // 共享数据
-    const innerHeight = ref(window.innerHeight-245);// 初始化表格高度
+    const innerHeight = ref(window.innerHeight);// 初始化表格高度
     const loading = ref(true)             // 初始化loading状态
 
     // 页面获取数据
@@ -187,6 +181,7 @@ export default {
         parent_id:data.parent_id,
         ico_name:data.ico_name,
         name:data.name,
+        view_path:data.view_path,
         field:data.field,
         function_info:data.function_info
       }
@@ -210,7 +205,7 @@ export default {
 
     // 定义一个函数来处理窗口大小变化 ==
     const handleResize = () => {
-    innerHeight.value = window.innerHeight-245; // 作为表格自适应高度
+      innerHeight.value = window.innerHeight; // 作为表格自适应高度
     };
     // 在组件挂载时添加事件监听器
     onMounted(() => {

@@ -51,6 +51,12 @@
               </a-col>
 
               <a-col :span="12">
+                <a-form-item label="视图路径" name="view_path">
+                  <a-input v-model:value="formdata.view_path" class="font_size_12" placeholder="输入路径" type="string" />
+                </a-form-item>
+              </a-col>
+
+              <a-col :span="12">
                 <a-form-item label="功能字符" name="field">
                   <a-input v-model:value="formdata.field" class="font_size_12" placeholder="输入函数字符名称" type="text" />
                 </a-form-item>
@@ -137,6 +143,7 @@ export default defineComponent({
         parent_id:open.adddata.data.parent_id,
         ico_name:open.adddata.data.ico_name,
         name:open.adddata.data.name,
+        view_path:open.adddata.data.view_path,
         field:open.adddata.data.field,
         function_info:list,
       })
