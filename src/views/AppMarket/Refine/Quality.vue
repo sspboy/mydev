@@ -14,12 +14,12 @@
         <menu_left :menudata="PAGEDATA.menudata"/>
         <!--左侧 菜单组件  结束-->
 
-        <a-layout-content class="content_border" >
+        <a-layout-content class="content_border flex flex-col h-screen overflow-hidden">
             <!--head 导航组件  开始-->
             <menu_head />
             <!--head 导航组件  结束-->
         
-            <div>
+            <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
                 <a-row>
                     <a-col :span="12">
                         <a-radio-group 
@@ -52,108 +52,112 @@
             </div>
 
 
-        <a-flex :style="{height:PAGEDATA.innerHeight + 'px'}" class="FlexBox" :justify="PAGEDATA.justify" :align="PAGEDATA.align">
+            <div class="flex-1 overflow-y-auto bg-gray-50 pt-4">
 
-            <a-list 
-                size="default"
-                :data-source="PAGEDATA.datalist"
-                :loading="PAGEDATA.loading" 
-                style="width: 100%;"
-                :split="false"
-                class="quality-list"
-                >
+                <a-list 
+                    size="default"
+                    :data-source="PAGEDATA.datalist"
+                    :loading="PAGEDATA.loading" 
+                    style="width: 100%;"
+                    :split="false"
+                    class="quality-list"
+                    >
 
-                <template #renderItem="{ item }">
-                    
-                    <a-list-item class="quality-card">
+                    <template #renderItem="{ item }">
+                        
+                        <a-list-item class="quality-card">
 
-                        <!-- 卡片头部 -->
-                        <div class="card-header">
-                            <div class="header-left">
-                                <a-tag v-if="item.meet_standard == 1" color="green" class="status-tag">已达标</a-tag>
-                                <a-tag v-else color="red" class="status-tag">未达标</a-tag>
-                                <span class="product-id">商品ID: {{ item.product_id || '-' }}</span>
-                                <span class="company-name">{{ item.product_name }}</span>
-                                <a-rate v-model:value="item.quality_score.score" disabled class="header-rate"/>
-                            </div>
-                        </div>
-
-                        <!-- 卡片主体 -->
-                        <div class="card-body">
-
-                            <!-- 质量分 -->
-                            <div class="info-col score-col">
-                                <div class="score-block">
-                                    <div class="score-value">{{ item.quality_score.score || 0 }}</div>
-                                    <div class="score-label">质量分</div>
+                            <!-- 卡片头部 -->
+                            <div class="card-header">
+                                <div class="header-left">
+                                    <a-tag v-if="item.meet_standard == 1" color="green" class="status-tag">已达标</a-tag>
+                                    <a-tag v-else color="red" class="status-tag">未达标</a-tag>
+                                    <span class="product-id">商品ID: {{ item.product_id || '-' }}</span>
+                                    <span class="company-name">{{ item.product_name }}</span>
+                                    <a-rate v-model:value="item.quality_score.score" disabled class="header-rate"/>
                                 </div>
                             </div>
 
-                            <!-- 诊断问题 -->
-                            <div class="info-col problem-col">
-                                <div class="col-title">诊断问题</div>
-                                <div class="col-content">
-                                    <span v-if="!item.field_problem || item.field_problem.length === 0" class="empty-text">暂无问题</span>
-                                    <div v-else class="problem-tags">
-                                        <a-tag v-for="i in item.field_problem" :key="i.field_name + i.problem_name" class="problem-tag">
-                                            <a-tooltip>
-                                                {{ i.field_name }} - {{ i.problem_name }}
-                                                <template #title>
-                                                    <div v-html="i.suggestion" class="font_size_12"></div>
-                                                </template>
-                                            </a-tooltip>
-                                        </a-tag>
+                            <!-- 卡片主体 -->
+                            <div class="card-body">
+
+                                <!-- 质量分 -->
+                                <div class="info-col score-col">
+                                    <div class="score-block">
+                                        <div class="score-value">{{ item.quality_score.score || 0 }}</div>
+                                        <div class="score-label">质量分</div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- 问题统计 -->
-                            <div class="info-col count-col">
-                                <div class="col-title">待优化问题</div>
-                                <div class="col-content">
-                                    <span class="count-value">{{ item.problem_num_to_improve || 0 }}</span>
-                                    <span class="count-unit">项</span>
+                                <!-- 诊断问题 -->
+                                <div class="info-col problem-col">
+                                    <div class="col-title">诊断问题</div>
+                                    <div class="col-content">
+                                        <span v-if="!item.field_problem || item.field_problem.length === 0" class="empty-text">暂无问题</span>
+                                        <div v-else class="problem-tags">
+                                            <a-tag v-for="i in item.field_problem" :key="i.field_name + i.problem_name" class="problem-tag">
+                                                <a-tooltip>
+                                                    {{ i.field_name }} - {{ i.problem_name }}
+                                                    <template #title>
+                                                        <div v-html="i.suggestion" class="font_size_12"></div>
+                                                    </template>
+                                                </a-tooltip>
+                                            </a-tag>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- 优化建议摘要 -->
-                            <div class="info-col suggestion-col">
-                                <div class="col-title">优化建议</div>
-                                <div class="col-content">
-                                    <span v-if="!item.field_problem || item.field_problem.length === 0" class="empty-text">-</span>
-                                    <span v-else class="suggestion-text">
-                                        {{ item.field_problem[0].suggestion ? item.field_problem[0].suggestion.replace(/<[^>]+>/g, '').slice(0, 40) : '-' }}
-                                        <template v-if="item.field_problem[0].suggestion && item.field_problem[0].suggestion.replace(/<[^>]+>/g, '').length > 40">...</template>
-                                    </span>
+                                <!-- 问题统计 -->
+                                <div class="info-col count-col">
+                                    <div class="col-title">待优化问题</div>
+                                    <div class="col-content">
+                                        <span class="count-value">{{ item.problem_num_to_improve || 0 }}</span>
+                                        <span class="count-unit">项</span>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- 右侧操作 -->
-                            <div class="info-col action-col">
-                                <div class="action-block">
-                                    <a key="list-loadmore-edit" class="detail-link" @click="openDetail(item)">查看详情</a>
+                                <!-- 优化建议摘要 -->
+                                <div class="info-col suggestion-col">
+                                    <div class="col-title">优化建议</div>
+                                    <div class="col-content">
+                                        <span v-if="!item.field_problem || item.field_problem.length === 0" class="empty-text">-</span>
+                                        <span v-else class="suggestion-text">
+                                            {{ item.field_problem[0].suggestion ? item.field_problem[0].suggestion.replace(/<[^>]+>/g, '').slice(0, 40) : '-' }}
+                                            <template v-if="item.field_problem[0].suggestion && item.field_problem[0].suggestion.replace(/<[^>]+>/g, '').length > 40">...</template>
+                                        </span>
+                                    </div>
                                 </div>
+
+                                <!-- 右侧操作 -->
+                                <div class="info-col action-col">
+                                    <div class="action-block">
+                                        <a key="list-loadmore-edit" class="detail-link" @click="openDetail(item)">查看详情</a>
+                                    </div>
+                                </div>
+
                             </div>
 
-                        </div>
+                        </a-list-item>
 
-                    </a-list-item>
+                    </template>
 
-                </template>
-            </a-list>
-        </a-flex>
+                </a-list>
+                
+            </div>
 
 
+            <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
+                <!--翻页组件 -->
+                <span style="display: block;float: left;">
+                    <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 6px;" ghost><RedoOutlined /> 刷新列表</a-button>
+                    <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 6px;" ghost><DeleteOutlined /> 批量删除</a-button>
+                    <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 6px;" ghost><EditOutlined /> 批量修改</a-button>
+                    <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 0;" ghost ><CheckCircleOutlined /> 全选</a-button>
+                </span>
+                
+                <nav_pagination :fandata="PAGEDATA" v-on:complete="page_turning"/>
 
-            <!--翻页组件 -->
-            <span style="padding:14px 0 0 0 ;display: block;float: left;">
-                <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 6px;" ghost><RedoOutlined /> 刷新列表</a-button>
-                <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 6px;" ghost><DeleteOutlined /> 批量删除</a-button>
-                <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 6px;" ghost><EditOutlined /> 批量修改</a-button>
-                <a-button size="small" type="primary" style="font-size: 12px;float: right;margin:4px 0 0 0;" ghost ><CheckCircleOutlined /> 全选</a-button>
-            </span>
-            
-            <nav_pagination :fandata="PAGEDATA" v-on:complete="page_turning"/>
+            </div>
 
             <!-- 详情抽屉 -->
             <a-drawer
@@ -387,7 +391,7 @@ export default {
 
 /* 列表容器 */
 .quality-list {
-    padding: 8px 4px;
+    padding: 0px 8px;
 }
 
 /* 卡片整体样式 */

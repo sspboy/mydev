@@ -27,7 +27,7 @@
         <menu_head />
         <!--head 导航组件  结束-->
 
-        <div  class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
+        <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
           
             <a-space>
 
