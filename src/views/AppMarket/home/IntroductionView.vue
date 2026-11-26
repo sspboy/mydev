@@ -12,7 +12,7 @@
       <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
       <!--左侧 菜单组件  结束-->
 
-      <a-layout-content class="content_border" style="background-color: #f0f2f5;">
+      <a-layout-content class=" bg-gray-50">
 
         <!--head 导航组件  开始-->
         <menu_head />

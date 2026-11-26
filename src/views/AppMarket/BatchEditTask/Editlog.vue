@@ -24,12 +24,7 @@
             overflow:'hidden',
             }">
           <a-row style="padding: 9px 10px 0 14px;">
-            <a-col :span="4">
-              <a-button type="primary" size="small" style="font-size: 12px;margin-right: 16px;" @click="() => { store.commit('menu/change') }">
-                <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
-                <menu-fold-outlined v-else class="trigger" />
-              </a-button>
-            </a-col>
+            
             <a-col offset="4" :span="16">
               <a-space-compact block size="small">
                 <a-date-picker

@@ -31,11 +31,6 @@
             }">
             <a-row style="padding: 9px 10px 0 14px;">
                 <a-col :span="4" >
-                    <!--导航收起按钮-->
-                  <a-button type="primary" size="small" style="font-size: 12px;margin-right: 16px;" @click="() => {store.commit('menu/change')}">
-                    <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
-                    <menu-fold-outlined v-else class="trigger" />
-                  </a-button>
                     <a-button type="primary" size="small" @click="PAGEDATA.ADDtemplate">
                         新建尺码
                     </a-button>
