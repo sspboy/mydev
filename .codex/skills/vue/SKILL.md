@@ -113,30 +113,10 @@ description: 新建视图文件
 ## 右侧画布
 当 <command> 为 '右侧画布' 时：
 - 读取 --name <文件路径> 
-- 参考代码片段写入`<文件路径>`vue文件的a-layout-content标签后面；
-```vue
-    <a-layout-sider 
-      :width="PAGEDATA.collopenwidth"
-      :collapsed-width="PAGEDATA.collclosdwidth"
-      v-model:collapsed="PAGEDATA.collapsed" 
-      :trigger="null" collapsible>
-    </a-layout-sider >
-在当前页面中的PAGEDATA对象中添加变量，与容器绑定值对应：
-    collapsed:true,       // 右侧日志容器
-    collopenwidth:500,    // 右侧日志容器展开时候的宽度
-    collclosdwidth:0,     // 右侧日志容器收起时候的宽度
-    collbutton:10,        // 底部按钮距离
-在当前页面中的PAGEDATA对象中添加画布开启、收起方法：
-    // 开启抽屉查看历史记录
-    changelogo:()=>{
-      if(PAGEDATA.collapsed){ // 开启
-        PAGEDATA.collapsed = !PAGEDATA.collapsed;
-      }else{// 关闭状态
-        PAGEDATA.collapsed = !PAGEDATA.collapsed;
-      }
-    },
-在当前模板footer中添加调用按钮：
-<a-button type="" @click="PAGEDATA.changelogo">查看右侧画布</a-button>
+- 参考代码片段请读取并参考 `references/right-sider.vue` 的内容写入`<文件路径>`vue文件的a-layout-content标签后面；
+- 参考代码片段，在当前页面添加方法LOG，与容器绑定值对应：
+- 在当前模板footer中添加调用按钮：
+<a-button type="" @click="LOG.changelogo">查看右侧画布</a-button>;
 
 
 ## 查询片段

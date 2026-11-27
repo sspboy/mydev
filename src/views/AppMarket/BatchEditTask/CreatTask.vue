@@ -12,17 +12,17 @@
 
 
 
-        <a-layout-content class="content_border">
+        <a-layout-content class="content_border flex flex-col overflow-hidden" style="background-color: #f6f7f9">
 
             
             <!--head 导航组件  开始-->
             <menu_head />
             <!--head 导航组件  结束-->
 
-            <!-- 组织架构 开始 -->
-            <a-layout-sider style="background-color: #001529;height: 100%;padding: 6px 4px 0 0;float: left;overflow-y: auto;overflow-x: hidden;width: 200px;">
+            <div class="relative flex-1 overflow-hidden">
 
-                <div class="box-left">
+                <!-- 左侧选择项目 开始 -->
+                <div class="absolute inset-y-0 left-0 bg-white border-r border-gray-100 p-4" style="width: 200px;">
 
                     <a-divider orientation="center" class="font_size_12">基础信息</a-divider>
 
@@ -58,57 +58,71 @@
                     </a-row>
                     <a-divider orientation="center" class="font_size_12">服务与履约</a-divider>
                 </div>
+                <!-- 左侧选择项目 结束 -->
 
-            </a-layout-sider>
-            <!-- 组织架构 结束 -->
 
-            <div ">
-                <a-form
-                    ref="formRef"
-                    name="advanced_search"
-                    class="ant-advanced-search-form"
-                    :model="formState"
-                    @finish="onFinish"
-                >
-                    <a-row :gutter="24">
-                        <template v-for="i in 10" :key="i">
-                        <a-col v-show="expand || i <= 6" :span="8">
-                            <a-form-item
-                            :name="`field-${i}`"
-                            :label="`field-${i}`"
-                            :rules="[{ required: true, message: 'input something' }]"
-                            >
-                            <a-input v-model:value="formState[`field-${i}`]" placeholder="placeholder"></a-input>
-                            </a-form-item>
-                        </a-col>
-                        </template>
-                    </a-row>
-                    <a-row>
-                        <a-col :span="24" style="text-align: right">
-                        <a-button type="primary" html-type="submit">Search</a-button>
-                        <a-button style="margin: 0 8px" @click="() => formRef.resetFields()">Clear</a-button>
-                        <a style="font-size: 12px" @click="expand = !expand">
-                            <template v-if="expand">
-                            <UpOutlined />
+                <div class="absolute inset-y-0 right-0 flex flex-col" style="width: calc(100% - 200px);">
+
+                    <a-form
+                        ref="formRef"
+                        name="advanced_search"
+                        class="ant-advanced-search-form p-4 bg-white"
+                        :model="formState"
+                        @finish="onFinish"
+                    >
+
+                        <a-row :gutter="24">
+                            <template v-for="i in 10" :key="i">
+                            <a-col v-show="expand || i <= 8" :span="6">
+                                <a-form-item
+                                :name="`field-${i}`"
+                                :label="`field-${i}`"
+                                :rules="[{ required: true, message: 'input something' }]"
+                                >
+                                    <a-input v-model:value="formState[`field-${i}`]" placeholder="placeholder"></a-input>
+                                </a-form-item>
+                            </a-col>
                             </template>
-                            <template v-else>
-                            <DownOutlined />
-                            </template>
-                            Collapse
-                        </a>
-                        </a-col>
-                    </a-row>
-                </a-form>
-                <!--结果预览-->
-                <div style="height: 40px;background-color: aliceblue;text-align: center;">
-                    Search Result List
-                </div>
+                        </a-row>
 
-                <!-- 批量编辑组件展示区域 -->
-                <div v-if="currentComponent" style="margin-top: 16px;">
-                    <component :is="currentComponent" />
+
+                        <a-row>
+                            <a-col :span="24" class="mb-1">
+
+                                <a-space>
+                                    <a-button type="primary" >查看记录</a-button>
+
+                                    <a-button type="primary" html-type="submit">查询</a-button>
+                            
+                                    <a-button @click="() => formRef.resetFields()">清除</a-button>
+
+                                    <a-button style="font-size: 12px" @click="expand = !expand">
+                                        <template v-if="expand">
+                                        <UpOutlined />收起
+                                        </template>
+                                        <template v-else>
+                                        <DownOutlined />更多
+                                        </template>
+                                        
+                                    </a-button>
+                                </a-space>
+                            </a-col>
+                        </a-row>
+
+                    </a-form>
+
+
+                    <!--结果预览-->
+                    <div class="px-4 mt-2 h-[80px] bg-white">
+                        已选择的商品列表
+                    </div>
+
+                    <!-- 批量编辑组件展示区域 -->
+                    <div v-if="currentComponent" class="mt-2">
+                        <component :is="currentComponent" />
+                    </div>
+
                 </div>
-            </div>
 
 
 
@@ -300,7 +314,8 @@
                 </a-col> -->
 
             </a-row>
-            
+
+            </div>
         </a-layout-content>
 
     </a-layout>

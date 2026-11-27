@@ -10,15 +10,15 @@
     <a-layout>
         <menu_left :menudata="PAGEDATA.menudata"/>
         
-        <a-layout-content class="content_border">
+        <a-layout-content class="content_border flex flex-col h-screen overflow-hidden">
             
             <menu_head />
 
 
             <!-- 筛选条件栏 -->
-            <div :style="{width:'100%',height:'42px',backgroundColor:'#f2f2f2',borderRadius:'4px',overflow:'hidden'}">
+            <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
                 <a-row>
-                    <a-col :span="24" style="padding:6px 6px 0 10px;">
+                    <a-col :span="24">
                         <a-space>
                             <a-button type="primary" size="small" @click="showAddModal">添加任务</a-button>
                             <a-input type="text" placeholder="输入任务名称" v-model:value="queryForm.task_name" autoComplete="off" style="width:160px;"/>
@@ -33,11 +33,19 @@
             <!-- 筛选条件栏 结束 -->
 
             <!-- 任务列表 -->
-            <div :style="{height:PAGEDATA.innerHeight+'px',overflowY:'auto',overflowX:'hidden',marginTop:'10px',marginBottom:'10px',padding:'10px 0 0 2px'}">
+            <div class="flex-1 overflow-y-auto pt-4 bg-gray-50">
+                
                 <a-checkbox-group v-model:value="PAGEDATA.check_value" style="width:100%;height:100%;">
-                    <a-list :grid="{gutter:0,column:5}" size="default" :data-source="PAGEDATA.datalist" :loading="PAGEDATA.loading">
+                    <a-list 
+                    :grid="{ gutter:[0,10], column:5 }" 
+                    size="default" 
+                    :data-source="PAGEDATA.datalist" 
+                    :loading="PAGEDATA.loading">
+                        
                         <template #renderItem="{item}">
-                            <a-card size="small" class="card_style" hoverable>
+                            <a-list-item style="margin: 0; padding: 0 10px;">
+
+                            <a-card size="small" hoverable>
                                 <div class="floating-badge" :class="item.task_type=='上架商品'?'badge-up':'badge-down'">
                                     <CalendarOutlined/> {{item.task_type}}
                                 </div>
@@ -55,17 +63,19 @@
                                     <a href="#" class="font_size_12" @click.prevent="handleDelete(item)">删除</a>
                                 </template>
                             </a-card>
+                            </a-list-item>
                         </template>
+
                     </a-list>
                 </a-checkbox-group>
             </div>
             <!-- 任务列表 结束 -->
 
             <!-- 底部操作栏 -->
-            <a-layout-footer class="footerStyle">
+        <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
                 <a-row>
                     <a-col :span="12" style="text-align:left;">
-                        <p class="font_size_12" style="padding:6px 0 0 0;">
+                        <p class="font_size_12 pl-6">
                             <a-space>
                                 <a-checkbox v-model:checked="checkedAll" @change="onCheckAllChange">全选</a-checkbox>
                                 <a-tag :bordered="false"><CalendarOutlined/> 已选 {{PAGEDATA.selectedList.length}} 条</a-tag>
@@ -74,9 +84,11 @@
                             </a-space>
                         </p>
                     </a-col>
-                    <a-col :span="12"><nav_pagination :fandata="PAGEDATA" v-on:complete="pageTurning"/></a-col>
+                    <a-col :span="12" class="pr-12">
+                        <nav_pagination :fandata="PAGEDATA" v-on:complete="pageTurning"/>
+                    </a-col>
                 </a-row>
-            </a-layout-footer>
+            </div>
             <!-- 底部操作栏 结束 -->
         </a-layout-content>
     </a-layout>
@@ -454,7 +466,7 @@ setup(props,ctx){
 .content_border{background-color:#fff;}
 .footerStyle{text-align:center;background-color:#fff;padding:0;}
 .font_size_12{font-size:12px;}
-.card_style{margin:0px 10px 10px 0;font-size:12px;text-align:center;}
+.card_style{font-size:12px;text-align:center;}
 .task-content{padding:10px 0;}
 .task-icon{height:80px;display:flex;justify-content:center;align-items:center;}
 .task-time{width:100%;height:24px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:12px;color:#666;margin-top:2px;}

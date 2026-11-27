@@ -34,7 +34,7 @@
             </div>
 
             <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]">
-              底部 Footer
+              <a-button type="" @click="PAGEDATA.changelogo">查看右侧画布</a-button>
             </div>
           </div>
         </div>
@@ -43,8 +43,6 @@
 
         </a-layout-content>
         
-        <a-button type="" @click="PAGEDATA.changelogo">查看右侧画布</a-button>
-
         <!--右侧容器 画布 开始-->
         <a-layout-sider
           :width="PAGEDATA.collopenwidth"

@@ -15,11 +15,15 @@
         <menu_left :menudata="PAGEDATA.menudata"/> <!--局部组件-->
         <!--左侧 菜单组件  结束-->
 
-        <a-layout-content class="content_border" >
+        <a-layout-content class="content_border flex flex-col overflow-hidden">
                     <!--head 导航组件  开始-->
         <menu_head />
         <!--head 导航组件  结束-->
-          <h1>定时清理无流量商品</h1>
+          <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
+            <span>定时清理无流量商品</span>
+          </div>
+          <div class="flex-1 overflow-y-auto bg-gray-50 p-4"></div>
+          <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]"></div>
 
         </a-layout-content>
 

@@ -24,7 +24,5 @@ export default {
 .edit-form-box {
   background: #fff;
   padding: 16px;
-  border-radius: 4px;
-  border: 1px solid #f2f2f2;
 }
 </style>

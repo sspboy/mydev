@@ -8,7 +8,7 @@
             <menu_left :menudata="PAGEDATA.menudata"/>
         <!--左侧 菜单组件  结束-->
 
-        <a-layout-content class="content_border">
+        <a-layout-content class="content_border flex flex-col h-screen overflow-hidden">
 
             
             <!--head 导航组件  开始-->
@@ -16,18 +16,11 @@
             <!--head 导航组件  结束-->
 
             
-            <div
-            :style="{
-                height: PAGEDATA.innerHeight + 'px',
-                overflowY:'auto',
-                overflowX:'hidden',
-                marginBottom:'10px'
-                }"
-            >
+            <div class="flex-shrink-0 p-4 border-b border-gray-200 bg-white">
+                
                 <a-form
                     ref="formRef"
                     name="advanced_search"
-                    class="ant-advanced-search-form"
                     :model="formState"
                     @finish="onFinish"
                 >
@@ -108,6 +101,9 @@
                     </a-row>
                 </a-form>
 
+            </div>
+
+            <div class="flex-1 overflow-y-auto bg-gray-50">
                 <!-- 数据表格 -->
                 <a-table
                     class="full-body-table"
@@ -163,29 +159,32 @@
                 </a-table>
 
             </div>
+            
             <!-- 表格底部栏：全选/反选 + 已选数量 -->
-            <a-row>
-                <a-col :span="8" style="padding:6px 0 0 20px;">
-                <a-space>
-                    <a-checkbox
-                        :checked="selectedRowKeys.length === (Selecttable.tableData || []).length && (Selecttable.tableData || []).length > 0"
-                        :indeterminate="selectedRowKeys.length > 0 && selectedRowKeys.length < (Selecttable.tableData || []).length"
-                        @change="toggleSelectAll"
-                    >
-                        全选/反选
-                    </a-checkbox>
-                    <span class="selected-count">已选<strong>{{ selectedRowKeys.length }}</strong> 条</span>
+            <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
 
-                    <a-button size="small" type="primary" @click="Selecttable.batchsetofflineproduct">一键批量下架</a-button>
-                </a-space>
-            </a-col>
+                <a-row>
+                    <a-col :span="8" style="padding:6px 0 0 20px;">
+                        <a-space>
+                            <a-checkbox
+                                :checked="selectedRowKeys.length === (Selecttable.tableData || []).length && (Selecttable.tableData || []).length > 0"
+                                :indeterminate="selectedRowKeys.length > 0 && selectedRowKeys.length < (Selecttable.tableData || []).length"
+                                @change="toggleSelectAll"
+                            >
+                                全选/反选
+                            </a-checkbox>
+                            <span class="selected-count">已选<strong>{{ selectedRowKeys.length }}</strong> 条</span>
 
-            <a-col :span="16">
-                <nav_pagination :fandata="PAGEDATA" v-on:complete="page_turning"/>
-            </a-col>
-            </a-row>
+                            <a-button size="small" type="primary" @click="Selecttable.batchsetofflineproduct">一键批量下架</a-button>
+                        </a-space>
+                    </a-col>
+
+                <a-col :span="16">
+                    <nav_pagination :fandata="PAGEDATA" v-on:complete="page_turning"/>
+                </a-col>
+                </a-row>
             
-            
+            </div>
 
         </a-layout-content>
 
@@ -576,7 +575,6 @@ export default {
 }
 
 .ant-advanced-search-form {
-    background: #f2f2f2;
     padding: 8px;
     border-radius: 4px;
 }

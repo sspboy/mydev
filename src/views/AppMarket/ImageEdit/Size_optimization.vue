@@ -366,8 +366,23 @@
           </section>
         </div>
       </a-layout-content>
+
+
+
+
+
+
+
+
     </a-layout>
   </a-layout>
+
+
+
+
+
+
+
 
   <a-drawer v-model:open="historyDrawerOpen" placement="right" :width="420" @close="closeHistory">
     <template #title>
@@ -424,6 +439,10 @@
       </div>
     </template>
   </a-drawer>
+
+
+
+
 </template>
 
 <script>

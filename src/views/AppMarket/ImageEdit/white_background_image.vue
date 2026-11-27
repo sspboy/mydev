@@ -42,6 +42,7 @@
                   @change="OSSUPLOAD.changfile"
                   change-on-select
                 />
+                
               </div>
 
                 <a-upload
@@ -64,7 +65,11 @@
                 <PlusOutlined /> 素材图片
               </a-button>
 
-              <a-button type="primary" @click="FUN.pushAddwhitepic">开始处理</a-button>
+              <a-button 
+                type="primary" 
+                @click="CreateTask.pushAddwhitepic"                 
+                :loading="CreateTask.loading"
+              >开始处理</a-button>
 
             </a-space>
         </div>
@@ -162,7 +167,11 @@
                         v-else-if="item.status === undefined" 
                         class="flex-1 flex items-center justify-center text-sm text-gray-300" 
                         style="width: 80px;height: 80px;">
-                        等待处理
+                        <div class="mt-4">
+                          <CoffeeOutlined two-tone-color="#eb2f96" style="font-size: 18px;" />
+                          <br />
+                          等待处理
+                        </div>
                       </div>
 
                     </div>
@@ -210,7 +219,11 @@
 
               <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
 
-              <a-button type="dashed" @click="PAGEDATA.changelogo">查看历史记录</a-button>
+              <a-button 
+                type="dashed" 
+                @click="LOG.changelogo"
+                >
+                查看历史记录</a-button>
 
           </a-space>
         </div>
@@ -218,32 +231,67 @@
       </a-layout-content>
 
 
+
+
+
       <!--右侧容器 显示 上传素材日志 开始-->
       <a-layout-sider 
-        :width="PAGEDATA.collopenwidth"
-        :collapsed-width="PAGEDATA.collclosdwidth"
-        v-model:collapsed="PAGEDATA.collapsed" 
+        :width="LOG.collopenwidth"
+        :collapsed-width="LOG.collclosdwidth"
+        v-model:collapsed="LOG.collapsed"
+        style="border-left: 1px #f2f2f2 solid;"
         :trigger="null" collapsible>
 
-        <div class="right_box">
+        <div class="w-[500px] flex flex-col h-screen overflow-hidden ">
 
-          <div style="padding:20px;width: 500px;
-            overflow-y: auto;
-            overflow-x: hidden;">
-              
-          </div>
+          <!-- 新增：顶部标题容器 -->
+          <header class="h-15 flex items-center justify-between px-4 pt-4 border-b border-gray-200 bg-white shrink-0">
 
-          <a-affix :offset-bottom="PAGEDATA.collbutton" >
-              <div style="text-align: center;" class="pt-4">
-                <a-space>
+            <h2 class="text-lg font-semibold text-gray-800">操作日志</h2>
+            <!-- 可以在这里放一些操作图标，比如关闭按钮 -->
+            <a-button type="text" shape="circle" icon="关闭" />
 
-                </a-space>
-              </div>
-          </a-affix>
+          </header>
 
+
+          <!-- 上半部分：自由高度，占据剩余所有空间，内容超出时内部滚动 -->
+          <main class="flex-1 overflow-y-auto bg-gray-50">
+            
+            <div class="bg-white rounded shadow h-full">
+
+              <!--列表数据 为空 loading加载-->
+
+              <!--列表数据 不为空-->
+              <a-list
+                  item-layout="horizontal" 
+                  :data-source="LOG.listdata"
+                  :loading="LOG.load_status"
+                  class="h-full"
+                >
+                <template #renderItem="{ item }">
+                  <a-list-item>
+
+                  </a-list-item>
+                </template>
+              </a-list>
+
+            </div>
+          </main>
+
+          <!-- 下半部分：固定高度（例如底部操作栏） -->
+          <footer class="h-21 flex border-t border-gray-100 items-center justify-center shrink-0">
+            <a-space>
+              <a-button type="dashed">加载更多</a-button>
+              <a-button type="dashed">取消</a-button>
+            </a-space>
+          </footer>
         </div>
       </a-layout-sider>
       <!--右侧容器 显示 上传素材日志 结束-->
+
+
+
+
 
     </a-layout>
 
@@ -254,7 +302,7 @@
 <script>
 import { computed, defineAsyncComponent, markRaw, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
-import { InboxOutlined,PlusOutlined,ExclamationCircleOutlined } from '@ant-design/icons-vue';
+import { InboxOutlined,PlusOutlined,ExclamationCircleOutlined,CoffeeOutlined } from '@ant-design/icons-vue';
 // 网络请求工具引用
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -270,6 +318,7 @@ export default {
     InboxOutlined,
     PlusOutlined,
     ExclamationCircleOutlined,
+    CoffeeOutlined,
     menu_left,
     menu_head,
     nav_pagination,
@@ -289,20 +338,8 @@ export default {
         key: '105',
         openKeys: 'PicEdit'
       },
-      collapsed:true,      // 右侧日志容器
-      collopenwidth:500,    // 右侧日志容器展开时候的宽度
-      collclosdwidth:0,     // 右侧日志容器收起时候的宽度
-      collbutton:10,        // 底部按钮距离
-      // 切换右侧组件
-      changelogo:()=>{
-        // PAGEDATA.open=true;
-        // console.log('开启抽屉，查看历史记录')
-        if(PAGEDATA.collapsed){ // 开启日志容器状态
-          PAGEDATA.collapsed = !PAGEDATA.collapsed;
-        }else{// 关闭状态
-          PAGEDATA.collapsed = !PAGEDATA.collapsed;
-        }
-      },
+
+      
       
     });
 
@@ -447,6 +484,7 @@ export default {
           OSSUPLOAD.uploaddragger_stats = false; // 启用上传拖拽
         }
       },
+
       // 获取选择labels
       getlable:(lable)=>{
         OSSUPLOAD.file_name = lable.labels.join('/')
@@ -475,6 +513,7 @@ export default {
     }]);
     // 联级选择器文件夹选项
 
+    // 主列表方法
     const FUN = reactive({
       // 上传地址
 
@@ -487,6 +526,8 @@ export default {
       // 图片组件获取地址后添加到页面容器：：：回调方法
       Add_Callback:(select_data)=>{
 
+        var tips = false; // 提示选择图片素材
+
         // 验证格式
         select_data.forEach(element => {
 
@@ -494,7 +535,7 @@ export default {
           var type = element.photo_info;
 
           if(type){
-            console.log('格式', element, element.origin_url)
+
             var sucai_obj = {
               name: element.materil_name,// 图片名称
               url: element.origin_url,
@@ -506,6 +547,13 @@ export default {
 
             data.value.unshift(sucai_obj)// 图片格式添加 到页面处理列表
 
+          }else{
+            tips = true
+          }
+
+          // 提示选择图片素材
+          if(tips){
+            tool.Fun_.message('info','仅支持图片文件处理！')
           }
 
         });
@@ -559,23 +607,11 @@ export default {
 
       },
 
-      // 开始处理白底图
-      pushAddwhitepic:()=>{
-
-        console.log('开始处理',OSSUPLOAD.folderId) // 验证选择素材文件是否为空
-        
-        // 读取列表
-        // 筛选出未处理的图片
-        // 将图片发送给接口，回调白底图地址；
-        // 处理好的图片存储到素材文件夹
-      },
-
-      // 查看历史记录
-
       // 清除表内容
       clearlist:()=>{
         data.value = []
       },
+
       // 清除记录
       handleDelete:(index)=>{
         console.log(index)
@@ -596,11 +632,93 @@ export default {
         }
       },
 
+      
+
     })
 
-    // 调用白底图处理接口
+    // 处理白底图方法
+    const CreateTask = reactive({
 
-    // 返回结果写入日志列表
+      loading:false,// 按钮处理状态
+
+      // 开始处理白底图
+      pushAddwhitepic:()=>{
+
+        console.log(OSSUPLOAD.folderId)
+
+        // =============================== 验证选择素材文件是否为空
+        if(OSSUPLOAD.folderId === undefined){ // 素材文件为空
+          tool.Fun_.message('info','请选择文件夹，素材文件不能为空！')
+          return
+        }else{// 素材文件 不为空
+          var folder_id  = OSSUPLOAD.folderId.at(-1);    // 文件目录id
+          var file_path = OSSUPLOAD.file_name;           // 文件夹路径
+          // console.log('文件夹id',folder_id, file_path) // 验证选择素材文件是否为空
+        }
+
+        // ================================= 获取为处理的图片列表
+        var w_img_list = []
+
+        data.value.forEach(element=>{// 读取列表
+
+          console.log(element.status)
+
+          // 筛选出未处理的图片
+          
+          // 处理好的图片存储到素材文件夹
+
+        })
+
+        if(w_img_list.length === 0){
+          tool.Fun_.message('info','暂无需要处理的图片！')
+          return
+        }
+
+        console.log('处理开始ing')
+
+        // 将图片发送给接口，回调白底图地址；
+        // axios.post('',data).then((result)=>{
+        //   console.log(result)
+        // })
+
+        // 处理成功=》存储记录到操作日志；检测
+
+        // 处理失败=提示失败=发送消息给客服钉钉
+
+
+
+        // 弹窗提示，请勿离开，当前任务处理中...离开后任务将失效！
+        
+
+      },
+
+      // 验证必填参数文件夹id
+
+      // 验证
+
+    })
+
+    // 日志调用方法
+    const LOG = reactive({
+
+      listdata:undefined, // 数据列表 // [] 列表为空
+      load_status:true,
+      collapsed:true,      // 右侧日志容器
+      collopenwidth:500,    // 右侧日志容器展开时候的宽度
+      collclosdwidth:0,     // 右侧日志容器收起时候的宽度
+      collbutton:10,        // 底部按钮距离
+      // 切换右侧组件
+      changelogo:()=>{
+        // PAGEDATA.open=true;
+        // console.log('开启抽屉，查看历史记录')
+        if(LOG.collapsed){ // 开启日志容器状态
+          LOG.collapsed = !LOG.collapsed;
+        }else{// 关闭状态
+          LOG.collapsed = !LOG.collapsed;
+        }
+      },
+
+    })
     
 
     return {
@@ -611,6 +729,8 @@ export default {
       OSSUPLOAD,
       netImageFolderOptions,
       API,
+      LOG,
+      CreateTask
 
     };
   }
