@@ -13,7 +13,7 @@
 
       <h2 class="text-lg font-semibold text-gray-800">操作日志</h2>
       <!-- 可以在这里放一些操作图标，比如关闭按钮 -->
-      <a-button type="text" shape="circle" icon="关闭" />
+      <a-button type="text" shape="circle" icon="关闭" @click="LOG.changelogo"/>
 
     </header>
 
@@ -46,7 +46,7 @@
     <footer class="h-21 flex border-t border-gray-100 items-center justify-center shrink-0">
       <a-space>
         <a-button type="dashed">加载更多</a-button>
-        <a-button type="dashed">取消</a-button>
+        <a-button type="dashed" @click="LOG.changelogo">取消</a-button>
       </a-space>
     </footer>
   </div>

@@ -67,9 +67,9 @@
 
               <a-button 
                 type="primary" 
-                @click="CreateTask.pushAddwhitepic"                 
+                @click="CreateTask.BatchAdd"                 
                 :loading="CreateTask.loading"
-              >开始处理</a-button>
+              >批量处理</a-button>
 
             </a-space>
         </div>
@@ -98,7 +98,7 @@
 
         </div>
 
-        <div v-else class="flex-1 overflow-y-auto bg-gray-50 pt-4">
+        <div v-else class="flex-1 overflow-y-auto bg-gray-50 py-4">
 
           <!--列表-->
           <a-list
@@ -202,6 +202,16 @@
                   </div>
 
                   <template #actions>
+                      <a-button 
+                        type="primary" 
+                        ghost
+                        size="small" 
+                        class="font_size_12"
+                        :disabled="item.status !== undefined"
+                        @click="CreateTask.Addone(item)"
+                      >
+                        处理
+                      </a-button>
                       <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a>
                       <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">移除</a>
                   </template>
@@ -249,7 +259,7 @@
 
             <h2 class="text-lg font-semibold text-gray-800">操作日志</h2>
             <!-- 可以在这里放一些操作图标，比如关闭按钮 -->
-            <a-button type="text" shape="circle" icon="关闭" />
+            <a-button type="text" shape="circle" icon="关闭" @click="LOG.changelogo" />
 
           </header>
 
@@ -282,7 +292,7 @@
           <footer class="h-21 flex border-t border-gray-100 items-center justify-center shrink-0">
             <a-space>
               <a-button type="dashed">加载更多</a-button>
-              <a-button type="dashed">取消</a-button>
+              <a-button type="dashed" @click="LOG.changelogo">取消</a-button>
             </a-space>
           </footer>
         </div>
@@ -312,6 +322,7 @@ import * as utils from '@/assets/JS_Model/public_model';
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
+import { listItemMetaProps } from 'ant-design-vue/es/list/ItemMeta';
 
 export default {
   components: {
@@ -346,6 +357,7 @@ export default {
 
     const data = ref([
       {
+        m_id:'',
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
@@ -354,6 +366,7 @@ export default {
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
+        m_id:'',
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
@@ -362,6 +375,7 @@ export default {
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
+        m_id:'',
         name: 'Title 1',// 图片名称
         url:'',// 图片链接
         task_id:'',// 任务id
@@ -371,6 +385,7 @@ export default {
 
       },
       {
+        m_id:'',
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'',
         task_id:'',
@@ -379,6 +394,7 @@ export default {
         w_url:undefined,
       },
       {
+        m_id:'',
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'',
         task_id:'',
@@ -387,37 +403,14 @@ export default {
         w_url:undefined,
       },
       {
+        m_id:'',
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'',
         task_id:'',
         status:undefined,
         detection:'0',
         w_url:undefined,
-      },
-      {
-        name: '图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
-      {
-        name: 'Title 2',
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
-      {
-        name: 'Title 1',
-        url:'',
-        task_id:'1',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
+      }
     ]);
 
 
@@ -531,6 +524,8 @@ export default {
         // 验证格式
         select_data.forEach(element => {
 
+          console.log(element)
+
           // 格式
           var type = element.photo_info;
 
@@ -538,12 +533,13 @@ export default {
 
             var sucai_obj = {
               name: element.materil_name,// 图片名称
-              url: element.origin_url,
+              url: element.byte_url,
               task_id:undefined,
               status:undefined,
               detection:undefined,
               w_url:undefined,
             }
+            console.log(sucai_obj)
 
             data.value.unshift(sucai_obj)// 图片格式添加 到页面处理列表
 
@@ -641,8 +637,8 @@ export default {
 
       loading:false,// 按钮处理状态
 
-      // 开始处理白底图
-      pushAddwhitepic:()=>{
+      // 批量处理白底图===Celery===后台任务==高级版功能
+      BatchAdd:()=>{
 
         console.log(OSSUPLOAD.folderId)
 
@@ -682,7 +678,17 @@ export default {
         // })
 
         // 处理成功=》存储记录到操作日志；检测
-
+        // {
+        //   "success": true,
+        //   "data": {
+        //     "Data": {
+        //       "ImageURL": "http://vibktprfx-prod-prod-damo-eas-cn-shanghai.oss-cn-shanghai.aliyuncs.com/seg-common-image/2026-11-28/a7ab51da-ea81-433e-8991-83ea9a315c1c/image.jpg?Expires=1795838882&OSSAccessKeyId=LTAI4FoLmvQ9urWXgSRpDvh1&Signature=gNNHEtrcECXtkKh3DNc7zmohjrs%3D"
+        //     },
+        //     "RequestId": "01A2203B-3C5B-54D3-B55B-C9C92781C286"
+        //   },
+        //   "error": null,
+        //   "error_code": null
+        // }
         // 处理失败=提示失败=发送消息给客服钉钉
 
 
@@ -692,9 +698,93 @@ export default {
 
       },
 
-      // 验证必填参数文件夹id
+      // 单个处理==》前端调用
+      oneloading:false, // 处理按钮状态
+      Addone:(element)=>{
+        
+        // console.log('单个处理',element)
 
-      // 验证
+        // 第一步=================验证文件夹id
+        var file_obj = CreateTask.VerifyFolderId();
+        if(file_obj !== false){ // 验证文件夹id&文件路径成功
+
+          var folder_id = file_obj.folder_id;
+          var file_path = file_obj.file_path
+
+        }else{ // 文件夹id未填写=》》终端任务
+
+          tool.Fun_.message('info','请选择文件夹，素材文件不能为空！')
+
+          return
+
+        }
+        // 第一步=================验证文件夹id
+
+
+
+
+
+        // 第二步=================验证状态
+        var e_status = element.status;  // 任务状态 undefined=等待处理 0=处理中 1=处理成功 2=处理失败
+
+        if(e_status === undefined){     // 提交白底图接口
+
+          console.log('接口处理白底图')
+          
+          console.log(folder_id,file_path,element.url)
+
+          // 请求ALIYUN接口=====>生成白底图====>返回url
+
+          // 上传到素材库===链接请求素材库
+
+          // 回填白底图url到数据对象element
+          
+          // 验证白底图是否合格
+
+        }else{
+
+          tool.Fun_.message('info','已处理过的图片，无法重复提交图片！')
+
+          return
+
+        }
+        // 第二步=================验证状态
+
+      },
+
+      // 验证必填参数文件夹id&文件路径
+      VerifyFolderId:()=>{
+        // =============================== 验证选择素材文件是否为空
+        if(OSSUPLOAD.folderId === undefined){ // 素材文件为空
+          return false
+        }else{// 素材文件 不为空
+          // var folder_id  = OSSUPLOAD.folderId.at(-1);    // 文件目录id
+          // var file_path = OSSUPLOAD.file_name;           // 文件夹路径
+          // console.log('文件夹id',folder_id, file_path) // 验证选择素材文件是否为空
+          return {
+            folder_id: OSSUPLOAD.folderId.at(-1),
+            file_path:OSSUPLOAD.file_name
+          }
+        }
+        // ================================= 获取为处理的图片列表
+      },
+
+      // 验证白底图是否合规
+      VerifyWhitePic:async(w_url)=>{
+        
+        // 诊断通过=》true
+        await axios.post()
+
+        // 诊断驳回=》驳回原因
+        
+        return '诊断结果'
+      
+      },
+
+      // 上传图片到素材库
+      UploadImage:async()=>{
+        await axios.post()
+      }
 
     })
 
@@ -707,6 +797,7 @@ export default {
       collopenwidth:500,    // 右侧日志容器展开时候的宽度
       collclosdwidth:0,     // 右侧日志容器收起时候的宽度
       collbutton:10,        // 底部按钮距离
+
       // 切换右侧组件
       changelogo:()=>{
         // PAGEDATA.open=true;
@@ -717,6 +808,14 @@ export default {
           LOG.collapsed = !LOG.collapsed;
         }
       },
+      // 添加日志
+      add:(logdata)=>{
+
+      },
+      // 列表查询
+      list:()=>{
+
+      }
 
     })
     
