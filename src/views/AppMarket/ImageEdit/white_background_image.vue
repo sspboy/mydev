@@ -381,8 +381,45 @@ export default {
         task_id:'',// 任务id
         status:'2',// 任务状态0=处理中1=处理成功2=处理失败
         detection:'0', // 检测状态
-        w_url:undefined // 白底图地址
-
+        w_url:undefined, // 白底图地址
+        error_msg:"失败原因"
+      },
+      {
+        m_id:'',
+        name: 'Title 1',// 图片名称
+        url:'',// 图片链接
+        task_id:'',// 任务id
+        status:'2',// 任务状态 0=处理中 1=处理成功2 =处理失败
+        detection:undefined, // 检测状态 undefined=等待检测 0=检测通过1=检测驳回
+        w_url:undefined, // 白底图地址
+        error_msg:"失败原因"
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:undefined,
+        detection:'0',
+        w_url:undefined,
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:undefined,
+        detection:'0',
+        w_url:undefined,
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'',
+        task_id:'',
+        status:undefined,
+        detection:'0',
+        w_url:undefined,
       },
       {
         m_id:'',
@@ -616,7 +653,7 @@ export default {
 
       // 图片格式验证
       verification_image_type:(file_obj)=>{
-        let type_list = ['image/png','image/jpg','image/webp','image/gif']
+        let type_list = ['image/png','image/jpg','image/jpeg','image/webp','image/gif']
         let type = file_obj.type;// 文件格式类型
         if(type_list.includes(type)){
           console.log('格式验证通过',type)
@@ -732,6 +769,7 @@ export default {
           console.log('接口处理白底图')
           
           console.log(folder_id,file_path,element.url)
+          
 
           // 请求ALIYUN接口=====>生成白底图====>返回url
 
@@ -767,6 +805,24 @@ export default {
           }
         }
         // ================================= 获取为处理的图片列表
+      },
+
+      // 请求白底图地址
+      GetWhitePic:async(element)=>{
+
+        element.status = '0' // 任务状态 0=处理中 1=处理成功2 =处理失败
+
+        const res = await  axios.post(API.AppSrtoreAPI.GetWhitePic,{
+          "url":url
+        }).then(res=>{
+          
+          // element.status = '0'
+
+          return res
+
+        })
+
+        console.log(res)
       },
 
       // 验证白底图是否合规

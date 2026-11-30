@@ -630,7 +630,6 @@ export default defineComponent({
         const tool = new TOOL.TOOL()            // 工具方法
         const API = new utils.A_Patch()         // 请求接口地址合集
 
-
         const childimgDrawer = ref(false);      // 图片详情状态
         const childvideoDrawer = ref(false);    // 视频详情状态
 
@@ -703,12 +702,11 @@ export default defineComponent({
                     // console.log(total_child_material_num)
                     PAGEDATA.total_number = total_child_material_num
 
+                    console.log('素材菜单',res)
+
                     // 添加菜单名称和id
                     folder_info_list.forEach((obj, idx)=>{
                         
-                        // console.log(obj.operate_status)
-
-                        // parent_folder_id 父文件夹id
                         obj.title = obj.folder_name;
                         obj.key = obj.folder_id;                      
                         obj.isLeaf = true; 
@@ -724,22 +722,12 @@ export default defineComponent({
                             }
                         ]
 
-                        tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
-                            "folder_id":obj.folder_id,// 文件夹id
-                            "page_num":1,
-                            "page_size":10
-                        }).then((res)=>{
-                            var obj_child_f_list = res.data.data.folder_info.child_folder;
-                            if(obj_child_f_list.length !== 0){obj.isLeaf = false;}
-                        }).then(()=>{
-                            treeData.value=[...folder_info_list]
-                        })
+                        treeData.value=[...folder_info_list]
 
                     })
 
                     // 初始化图片列表
                     PAGEDATA.datalist = [...child_material]
-
                 })
 
             },
@@ -751,9 +739,9 @@ export default defineComponent({
                 var height = _info.height;
 
                 if(height == width){// 1:1
-                    var res =  {width:'100px'}
+                    var res =  {height:'100px'}
                 }else if(width > height){// 长大于宽
-                    var res =  {width:'100px'}
+                    var res =  {height:'100px'}
                 }else if(width < height){// 长小于宽
                     var res =  {height:'100px'}
                 }
@@ -814,6 +802,7 @@ export default defineComponent({
                     Material_Images.confirm_img_list.value.push(item)
                 }
             },
+
             // 获取checked状态
             get_checked_status:(event)=>{
                 var m_checked = event.target.checked; // 选择状态
@@ -830,13 +819,16 @@ export default defineComponent({
                 }
 
             },
+            
             // 去除选中得素材图片方法
             clear_img_fun:(item)=>{
                 const idx = Material_Images.confirm_img_list.value.indexOf(item);
                 if (idx > -1) Material_Images.confirm_img_list.value.splice(idx, 1);
             },
+            
             // 图片详情
             image_detaile:ref(undefined),
+
             // 视频详情
             video_detaile:ref(undefined)
         }
@@ -857,7 +849,7 @@ export default defineComponent({
 
                 var F_if = treeNode.key
 
-                // console.log('加载树', F_if)
+                console.log('加载树', F_if)
 
                 // 请求文件夹信息
                 tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
@@ -943,18 +935,57 @@ export default defineComponent({
         
         // 点击树型菜单方法
         const handleSelect = (keys, event) =>{
-            // console.log('文件夹id', keys) // 打印文件夹id
+
+            // console.log('文件夹id', keys, event) // 打印文件夹id
             // console.log('文件信息',event.node) // 打印节点信息
             PAGEDATA.BreadCrumb = [...event.node.breadcrumb] // 刷新面包屑
+
             // 判断是否刷新右侧素材列表
             if(keys.length > 0){
+
                 navData.value.folder_id = keys[0]
                 navData.value.page_num = 1;
                 navData.value.page_size = 10;
-
                 loadproductData(navData.value)
 
             }
+
+            // ============================================子文件夹 加载方法开始
+            var t_obj = event.node.dataRef;//点击的菜单原始对象
+            // console.log('子文件夹',t_obj.child_folder)
+
+            // child_folder = undefined = 没有查询过 子文件夹=》查询一次>判断是否有子文件夹：
+            if(t_obj.child_folder === undefined){
+                console.log('没有查询过')
+                // 判断是否加载子文件夹
+                tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
+                    "folder_id":t_obj.folder_id,// 文件夹id
+                    "page_num":1,
+                    "page_size":100
+                }).then((res)=>{
+                    var obj_child_f_list = res.data.data.folder_info.child_folder;
+                    if(obj_child_f_list.length !== 0){
+                        t_obj.child_folder = obj_child_f_list
+                        t_obj.isLeaf = false;
+                        expandedKeys.value.push(t_obj.folder_id) // 展开 点击的文件夹子
+                    }else{
+                        t_obj.child_folder = []
+                    }
+                })
+
+            }else{
+                // child_folder.length > 0 = 已经有子文件夹 无需任何方法；// t_obj.isLeaf = false 显示图标
+                if(t_obj.child_folder.length > 0){ // 如果有子文件夹=展开菜单
+                    expandedKeys.value.push(t_obj.folder_id) // 展开 点击的文件夹子
+                }
+                
+                // 如果无子文件夹=0
+                // child_folder.length = 0 已经查询过 但没有子文件夹 无需添加子文件夹；// t_obj.isLeaf = true 不显示图标
+
+            }
+            // ============================================子文件夹 加载方法结束
+
+
         }
 
         // 请求商品列表接口数据
@@ -1114,6 +1145,7 @@ export default defineComponent({
             uploadimglist.folder_value = ['0']
             childnetDrawer.value = !childnetDrawer.value;
         };
+
         // 图片地址上传列表
         const netimagesformRef = ref()// 表单验证
         const uploadimglist=reactive({
@@ -1135,10 +1167,12 @@ export default defineComponent({
                 tool.Fun_.message('info','图片上传数量最多不超过50！')
             }
         }
+
         // 删除网络图片地址
         const delimaginput=(index)=>{
             uploadimglist.list.splice(index, 1)
         }
+
         // 图片上传
         const Uploadnetimages=()=>{
 
@@ -1210,6 +1244,7 @@ export default defineComponent({
         const showvideouploadDrawer = () => {// 视频地址上传--关闭方法
             childvideouploadDrawer.value = !childvideouploadDrawer.value;
         };
+
         // 视频地址上传列表
         const uploadvideolist=reactive({
             list:[{value:''}],
@@ -1220,6 +1255,7 @@ export default defineComponent({
                isLeaf: false,
             }]
         })
+
         // 添加输入地址input
         const addivideoinput=()=>{
             var list_number = uploadvideolist.list.length;
@@ -1230,10 +1266,12 @@ export default defineComponent({
                 tool.Fun_.message('info','视频上传数量最多不超过50！')
             }
         }
+
         // 删除网络图片地址
         const delvideoinput=(index)=>{
             uploadvideolist.list.splice(index, 1)
         }
+
         // 视频上传
         const Uploadnetvideo=()=>{
 

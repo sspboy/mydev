@@ -38,7 +38,7 @@
                         <!-- 选择文件夹树形结构 开始 -->
                         <a-layout-sider width="300">
 
-                            <p style="padding: 20px 0 0 18px;font-size: 12px;">
+                            <p style="padding: 12px 0 0 16px;font-size: 12px;">
                                 <a-space-compact style="width: 100%" block>
                                     <a-tooltip title="素材库">
                                     <a-button><FolderOutlined /></a-button>
@@ -67,11 +67,11 @@
                             <!-- 不为空状态 innerHeight -->
                             <div v-else
                                 :style="{
-                                    height: PAGEDATA.innerHeight + 64 + 'px',
+                                    height: PAGEDATA.innerHeight + 78 + 'px',
                                     overflowY:'auto',
                                     overflowX:'auto',
                                     marginTop:'0px',
-                                    marginBottom:'10px',
+                                    marginBottom:'0px',
                                     padding:'10px 0 0 2px',
                                     
                                 }"
@@ -85,6 +85,7 @@
                                     :tree-data="PAGEDATA.treeData.value"
                                     @select="MaterialListMethod.Tree.handleSelect"
                                     show-icon
+                                    :loading="PAGEDATA.loading"
                                     style="font-size: 12px;"
                                 >
 
@@ -92,7 +93,8 @@
                                     <template #title="{ title, key, dataRef }">
 
                                         <a-row>
-                                            <a-col flex="1" style="min-width: 0"><div class="ellipsis" :title="title"> <FolderOutlined /> {{ title }}</div></a-col>
+                                            <a-col flex="1" style="min-width: 0">
+                                                <div class="ellipsis" :title="title"> <FolderOutlined /> {{ title }}</div></a-col>
                                             <a-col flex="148px" style="text-align: right;display: flex;justify-content: flex-end;gap: 4px;">
                                                 <span class="mater_op" @click.stop="folderManagement.handleAdd(dataRef)"><PlusOutlined /></span>
                                                 <span class="mater_op" @click.stop="folderManagement.handleEdit(dataRef)"><EditOutlined /></span>

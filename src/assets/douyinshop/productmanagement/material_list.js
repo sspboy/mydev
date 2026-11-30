@@ -173,6 +173,8 @@ export class MaterialListMethod {
         // 初始化素材菜单
         Loadtree:()=>{
 
+            this.PAGEDATA.loading = true
+
             tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
                 "folder_id":"0",// 文件夹id
                 "page_num":1,
@@ -213,16 +215,18 @@ export class MaterialListMethod {
                         }
                     ]
 
-                    tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
-                        "folder_id":obj.folder_id,// 文件夹id
-                        "page_num":1,
-                        "page_size":10
-                    }).then((res)=>{
-                        var obj_child_f_list = res.data.data.folder_info.child_folder;
-                        if(obj_child_f_list.length !== 0){obj.isLeaf = false;}
-                    }).then(()=>{
-                        this.PAGEDATA.treeData.value=[...folder_info_list]
-                    })
+                    this.PAGEDATA.treeData.value=[...folder_info_list]
+
+                    // tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
+                    //     "folder_id":obj.folder_id,// 文件夹id
+                    //     "page_num":1,
+                    //     "page_size":100
+                    // }).then((res)=>{
+                    //     var obj_child_f_list = res.data.data.folder_info.child_folder;
+                    //     if(obj_child_f_list.length !== 0){obj.isLeaf = false;}
+                    // }).then(()=>{
+                    //     this.PAGEDATA.treeData.value=[...folder_info_list]
+                    // })
                 })
 
                 // 初始化图片列表
@@ -306,7 +310,9 @@ export class MaterialListMethod {
 
         // 点击树型菜单方法
         handleSelect:(keys, event) =>{
+
             // console.log('文件夹id', keys) // 打印文件夹id
+
             // console.log('文件信息',event.node) // 打印节点信息
             this.PAGEDATA.BreadCrumb = [...event.node.breadcrumb] // 刷新面包屑
             // 判断是否刷新右侧素材列表
@@ -317,6 +323,43 @@ export class MaterialListMethod {
                 this.PAGEDATA.List_conditions.page = 1// 重置当前页数
                 this.load.loadproductData(this.navData.value)
             }
+
+            // ============================================子文件夹 加载方法开始
+            var t_obj = event.node.dataRef;//点击的菜单原始对象
+            // console.log('子文件夹',t_obj.child_folder)
+
+            // child_folder = undefined = 没有查询过 子文件夹=》查询一次>判断是否有子文件夹：
+            if(t_obj.child_folder === undefined){
+                // console.log('没有查询过',this.PAGEDATA)
+                // 判断是否加载子文件夹
+                tool.Http_.post(API.AppSrtoreAPI.material.getfolder,{
+                    "folder_id":t_obj.folder_id,// 文件夹id
+                    "page_num":1,
+                    "page_size":100
+                }).then((res)=>{
+                    var obj_child_f_list = res.data.data.folder_info.child_folder;
+                    if(obj_child_f_list.length !== 0){
+                        t_obj.child_folder = obj_child_f_list
+                        t_obj.isLeaf = false;
+                        this.PAGEDATA.expandedKeys.push(t_obj.folder_id) // 展开 点击的文件夹子
+                    }else{
+                        t_obj.child_folder = []
+                    }
+                })
+
+            }else{
+                // child_folder.length > 0 = 已经有子文件夹 无需任何方法；// t_obj.isLeaf = false 显示图标
+                if(t_obj.child_folder.length > 0){ // 如果有子文件夹=展开菜单
+                    this.PAGEDATA.expandedKeys.push(t_obj.folder_id) // 展开 点击的文件夹子
+                }
+                
+                // 如果无子文件夹=0
+                // child_folder.length = 0 已经查询过 但没有子文件夹 无需添加子文件夹；// t_obj.isLeaf = true 不显示图标
+
+            }
+            // ============================================子文件夹 加载方法结束
+
+
         }
     }
 
