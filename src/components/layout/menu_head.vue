@@ -33,7 +33,7 @@
 
       <div class="font_size_12 cursor right_tips">
 
-        <div ref="myDiv" id="mytest" style="font-size: 12px;"></div>
+        <!-- <div ref="myDiv" id="mytest" style="font-size: 12px;"></div> -->
 
       </div>
 
@@ -101,11 +101,17 @@ export default defineComponent({
         shopid.value = s;
         
         tool.mc_token.resh_mc_token(s).then((res)=>{
-            var token_obj = JSON.parse(localStorage.getItem('MCtoken'));//前端插件token对象
-            var t = token_obj[s].token // 前端插件token
-            token.value = t
-            // 多店铺
-            Load_MessagePlus(s,t) // 加载消息组件
+            
+          var token_obj = JSON.parse(localStorage.getItem('MCtoken'));//前端插件token对象
+
+          var t = token_obj[s].token // 前端插件token
+          
+          token.value = t
+
+            // 入参：：s:店铺id t:前端插件token
+            // Load_MessagePlus(s,t) // 加载消息组件
+
+
         })
       
       })

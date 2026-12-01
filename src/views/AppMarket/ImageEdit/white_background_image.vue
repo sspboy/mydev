@@ -65,11 +65,11 @@
                 <PlusOutlined /> 素材图片
               </a-button>
 
-              <a-button 
+              <!-- <a-button 
                 type="primary" 
                 @click="CreateTask.BatchAdd"                 
                 :loading="CreateTask.loading"
-              >批量处理</a-button>
+              >批量处理</a-button> -->
 
             </a-space>
         </div>
@@ -182,6 +182,11 @@
                   <!--图片名称-->
                   <div class="mt-1 pt-2 text-nowrap eading-loose text-base text-gray-700 truncate">
 
+                    <!--审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回 -->
+                    <a-tag v-if="item.detection === '0'" class="text-sm">审核中...</a-tag>
+                    <a-tag v-else-if="item.detection === '1'" class="text-sm" color="#87d068">审核通过</a-tag>
+                    <a-tag v-else-if="item.detection === '2'" class="text-sm" color="#ff4d4f">审核驳回</a-tag>
+
                     {{ item.name }}
 
                   </div>
@@ -212,7 +217,7 @@
                       >
                         处理
                       </a-button>
-                      <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a>
+                      <!-- <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a> -->
                       <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">移除</a>
                   </template>
 
@@ -225,7 +230,6 @@
 
         <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
           <a-space>
-
 
               <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
 
@@ -362,7 +366,7 @@ export default {
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
         status:'0',// 任务状态0=处理中1=处理成功2=处理失败
-        detection:'0', // 检测状态0=待检测-1=检测中-2=检测完毕
+        detection:'0', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
@@ -371,7 +375,7 @@ export default {
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
         status:'1',// 任务状态0=处理中1=处理成功2=处理失败
-        detection:'0', // 检测状态
+        detection:'1', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
@@ -380,17 +384,17 @@ export default {
         url:'',// 图片链接
         task_id:'',// 任务id
         status:'2',// 任务状态0=处理中1=处理成功2=处理失败
-        detection:'0', // 检测状态
+        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:undefined, // 白底图地址
         error_msg:"失败原因"
       },
       {
         m_id:'',
-        name: 'Title 1',// 图片名称
+        name: '官方验证白底图失败的案例',// 图片名称
         url:'',// 图片链接
         task_id:'',// 任务id
         status:'2',// 任务状态 0=处理中 1=处理成功2 =处理失败
-        detection:undefined, // 检测状态 undefined=等待检测 0=检测通过1=检测驳回
+        detection:'2', // 审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:undefined, // 白底图地址
         error_msg:"失败原因"
       },
@@ -400,7 +404,7 @@ export default {
         url:'',
         task_id:'',
         status:undefined,
-        detection:'0',
+        detection:'0', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:undefined,
       },
       {
@@ -449,9 +453,6 @@ export default {
         w_url:undefined,
       }
     ]);
-
-
-
 
 
     // 选择素材文件夹方式
@@ -737,12 +738,13 @@ export default {
 
       // 单个处理==》前端调用
       oneloading:false, // 处理按钮状态
-      Addone:(element)=>{
+      Addone:async(element)=>{
         
-        // console.log('单个处理',element)
+        console.log('单个处理',element)
 
         // 第一步=================验证文件夹id
-        var file_obj = CreateTask.VerifyFolderId();
+        var file_obj = CreateTask.VerifyFolderId(); // 验证必填参数文件夹id&文件路径
+
         if(file_obj !== false){ // 验证文件夹id&文件路径成功
 
           var folder_id = file_obj.folder_id;
@@ -765,19 +767,45 @@ export default {
         var e_status = element.status;  // 任务状态 undefined=等待处理 0=处理中 1=处理成功 2=处理失败
 
         if(e_status === undefined){     // 提交白底图接口
-
-          console.log('接口处理白底图')
           
-          console.log(folder_id,file_path,element.url)
-          
+          // console.log('接口处理白底图', folder_id, file_path, element.url)
+          try{
 
-          // 请求ALIYUN接口=====>生成白底图====>返回url
+            // 请求ALIYUN接口=====>生成白底图====>返回url===开始
+            const white_pic_res = await CreateTask.GetWhitePic(element)
+            console.log('白底图接口返回结果', white_pic_res)
 
-          // 上传到素材库===链接请求素材库
+            let status = white_pic_res.status; // 接口返回状态
 
-          // 回填白底图url到数据对象element
-          
-          // 验证白底图是否合格
+            if(status !== 200){ // 接口请求失败
+              element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
+              tool.Fun_.message('info','请求白底图接口失败！')
+              return
+            }
+            // 请求ALIYUN接口=====>生成白底图====>返回url===结束
+
+
+            // 上传到素材库===链接请求素材库====开始
+            const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
+            console.log('上传白底图到素材库', white_pic_res.data.data.Data.ImageURL)
+            console.log('上传白底图到素材库', upload_res)
+            // 上传到素材库===链接请求素材库====结束
+
+            // 回填白底图url到数据对象element
+            element.w_url = white_pic_res.data.data.Data.ImageURL;
+            element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
+
+            // 验证白底图是否合格
+            // const verify_res = await CreateTask.VerifyWhitePic(element, element.white_pic_url)
+
+            // 写入白底图处理日志明细
+          } catch (error) { // 请求失败
+            element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
+            console.error('请求消息组件失败:', error);
+          } finally { // 请求完成后，无论成功或失败，都将按钮loading状态重置为false
+            CreateTask.oneloading = false // 按钮loading状态
+          }
+
 
         }else{
 
@@ -812,34 +840,54 @@ export default {
 
         element.status = '0' // 任务状态 0=处理中 1=处理成功2 =处理失败
 
-        const res = await  axios.post(API.AppSrtoreAPI.GetWhitePic,{
-          "url":url
-        }).then(res=>{
-          
-          // element.status = '0'
-
-          return res
-
+        const res = await  axios.post(API.AppSrtoreAPI.oss.CreateWhiteImage,{
+          "url":element.url
         })
 
-        console.log(res)
+        return res
+
       },
 
       // 验证白底图是否合规
-      VerifyWhitePic:async(w_url)=>{
-        
+      VerifyWhitePic:async(element, w_url)=>{
         // 诊断通过=》true
-        await axios.post()
-
-        // 诊断驳回=》驳回原因
+        await axios.post(API.AppSrtoreAPI.material.verify_white_pic,{
+          "url":w_url
+        }).then(res=>{
+          
+          console.log(res)
+          
+          // 诊断通过=》true
+          element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+          // 诊断驳回=》驳回原因
+          element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+          // 驳回原因
+          element.error_msg = res.data.data.reason // 诊断驳回=》驳回原因
+          // type 0 代表合规，1 为边界问题，2 为无主体，3 含水印 / Logo，4 画面不居中，5 存在色块遮挡，6 背景非白底。
+          let type_info = {
+            '0': '合规',
+            '1': '边界问题',
+            '2': '无主体',
+            '3': '含水印 / Logo',
+            '4': '画面不居中',
+            '5': '存在色块遮挡',
+            '6': '背景非白底'
+          }
+          
+          return res // 诊断驳回=》驳回原因
         
-        return '诊断结果'
-      
+        })      
       },
 
       // 上传图片到素材库
-      UploadImage:async()=>{
-        await axios.post()
+      UploadImage:async(material_name,url)=>{
+        const res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
+          "folder_id": OSSUPLOAD.folderId.at(-1),
+          // "file_path": OSSUPLOAD.file_name,
+          "url":url,
+          "material_name":material_name
+        })
+        return res
       }
 
     })
@@ -866,6 +914,22 @@ export default {
       },
       // 添加日志
       add:(logdata)=>{
+        let u_data ={
+          "m_id":"123131",
+          "s_id":"121",
+          "b_id":"1212",
+          "name":"啊大苏打大大。jpg",
+          "url":"为无穷大无穷大的大事",
+          "task_id":"1231",
+          "status":"0",
+          "detection":"0",
+          "w_id":"12313123",
+          "w_url":"12312",
+          "folder_id":"12321",
+          "file_path":"12312"
+        }
+
+
 
       },
       // 列表查询

@@ -131,26 +131,26 @@ export class A_Patch{
             "editFolder":"api/douyin/material/editfolder",// 编辑文件夹
             "deleteFolder":"api/douyin/material/deletefolder",// 彻底删除文件夹
 
-            "list":"api/douyin/material/list",                  // 素材列表
-            "detaile":"api/douyin/material/getmaterialdetaile", // 素材详情
-            "deletematerial":"api/douyin/material/deletematerial", // 彻底删除素材
-            "movematerialrecyclebin":"api/douyin/material/movematerialrecyclebin",// 放入回收站
-            "easyshuttle":"api/douyin/material/easyshuttle",// 一键删除
-            "edit":"api/douyin/material/", // 编辑素材
-            "add":"api/douyin/material/add", // 添加素材
+            "list":"api/douyin/material/list",                                      // 素材列表
+            "detaile":"api/douyin/material/getmaterialdetaile",                     // 素材详情
+            "deletematerial":"api/douyin/material/deletematerial",                  // 彻底删除素材
+            "movematerialrecyclebin":"api/douyin/material/movematerialrecyclebin",  // 放入回收站
+            "easyshuttle":"api/douyin/material/easyshuttle",                        // 一键删除
+            "edit":"api/douyin/material/",                                          // 编辑素材
+            "add":"api/douyin/material/add",                                        // 添加素材
 
-            "recovermaterial":"api/douyin/material/recovermaterial",// 回收站恢复素材
-            "getcapinfo":"api/douyin/material/getcapinfo", // 网盘容量查询
-            "uploadmaterial":"api/douyin/material/uploadmaterial", // 素材上传接口-单张
-            "bacthuploadmaterial":"api/douyin/material/bacthuploadmaterial", // 素材上传接口-批量
+            "recovermaterial":"api/douyin/material/recovermaterial",                // 回收站恢复素材
+            "getcapinfo":"api/douyin/material/getcapinfo",                          // 网盘容量查询
+            "uploadmaterial":"api/douyin/material/uploadmaterial",                  // 素材上传接口-单张
+            "bacthuploadmaterial":"api/douyin/material/bacthuploadmaterial",        // 素材上传接口-批量
             
-            "batchgetvideodetaile":"api/douyin/material/batchgetvideodetaile", // 批量获取视频详情
-            "batchuploadvideo":"api/douyin/material/batchuploadvideo",// 视频上传-批量
+            "batchgetvideodetaile":"api/douyin/material/batchgetvideodetaile",      // 批量获取视频详情
+            "batchuploadvideo":"api/douyin/material/batchuploadvideo",              // 视频上传-批量
 
             // ===============素材上传记录 开始
-            "materialloglist":"api/douyin/materiallog/list",// 素材上传记录列表&批量删除
-            "materiallogadd":"api/douyin/materiallog/add",// 素材上传记录添加
-            "materiallogdetaile":"api/douyin/materiallog/",// 素材上传记录详情&删除&更新
+            "materialloglist":"api/douyin/materiallog/list",                        // 素材上传记录列表&批量删除
+            "materiallogadd":"api/douyin/materiallog/add",                          // 素材上传记录添加
+            "materiallogdetaile":"api/douyin/materiallog/",                         // 素材上传记录详情&删除&更新
             // ===============素材上传记录 结束
         },
         // 上传商品图片
