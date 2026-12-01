@@ -185,7 +185,14 @@
                     <!--审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回 -->
                     <a-tag v-if="item.detection === '0'" class="text-sm">审核中...</a-tag>
                     <a-tag v-else-if="item.detection === '1'" class="text-sm" color="#87d068">审核通过</a-tag>
-                    <a-tag v-else-if="item.detection === '2'" class="text-sm" color="#ff4d4f">审核驳回</a-tag>
+
+                    <a-tag v-else-if="item.detection === '2'" class="text-sm" color="#ff4d4f">
+                      <a-tooltip>
+                        <template #title>prompt text</template>
+                        审核驳回
+                      </a-tooltip>
+                    </a-tag>
+
 
                     {{ item.name }}
 
@@ -873,7 +880,7 @@ export default {
             '5': '存在色块遮挡',
             '6': '背景非白底'
           }
-          
+
           return res // 诊断驳回=》驳回原因
         
         })      
