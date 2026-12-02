@@ -224,6 +224,12 @@ export class A_Patch{
             "CreatePicVideo":"api/oss/createvideo", // 创建ppt视频video任务
             "SelectTaskProgress":"api/oss/selecttaskprogress",// 查询视频任务进度(视频url)
             "UploadImage":"api/oss/uploadimage"// 上传图片oss/uploadImage
+        },
+        // 白底图日志
+        whitepiclog:{
+            "list":"api/douyin/whiteimagelog/list",  // [post]列表&批量删除
+            "detaile":"api/douyin/whiteimagelog/",   // [get]+id详情&删除&更新
+            "add":"api/douyin/whiteimagelog/add"     // [post]
         }
     }
 }

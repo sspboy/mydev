@@ -118,10 +118,12 @@ const API = new utils.A_Patch()// 请求接口
             const startTime = Date.now();
             
             for (let i = 0; i < maxAttempts; i++) {
+
                 // 检查总超时
                 if (Date.now() - startTime > timeout) {
                     throw new Error('轮询超时');
                 }
+                
                 // api 地址 `/api/status/${taskId}`
                 const data = await axios.post(APIurl, postdata)
 

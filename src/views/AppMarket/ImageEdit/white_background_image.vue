@@ -225,6 +225,8 @@
                         处理
                       </a-button>
                       <!-- <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a> -->
+                      <a href="#" class="font_size_12" @click.prevent="console.log('详情')">详情</a>
+
                       <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">移除</a>
                   </template>
 
@@ -245,6 +247,9 @@
                 @click="LOG.changelogo"
                 >
                 查看历史记录</a-button>
+
+                <a-button type="dashed" @click="LOG.add">测试添加日志</a-button>
+
 
           </a-space>
         </div>
@@ -360,9 +365,6 @@ export default {
         key: '105',
         openKeys: 'PicEdit'
       },
-
-      
-      
     });
 
 
@@ -792,20 +794,46 @@ export default {
             // 请求ALIYUN接口=====>生成白底图====>返回url===结束
 
 
+
+
+
             // 上传到素材库===链接请求素材库====开始
             const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
             console.log('上传白底图到素材库', white_pic_res.data.data.Data.ImageURL)
             console.log('上传白底图到素材库', upload_res)
+            let w_id = upload_res.data.data.material_id; // 白底图的->素材id
+            let audit_status = upload_res.data.data.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
+            
+            
+            // 上传成功后 需要4秒 才审核完毕；
+            const result = await CreateTask.poll(w_id, {
+                APIurl: API.AppSrtoreAPI.material.detaile,// 请求素材审核状态的API地址
+                maxAttempts: 3 // 假设只允许轮询3次
+            });
+            console.log('任务成功：', result);
+
+
+            // 上传成功=》回填白底图url到数据对象element，添加日志记录
+            // LOG.add() // 添加日志记录
+            // 上传失败=》提示上传失败
+
             // 上传到素材库===链接请求素材库====结束
 
-            // 回填白底图url到数据对象element
-            element.w_url = white_pic_res.data.data.Data.ImageURL;
+
+
+
+
+
+            
+            element.w_url = white_pic_res.data.data.Data.ImageURL;// 回填白底图url到数据对象element
             element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
 
             // 验证白底图是否合格
             // const verify_res = await CreateTask.VerifyWhitePic(element, element.white_pic_url)
 
             // 写入白底图处理日志明细
+
+
           } catch (error) { // 请求失败
             element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
             console.error('请求消息组件失败:', error);
@@ -858,7 +886,7 @@ export default {
       // 验证白底图是否合规
       VerifyWhitePic:async(element, w_url)=>{
         // 诊断通过=》true
-        await axios.post(API.AppSrtoreAPI.material.verify_white_pic,{
+        const res = await axios.post(API.AppSrtoreAPI.material.verify_white_pic,{
           "url":w_url
         }).then(res=>{
           
@@ -866,10 +894,13 @@ export default {
           
           // 诊断通过=》true
           element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+
           // 诊断驳回=》驳回原因
           element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+
           // 驳回原因
           element.error_msg = res.data.data.reason // 诊断驳回=》驳回原因
+
           // type 0 代表合规，1 为边界问题，2 为无主体，3 含水印 / Logo，4 画面不居中，5 存在色块遮挡，6 背景非白底。
           let type_info = {
             '0': '合规',
@@ -894,8 +925,67 @@ export default {
           "url":url,
           "material_name":material_name
         })
+
+        let m_id = res.data.data.material_id;  // 素材id
+        let audit_status = res.data.data.audit_status; // 素材审核状态
+
+        
+        // 素材审核结果素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
+        // 审核通过=》返回素材url
+        // 审核拒绝=》返回驳回原因
+
+
         return res
-      }
+      },
+      // 轮询请求素材地址方法
+      polling:async function poll(taskId, options = {}) {
+
+          const {
+              interval = 4000,      // 间隔 ms
+              maxAttempts = 20,     // 最大轮询次数
+              timeout = 60000,      // 总超时 ms
+              onProgress,           // 进度回调
+              APIurl = undefined,   // post-API-地址
+              postdata = undefined  // post-data发送数据
+              // 状态字段
+          } = options;
+          
+          const startTime = Date.now();
+          
+          for (let i = 0; i < maxAttempts; i++) {
+
+              // 检查总超时
+              if (Date.now() - startTime > timeout) {
+                  throw new Error('轮询超时');
+              }
+              
+              // api 地址 `/api/status/${taskId}`
+              const data = await axios.post(APIurl, postdata)
+
+              // console.log(data)
+              // const data = await res.json();
+              
+              onProgress?.(data, i + 1);
+
+              // 检查状态字段 审核完毕 输出 
+              if (data.data.data.audit_status === "3") {
+
+                  return data;
+
+              }
+              
+              // if (data.data.Data.Status !== 'failed') {
+
+              //     throw new Error(data.error || '处理失败');
+
+              // }
+              
+              // 等待后下一次
+              await new Promise(r => setTimeout(r, interval));
+          }
+          
+          throw new Error('超过最大轮询次数');
+      },
 
     })
 
@@ -920,21 +1010,25 @@ export default {
         }
       },
       // 添加日志
-      add:(logdata)=>{
+      add:()=>{
+
         let u_data ={
           "m_id":"123131",
-          "s_id":"121",
-          "b_id":"1212",
+          // "s_id":"121",
+          // "b_id":"1212",
           "name":"啊大苏打大大。jpg",
           "url":"为无穷大无穷大的大事",
-          "task_id":"1231",
-          "status":"0",
-          "detection":"0",
-          "w_id":"12313123",
-          "w_url":"12312",
+          "task_id":"1231", // 任务id
+          "status":"0", // 处理状态
+          "detection":"0", // 审核结果
+          "w_id":"12313123", // 处理后的白底图素材id
+          "w_url":"12312",  // 处理后的白底图素材url
           "folder_id":"12321",
           "file_path":"12312"
         }
+        axios.post(API.AppSrtoreAPI.whitepiclog.add,u_data).then(res=>{
+          console.log('添加日志',res)
+        })
 
 
 
