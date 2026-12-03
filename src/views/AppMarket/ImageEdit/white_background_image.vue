@@ -182,34 +182,37 @@
                   <!--图片名称-->
                   <div class="mt-1 pt-2 text-nowrap eading-loose text-base text-gray-700 truncate">
 
-                    <!--审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回 -->
-                    <a-tag v-if="item.detection === '0'" class="text-sm">审核中...</a-tag>
-                    <a-tag v-else-if="item.detection === '1'" class="text-sm" color="#87d068">审核通过</a-tag>
-
-                    <a-tag v-else-if="item.detection === '2'" class="text-sm" color="#ff4d4f">
-                      <a-tooltip>
-                        <template #title>prompt text</template>
-                        审核驳回
-                      </a-tooltip>
-                    </a-tag>
-
-
                     {{ item.name }}
 
                   </div>
 
                   <!--处理状态-->
-                  <div class=" flex-1 text-left min-w-0">
+                  <div class=" flex-1 text-left min-w-0 h-6">
 
-                
-
-
-                    <!--图片检测失败的-原因说明
+                    <!--图片检测失败的-原因说明-->
                     <p class="m-0 text-nowrap pt-1 eading-loose text-base truncate">
 
-                      平台白底图检测返回结果
+                      <!--图片素材上传-审核状态 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；-->
+                      <a-tag v-if="item.audit_status === undefined" class="text-sm">素材等待上传...</a-tag>
+                      <a-tag v-else-if="item.audit_status === '1'" class="text-sm">素材等待审核</a-tag>
+                      <a-tag v-else-if="item.audit_status === '2'" class="text-sm" color="orange">
+                      素材审核中
+                      </a-tag>
+                      <a-tag v-else-if="item.audit_status === '3'" class="text-sm" color="#87d068">素材审核通过</a-tag>
+                      <a-tag v-else-if="item.audit_status === '4'" class="text-sm" color="#ff4d4f">素材拒绝</a-tag>
 
-                    </p>-->
+                      <!--白底图合规-审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回 -->
+                      <a-tag v-if="item.detection === undefined" class="text-sm">白底图等待审核...</a-tag>
+                      <a-tag v-else-if="item.detection === '0'" class="text-sm" color="orange">白底图审核中</a-tag>
+                      <a-tag v-else-if="item.detection === '1'" class="text-sm" color="#87d068">白底图审核通过</a-tag>
+                      <a-tag v-else-if="item.detection === '2'" class="text-sm" color="#ff4d4f">
+                        <a-tooltip>
+                          <template #title>prompt text</template>
+                          白底图审核驳回
+                        </a-tooltip>
+                      </a-tag>
+
+                    </p>
 
                   </div>
 
@@ -227,7 +230,7 @@
                       <!-- <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a> -->
                       <a href="#" class="font_size_12" @click.prevent="console.log('详情')">详情</a>
 
-                      <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">移除</a>
+                      <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">删除</a>
                   </template>
 
                 </a-card>
@@ -237,7 +240,7 @@
           </a-list>
         </div>
 
-        <div class="flex-shrink-0 h-[64px] pt-5 pl-4 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
+        <div class="flex-shrink-0 h-[64px] pt-5 pl-4 pr-8 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
           <a-space>
 
               <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
@@ -249,16 +252,33 @@
                 查看历史记录</a-button>
 
                 <a-button type="dashed" @click="LOG.add">测试添加日志</a-button>
-
+                <a-button type="dashed" @click="PAGEDATA.afterOpenChange">查抽屉看详情</a-button>
 
           </a-space>
+
+          <nav_pagination :fandata="PAGEDATA" v-on:complete="page_turning"/>
+
         </div>
 
       </a-layout-content>
 
+      <!--右侧抽屉 图片详情 开始-->
+      <a-drawer
+        v-model:open="PAGEDATA.open"
+        title="图片详情"
+        placement="right"
+        width="420"
+      >
+        <div class="text-sm">
+          <p class="mb-2">白底图处理详情</p>
+          <p>请从列表中选择图片查看详情。</p>
+        </div>
 
-
-
+        <template #footer>
+          <a-button @click="PAGEDATA.afterOpenChange">关闭</a-button>
+        </template>
+      </a-drawer>
+      <!--右侧抽屉 图片详情 结束-->
 
       <!--右侧容器 显示 上传素材日志 开始-->
       <a-layout-sider 
@@ -315,10 +335,6 @@
       </a-layout-sider>
       <!--右侧容器 显示 上传素材日志 结束-->
 
-
-
-
-
     </a-layout>
 
 </a-layout>
@@ -338,7 +354,6 @@ import * as utils from '@/assets/JS_Model/public_model';
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
-import { listItemMetaProps } from 'ant-design-vue/es/list/ItemMeta';
 
 export default {
   components: {
@@ -365,16 +380,79 @@ export default {
         key: '105',
         openKeys: 'PicEdit'
       },
+      // 查询组件配置
+      List_conditions:reactive({
+        "page":1,            // 当前页面
+        "size":10,           // 显示数量
+      }),
+      // 右侧抽屉开关状态
+      open: false,
+      // 抽屉开关完成后的状态同步
+      afterOpenChange: () => {
+        PAGEDATA.open = !PAGEDATA.open;
+        console.log('抽屉状态:', PAGEDATA.open);
+      },
     });
 
 
     const data = ref([
+      
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'',
+        status:undefined,
+        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_url:undefined,
+      },
       {
         m_id:'',
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
-        status:'0',// 任务状态0=处理中1=处理成功2=处理失败
+        status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:undefined,// 素材上传后的-审核状态
+        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'123',// 任务id
+        status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:'1',// 素材上传后的-审核状态
+        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'123',// 任务id
+        status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:'2',// 素材上传后的-审核状态
+        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'123',// 任务id
+        status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:'4',// 素材上传后的-审核状态
+        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+      },
+      {
+        m_id:'',
+        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'123',// 任务id
+        status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:'3',// 素材上传后的-审核状态
         detection:'0', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
@@ -383,84 +461,35 @@ export default {
         name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'123',// 任务id
-        status:'1',// 任务状态0=处理中1=处理成功2=处理失败
+        status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:'3',// 素材上传后的-审核状态
         detection:'1', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
       },
       {
         m_id:'',
-        name: 'Title 1',// 图片名称
-        url:'',// 图片链接
+        name: '官方验证白底图失败的案例',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'',// 任务id
-        status:'2',// 任务状态0=处理中1=处理成功2=处理失败
+        status:'1',// 任务状态 0=处理中 1=处理成功2 =处理失败
+        audit_status:'3',// 素材上传后的-审核状态
+        detection:'2', // 审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        error_msg:"失败原因"
+      },
+
+      {
+        m_id:'',
+        name: 'Title 1',// 图片名称
+        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
+        task_id:'',// 任务id
+        status:'2',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+        audit_status:undefined,// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
         w_url:undefined, // 白底图地址
         error_msg:"失败原因"
       },
-      {
-        m_id:'',
-        name: '官方验证白底图失败的案例',// 图片名称
-        url:'',// 图片链接
-        task_id:'',// 任务id
-        status:'2',// 任务状态 0=处理中 1=处理成功2 =处理失败
-        detection:'2', // 审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:undefined, // 白底图地址
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:undefined,
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'',
-        task_id:'',
-        status:undefined,
-        detection:'0',
-        w_url:undefined,
-      }
+      
     ]);
 
 
@@ -583,6 +612,7 @@ export default {
               url: element.byte_url,
               task_id:undefined,
               status:undefined,
+              audit_status:undefined,
               detection:undefined,
               w_url:undefined,
             }
@@ -718,31 +748,6 @@ export default {
         }
 
         console.log('处理开始ing')
-
-        // 将图片发送给接口，回调白底图地址；
-        // axios.post('',data).then((result)=>{
-        //   console.log(result)
-        // })
-
-        // 处理成功=》存储记录到操作日志；检测
-        // {
-        //   "success": true,
-        //   "data": {
-        //     "Data": {
-        //       "ImageURL": "http://vibktprfx-prod-prod-damo-eas-cn-shanghai.oss-cn-shanghai.aliyuncs.com/seg-common-image/2026-11-28/a7ab51da-ea81-433e-8991-83ea9a315c1c/image.jpg?Expires=1795838882&OSSAccessKeyId=LTAI4FoLmvQ9urWXgSRpDvh1&Signature=gNNHEtrcECXtkKh3DNc7zmohjrs%3D"
-        //     },
-        //     "RequestId": "01A2203B-3C5B-54D3-B55B-C9C92781C286"
-        //   },
-        //   "error": null,
-        //   "error_code": null
-        // }
-        // 处理失败=提示失败=发送消息给客服钉钉
-
-
-
-        // 弹窗提示，请勿离开，当前任务处理中...离开后任务将失效！
-        
-
       },
 
       // 单个处理==》前端调用
@@ -756,8 +761,8 @@ export default {
 
         if(file_obj !== false){ // 验证文件夹id&文件路径成功
 
-          var folder_id = file_obj.folder_id;
-          var file_path = file_obj.file_path
+          var folder_id = file_obj.folder_id; // 文件目录id
+          var file_path = file_obj.file_path // 文件夹路径
 
         }else{ // 文件夹id未填写=》》终端任务
 
@@ -773,14 +778,15 @@ export default {
 
 
         // 第二步=================验证状态
-        var e_status = element.status;  // 任务状态 undefined=等待处理 0=处理中 1=处理成功 2=处理失败
+        var url = element.url;          // 图片地址不为空、不为undefined、状态为未处理的图片，才可以提交白底图接口
+        var e_status = element.status;  // 1任务状态 undefined=等待处理 0=处理中 1=处理成功 2=处理失败
 
-        if(e_status === undefined){     // 提交白底图接口
+        if(e_status === undefined && url !== undefined && url !== ''){     // 提交白底图接口
           
           // console.log('接口处理白底图', folder_id, file_path, element.url)
           try{
 
-            // 请求ALIYUN接口=====>生成白底图====>返回url===开始
+            // 1、请求ALIYUN接口=====>生成白底图====>返回url===开始
             const white_pic_res = await CreateTask.GetWhitePic(element)
             console.log('白底图接口返回结果', white_pic_res)
 
@@ -797,23 +803,41 @@ export default {
 
 
 
-            // 上传到素材库===链接请求素材库====开始
+            // 2、上传到素材库===链接请求素材库====开始
             const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
-            console.log('上传白底图到素材库', white_pic_res.data.data.Data.ImageURL)
-            console.log('上传白底图到素材库', upload_res)
+            // console.log('上传白底图到素材库', white_pic_res.data.data.Data.ImageURL)
+            // console.log('上传白底图到素材库', upload_res)
             let w_id = upload_res.data.data.material_id; // 白底图的->素材id
             let audit_status = upload_res.data.data.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
             
-            
-            // 上传成功后 需要4秒 才审核完毕；
-            const result = await CreateTask.poll(w_id, {
+            // 上传成功后 轮询请求 需要4秒 才审核完毕；
+            const result = await CreateTask.polling(w_id, {
                 APIurl: API.AppSrtoreAPI.material.detaile,// 请求素材审核状态的API地址
-                maxAttempts: 3 // 假设只允许轮询3次
+                maxAttempts: 3, // 假设只允许轮询3次
+                postdata:{
+                  "material_id": w_id
+                },
             });
-            console.log('任务成功：', result);
+
+            console.log('任务成功：', result); // 素材上传 返回结果
+            // 2、上传到素材库===链接请求素材库====结束
 
 
-            // 上传成功=》回填白底图url到数据对象element，添加日志记录
+
+
+
+
+
+            // 素材上传成功=》回填白底图url到数据对象element，添加日志记录
+            if(audit_status === 3){ // 素材审核通过
+              element.w_url = upload_res.data.data.byte_url;// 回填白底图url到数据对象element
+              element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
+              tool.Fun_.message('success','白底图处理成功！')
+            }else if(audit_status === 4){ // 素材审核驳回
+              element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
+              element.error_msg = upload_res.data.data.reason // 驳回原因
+              tool.Fun_.message('info','白底图审核驳回！')
+            }
             // LOG.add() // 添加日志记录
             // 上传失败=》提示上传失败
 
@@ -878,7 +902,7 @@ export default {
         const res = await  axios.post(API.AppSrtoreAPI.oss.CreateWhiteImage,{
           "url":element.url
         })
-
+        console.log('请求白底图接口返回结果',res)
         return res
 
       },
@@ -962,13 +986,13 @@ export default {
               // api 地址 `/api/status/${taskId}`
               const data = await axios.post(APIurl, postdata)
 
-              // console.log(data)
+              console.log(data)
               // const data = await res.json();
               
               onProgress?.(data, i + 1);
 
               // 检查状态字段 审核完毕 输出 
-              if (data.data.data.audit_status === "3") {
+              if (data.data.data.audit_status === 3) { // 审核通过
 
                   return data;
 
@@ -1039,6 +1063,16 @@ export default {
       }
 
     })
+
+    // 【翻页-组件 回调方法】========================================开始
+    const page_turning = (data)=>{
+
+        navData.value.page = data.page;
+
+        navData.value.size = data.page_size;
+
+
+    }
     
 
     return {
@@ -1050,7 +1084,8 @@ export default {
       netImageFolderOptions,
       API,
       LOG,
-      CreateTask
+      CreateTask,
+      page_turning
 
     };
   }

@@ -115,35 +115,20 @@ description: 新建视图文件
 - 读取 --name <文件路径> 
 - 参考代码片段请读取并参考 `references/right-sider.vue` 的内容写入`<文件路径>`vue文件的a-layout-content标签后面；
 - 参考代码片段，在当前页面添加方法LOG，与容器绑定值对应：
-- 在当前模板footer中添加调用按钮：
-<a-button type="" @click="LOG.changelogo">查看右侧画布</a-button>;
+- 在当前模板footer中添加调用按钮：<a-button type="dashed" @click="LOG.changelogo">查看右侧画布</a-button>
 
 
-## 查询片段
-当 <command> 为 '查询条件' 时：
+## 右侧抽屉
+当 <command> 为 '右侧抽屉' 时：
+- 读取 --name <文件路径> 
+- 参考代码片段请读取并参考 `references/right_a-drawer.vue` 的内容写入`<文件路径>`vue文件的a-layout-content标签后面;
+- 抽屉开启、关闭的状态：open = false, 这个状态放在PAGEDATA里面;
+- 参考代码片段中的afterOpenChange 方法放在 PAGEDATA 里面;
+- 指定详情按钮,添加到页面 绑定方法：<a-button type="dashed" @click="PAGEDATA.afterOpenChange(true)">查抽屉看详情</a-button>;
 
-1、表单form代码片段
-  - 当用户需要表格、列表时，请读取并参考 `references/form-template.vue` 的内容。
-  - 根据用户的具体字段需求，修改模板中的 `columns` 和 `dataSource`。
-2、表单fromdata代码片段
-3、提交、取消、清除数据方法绑定
-4、添加位置固定为顶部布局的容器中
+## 删除弹窗
+当 <command> 为 '右侧抽屉' 时：
 
-
-## 列表片段
-当 <command> 为 '列表' 时：
-1、列表类型：单列列表
-2、列表类型：多列列表
-3、列表类型：表格列表
-4、列表类型：下拉加载
-
-## 添加组件
-当 <command> 为 '组件' 时：
-输入目标文件路径以及文件名称，添加组件名称；
-将组件应用到指定的目标文件中，添加调用组件方法，传输给组件的数据格式。
-
-## 联调接口
-当 <command> 为 '接口' 时：
 
 
 
