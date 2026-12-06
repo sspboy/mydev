@@ -794,6 +794,7 @@ export default {
 
             if(status !== 200){ // 接口请求失败
               element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
+              // 添加到操作日志
               tool.Fun_.message('info','请求白底图接口失败！')
               return
             }
@@ -806,7 +807,7 @@ export default {
             // 2、上传到素材库===链接请求素材库====开始
             const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
             // console.log('上传白底图到素材库', white_pic_res.data.data.Data.ImageURL)
-            // console.log('上传白底图到素材库', upload_res)
+            // console.log('上传白底图到素材库的结果', upload_res)
             let w_id = upload_res.data.data.material_id; // 白底图的->素材id
             let audit_status = upload_res.data.data.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
             
@@ -819,7 +820,16 @@ export default {
                 },
             });
 
-            console.log('任务成功：', result); // 素材上传 返回结果
+            console.log('任务成功：', result); // 素材上传 请求了3次，间隔4秒/次 返回结果
+
+
+            // 上传失败>>记录到日志
+            // 提示上传失败
+            // 上传成功>>继续下一步
+            // 素材审核通过>>继续下一步>>改变页面任务状态
+            // 素材审核驳回>>继续下一步>>改变页面任务状态
+
+
             // 2、上传到素材库===链接请求素材库====结束
 
 
@@ -828,20 +838,20 @@ export default {
 
 
 
-            // 素材上传成功=》回填白底图url到数据对象element，添加日志记录
-            if(audit_status === 3){ // 素材审核通过
-              element.w_url = upload_res.data.data.byte_url;// 回填白底图url到数据对象element
-              element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
-              tool.Fun_.message('success','白底图处理成功！')
-            }else if(audit_status === 4){ // 素材审核驳回
-              element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
-              element.error_msg = upload_res.data.data.reason // 驳回原因
-              tool.Fun_.message('info','白底图审核驳回！')
-            }
+            // 3、检测白底图 =========素材上传成功=》回填白底图url到数据对象element，添加日志记录====开始
+            // if(audit_status === 3){ // 素材审核通过
+            //   element.w_url = upload_res.data.data.byte_url;// 回填白底图url到数据对象element
+            //   element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
+            //   tool.Fun_.message('success','白底图处理成功！')
+            // }else if(audit_status === 4){ // 素材审核驳回
+            //   element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
+            //   element.error_msg = upload_res.data.data.reason // 驳回原因
+            //   tool.Fun_.message('info','白底图审核驳回！')
+            // }
             // LOG.add() // 添加日志记录
             // 上传失败=》提示上传失败
 
-            // 上传到素材库===链接请求素材库====结束
+            // 3、检测白底图 =========素材上传成功=》回填白底图url到数据对象element，添加日志记录====结束
 
 
 
@@ -849,8 +859,8 @@ export default {
 
 
             
-            element.w_url = white_pic_res.data.data.Data.ImageURL;// 回填白底图url到数据对象element
-            element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
+            // element.w_url = white_pic_res.data.data.Data.ImageURL;// 回填白底图url到数据对象element
+            // element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
 
             // 验证白底图是否合格
             // const verify_res = await CreateTask.VerifyWhitePic(element, element.white_pic_url)
@@ -873,7 +883,6 @@ export default {
           return
 
         }
-        // 第二步=================验证状态
 
       },
 
@@ -991,18 +1000,24 @@ export default {
               
               onProgress?.(data, i + 1);
 
-              // 检查状态字段 审核完毕 输出 
-              if (data.data.data.audit_status === 3) { // 审核通过
+              // 检查状态字段 审核完毕 输出 状态
+              let audit_status=data.data.data.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
+
+              if (audit_status=== 3 || audit_status=== 4) { // 审核通过或驳回
 
                   return data;
 
-              }
+              }else if(audit_status=== 1){ // 等待审核
+
+                  // 变更上传素材状态为：等待审核
               
-              // if (data.data.Data.Status !== 'failed') {
+              }else if(audit_status=== 2){ // 审核中
+                
+                  // 变更上传素材状态为：审核中
 
-              //     throw new Error(data.error || '处理失败');
-
-              // }
+              }else{
+                  console.log('轮询中，等待审核结果',audit_status)
+              }
               
               // 等待后下一次
               await new Promise(r => setTimeout(r, interval));
