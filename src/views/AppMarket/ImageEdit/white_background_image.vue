@@ -207,7 +207,7 @@
                       <a-tag v-else-if="item.detection === '1'" class="text-sm" color="#87d068">白底图审核通过</a-tag>
                       <a-tag v-else-if="item.detection === '2'" class="text-sm" color="#ff4d4f">
                         <a-tooltip>
-                          <template #title>prompt text</template>
+                          <template #title>{{ item.error_msg }}</template>
                           白底图审核驳回
                         </a-tooltip>
                       </a-tag>
@@ -788,7 +788,6 @@ export default {
 
             // 1、请求ALIYUN接口=====>生成白底图====>返回url===开始
             const white_pic_res = await CreateTask.GetWhitePic(element)
-            console.log('白底图接口返回结果', white_pic_res)
 
             let status = white_pic_res.status; // 接口返回状态
 
@@ -806,13 +805,11 @@ export default {
 
             // 2、上传到素材库===链接请求素材库====开始
             const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
-            // console.log('上传白底图到素材库', white_pic_res.data.data.Data.ImageURL)
-            // console.log('上传白底图到素材库的结果', upload_res)
+
             let w_id = upload_res.data.data.material_id; // 白底图的->素材id
-            let audit_status = upload_res.data.data.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
             
             // 上传成功后 轮询请求 需要4秒 才审核完毕；
-            const result = await CreateTask.polling(w_id, {
+            const result = await CreateTask.polling(element, {
                 APIurl: API.AppSrtoreAPI.material.detaile,// 请求素材审核状态的API地址
                 maxAttempts: 3, // 假设只允许轮询3次
                 postdata:{
@@ -820,53 +817,26 @@ export default {
                 },
             });
 
-            console.log('任务成功：', result); // 素材上传 请求了3次，间隔4秒/次 返回结果
+            console.log('任务执行完成：', result); // 素材上传 请求了3次，间隔4秒/次 返回结果
+            let audit_status = result.data.data.material_info.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
 
-
-            // 上传失败>>记录到日志
+            // 【上传失败】>> 记录到日志
             // 提示上传失败
-            // 上传成功>>继续下一步
-            // 素材审核通过>>继续下一步>>改变页面任务状态
-            // 素材审核驳回>>继续下一步>>改变页面任务状态
 
+            // 【上传成功】>> 继续下一步
+            if(audit_status === 3){// 素材审核通过>>继续下一步>>改变页面任务状态
+              
+              // 验证白底图是否合格
+              CreateTask.VerifyWhitePic(element, element.w_url)
+
+            }else if(audit_status === 4){// 素材审核驳回>>继续下一步>>改变页面任务状态
+              
+              // 添加日志记录
+              return
+            
+            }
 
             // 2、上传到素材库===链接请求素材库====结束
-
-
-
-
-
-
-
-            // 3、检测白底图 =========素材上传成功=》回填白底图url到数据对象element，添加日志记录====开始
-            // if(audit_status === 3){ // 素材审核通过
-            //   element.w_url = upload_res.data.data.byte_url;// 回填白底图url到数据对象element
-            //   element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
-            //   tool.Fun_.message('success','白底图处理成功！')
-            // }else if(audit_status === 4){ // 素材审核驳回
-            //   element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
-            //   element.error_msg = upload_res.data.data.reason // 驳回原因
-            //   tool.Fun_.message('info','白底图审核驳回！')
-            // }
-            // LOG.add() // 添加日志记录
-            // 上传失败=》提示上传失败
-
-            // 3、检测白底图 =========素材上传成功=》回填白底图url到数据对象element，添加日志记录====结束
-
-
-
-
-
-
-            
-            // element.w_url = white_pic_res.data.data.Data.ImageURL;// 回填白底图url到数据对象element
-            // element.status = '1' // 任务状态 0=处理中 1=处理成功2 =处理失败
-
-            // 验证白底图是否合格
-            // const verify_res = await CreateTask.VerifyWhitePic(element, element.white_pic_url)
-
-            // 写入白底图处理日志明细
-
 
           } catch (error) { // 请求失败
             element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
@@ -918,36 +888,60 @@ export default {
 
       // 验证白底图是否合规
       VerifyWhitePic:async(element, w_url)=>{
-        // 诊断通过=》true
-        const res = await axios.post(API.AppSrtoreAPI.material.verify_white_pic,{
-          "url":w_url
-        }).then(res=>{
-          
-          console.log(res)
-          
-          // 诊断通过=》true
-          element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-
-          // 诊断驳回=》驳回原因
-          element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-
-          // 驳回原因
-          element.error_msg = res.data.data.reason // 诊断驳回=》驳回原因
-
-          // type 0 代表合规，1 为边界问题，2 为无主体，3 含水印 / Logo，4 画面不居中，5 存在色块遮挡，6 背景非白底。
-          let type_info = {
-            '0': '合规',
-            '1': '边界问题',
-            '2': '无主体',
-            '3': '含水印 / Logo',
-            '4': '画面不居中',
-            '5': '存在色块遮挡',
-            '6': '背景非白底'
-          }
-
-          return res // 诊断驳回=》驳回原因
         
-        })      
+
+        element.detection = '0' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+
+        // 诊断通过=》true
+        const res = await axios.post(API.AppSrtoreAPI.dou_product.imgwhiteCheck,{
+          
+          "image_url":w_url
+
+        })
+
+        
+        // type 0 代表合规，1 为边界问题，2 为无主体，3 含水印 / Logo，4 画面不居中，5 存在色块遮挡，6 背景非白底。
+        let type_info = {
+          '0': '合规',
+          '1': '边界问题',
+          '2': '无主体',
+          '3': '含水印 / Logo',
+          '4': '画面不居中',
+          '5': '存在色块遮挡',
+          '6': '背景非白底'
+        }
+
+        var code = res.data.code; // 诊断结果code 10000=成功 1=失败
+
+        console.log('返回请求码', res)
+
+        if(code !== 10000){
+          
+          element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+          tool.Fun_.message('info','白底图合规验证失败！')
+          return
+
+        }else if(code === 10000){
+
+          var msg = '';
+
+          var pred = res.data.data.pred; // 诊断结果
+          
+          var type_list = res.data.data.type; // 诊断类型 0=合规，1=边界问题，2=无主体，3=含水印 / Logo，4=画面不居中，5=存在色块遮挡，6=背景非白底。
+          
+          // 诊断通过= pred == 1 且 type == 0
+          if(pred === '1' && type_list[0] === '0'){
+            element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+          }else{
+            element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+            type_list.forEach(number_ => {
+              msg = msg + type_info[number_] + '|'
+            });
+            element.error_msg = msg // 诊断结果
+            console.log('白底图合规验证结果', element)
+
+          }
+        }
       },
 
       // 上传图片到素材库
@@ -959,19 +953,10 @@ export default {
           "material_name":material_name
         })
 
-        let m_id = res.data.data.material_id;  // 素材id
-        let audit_status = res.data.data.audit_status; // 素材审核状态
-
-        
-        // 素材审核结果素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
-        // 审核通过=》返回素材url
-        // 审核拒绝=》返回驳回原因
-
-
         return res
       },
       // 轮询请求素材地址方法
-      polling:async function poll(taskId, options = {}) {
+      polling:async function poll(element, options = {}) {
 
           const {
               interval = 4000,      // 间隔 ms
@@ -991,32 +976,43 @@ export default {
               if (Date.now() - startTime > timeout) {
                   throw new Error('轮询超时');
               }
-              
-              // api 地址 `/api/status/${taskId}`
+                            
               const data = await axios.post(APIurl, postdata)
 
-              console.log(data)
               // const data = await res.json();
               
               onProgress?.(data, i + 1);
 
               // 检查状态字段 审核完毕 输出 状态
-              let audit_status=data.data.data.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
+              let audit_status = data.data.data.material_info.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
 
-              if (audit_status=== 3 || audit_status=== 4) { // 审核通过或驳回
 
+              if (audit_status === 3 ) { // 审核通过或驳回
+
+                  element.audit_status = '3'; // 变更上传素材状态为：审核中
+                  element.status = '1'; // 变更上传素材状态为：处理成功
+                  element.w_url = data.data.data.material_info.byte_url; // 回填白底图url到数据对象element
                   return data;
 
-              }else if(audit_status=== 1){ // 等待审核
+              }else if(audit_status=== 4){ // 审核拒绝
 
-                  // 变更上传素材状态为：等待审核
+                  element.audit_status = '4'; // 变更上传素材状态为：审核拒绝
+                  element.status = '1'; // 变更上传素材状态为：处理失败
+                  return data;
+
+              }
+              else if(audit_status=== 1){ // 等待审核
+
+                  element.audit_status = '1'; // 变更上传素材状态为：等待审核
               
               }else if(audit_status=== 2){ // 审核中
                 
-                  // 变更上传素材状态为：审核中
+                  element.audit_status = '2';// 变更上传素材状态为：审核中
 
               }else{
-                  console.log('轮询中，等待审核结果',audit_status)
+
+                  console.log('轮询中，等待审核结果', audit_status)
+
               }
               
               // 等待后下一次
