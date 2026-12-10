@@ -964,7 +964,7 @@ export default {
 
         if(code !== 10000){
           
-          element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+          element.detection = '2' // 白底图审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回//
 
           LOG.add(element); // 添加到操作日志列表
 
