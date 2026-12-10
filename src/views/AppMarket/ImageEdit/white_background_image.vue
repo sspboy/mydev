@@ -403,8 +403,13 @@ export default {
         url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
         task_id:'',
         status:undefined,
+        audit_status:undefined,// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_id:undefined,
         w_url:undefined,
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -414,7 +419,11 @@ export default {
         status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:undefined,// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+        w_id:undefined,
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -424,7 +433,11 @@ export default {
         status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:'1',// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+        w_id:undefined,
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -434,7 +447,11 @@ export default {
         status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:'2',// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+        w_id:undefined,
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -444,7 +461,11 @@ export default {
         status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:'4',// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+        w_id:undefined,
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -454,7 +475,11 @@ export default {
         status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:'3',// 素材上传后的-审核状态
         detection:'0', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+        w_id:undefined,
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -464,7 +489,11 @@ export default {
         status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:'3',// 素材上传后的-审核状态
         detection:'1', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800' // 白底图地址
+        w_id:undefined,
+        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
+        error_msg:"失败原因"
       },
       {
         m_id:'',
@@ -474,7 +503,10 @@ export default {
         status:'1',// 任务状态 0=处理中 1=处理成功2 =处理失败
         audit_status:'3',// 素材上传后的-审核状态
         detection:'2', // 审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_id:undefined,
         w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
         error_msg:"失败原因"
       },
 
@@ -486,7 +518,10 @@ export default {
         status:'2',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
         audit_status:undefined,// 素材上传后的-审核状态
         detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+        w_id:undefined,
         w_url:undefined, // 白底图地址
+        folder_id:undefined,
+        file_path:undefined,
         error_msg:"失败原因"
       },
       
@@ -608,15 +643,19 @@ export default {
           if(type){
 
             var sucai_obj = {
+              m_id:element.material_id,
               name: element.materil_name,// 图片名称
               url: element.byte_url,
-              task_id:undefined,
-              status:undefined,
-              audit_status:undefined,
-              detection:undefined,
-              w_url:undefined,
+              task_id:undefined,// 任务id
+              status:undefined,// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
+              audit_status:undefined,// 素材上传后的-审核状态
+              detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+              w_id:undefined,
+              w_url:undefined, // 白底图地址
+              folder_id:undefined,
+              file_path:undefined,
+              error_msg:undefined
             }
-            console.log(sucai_obj)
 
             data.value.unshift(sucai_obj)// 图片格式添加 到页面处理列表
 
@@ -761,9 +800,9 @@ export default {
 
         if(file_obj !== false){ // 验证文件夹id&文件路径成功
 
-          var folder_id = file_obj.folder_id; // 文件目录id
-          var file_path = file_obj.file_path // 文件夹路径
-
+          element.folder_id = file_obj.folder_id; // 文件目录id
+          element.file_path = file_obj.file_path // 文件夹路径
+          
         }else{ // 文件夹id未填写=》》终端任务
 
           tool.Fun_.message('info','请选择文件夹，素材文件不能为空！')
@@ -792,9 +831,14 @@ export default {
             let status = white_pic_res.status; // 接口返回状态
 
             if(status !== 200){ // 接口请求失败
+
               element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
-              // 添加到操作日志
+              element.error_msg = '请求白底图接口失败！'
+              
+              LOG.add(element); // 添加到操作日志列表
+
               tool.Fun_.message('info','请求白底图接口失败！')
+
               return
             }
             // 请求ALIYUN接口=====>生成白底图====>返回url===结束
@@ -805,9 +849,9 @@ export default {
 
             // 2、上传到素材库===链接请求素材库====开始
             const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
-
             let w_id = upload_res.data.data.material_id; // 白底图的->素材id
-            
+            element.w_id = w_id;
+
             // 上传成功后 轮询请求 需要4秒 才审核完毕；
             const result = await CreateTask.polling(element, {
                 APIurl: API.AppSrtoreAPI.material.detaile,// 请求素材审核状态的API地址
@@ -818,7 +862,9 @@ export default {
             });
 
             console.log('任务执行完成：', result); // 素材上传 请求了3次，间隔4秒/次 返回结果
-            let audit_status = result.data.data.material_info.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
+
+            // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
+            let audit_status = result.data.data.material_info.audit_status;
 
             // 【上传失败】>> 记录到日志
             // 提示上传失败
@@ -830,8 +876,9 @@ export default {
               CreateTask.VerifyWhitePic(element, element.w_url)
 
             }else if(audit_status === 4){// 素材审核驳回>>继续下一步>>改变页面任务状态
-              
-              // 添加日志记录
+
+              LOG.add(element); // 添加到操作日志列表
+
               return
             
             }
@@ -918,7 +965,11 @@ export default {
         if(code !== 10000){
           
           element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+
+          LOG.add(element); // 添加到操作日志列表
+
           tool.Fun_.message('info','白底图合规验证失败！')
+
           return
 
         }else if(code === 10000){
@@ -931,13 +982,23 @@ export default {
           
           // 诊断通过= pred == 1 且 type == 0
           if(pred === '1' && type_list[0] === '0'){
+
             element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+            
+            LOG.add(element); // 添加到操作日志列表
+
           }else{
+
             element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+
             type_list.forEach(number_ => {
               msg = msg + type_info[number_] + '|'
             });
+
             element.error_msg = msg // 诊断结果
+
+            LOG.add(element); // 添加到操作日志列表
+
             console.log('白底图合规验证结果', element)
 
           }
@@ -997,7 +1058,8 @@ export default {
               }else if(audit_status=== 4){ // 审核拒绝
 
                   element.audit_status = '4'; // 变更上传素材状态为：审核拒绝
-                  element.status = '1'; // 变更上传素材状态为：处理失败
+                  element.status = '1'; // 变更上传素材状态为：处理成功
+                  element.error_msg = '素材审核拒绝原因'; // 审核拒绝原因
                   return data;
 
               }
@@ -1045,23 +1107,9 @@ export default {
         }
       },
       // 添加日志
-      add:()=>{
+      add:(log_obj)=>{
 
-        let u_data ={
-          "m_id":"123131",
-          // "s_id":"121",
-          // "b_id":"1212",
-          "name":"啊大苏打大大。jpg",
-          "url":"为无穷大无穷大的大事",
-          "task_id":"1231", // 任务id
-          "status":"0", // 处理状态
-          "detection":"0", // 审核结果
-          "w_id":"12313123", // 处理后的白底图素材id
-          "w_url":"12312",  // 处理后的白底图素材url
-          "folder_id":"12321",
-          "file_path":"12312"
-        }
-        axios.post(API.AppSrtoreAPI.whitepiclog.add,u_data).then(res=>{
+        axios.post(API.AppSrtoreAPI.whitepiclog.add, log_obj).then(res=>{
           console.log('添加日志',res)
         })
 
