@@ -1,3 +1,5 @@
+// 常用的一些小工具
+
 import axios from "axios";// 网络请求方法
 import * as utils from '@/assets/JS_Model/public_model'; // API地址
 import { message } from 'ant-design-vue';
@@ -42,7 +44,7 @@ axios.interceptors.response.use(function (response) {
 
 const API = new utils.A_Patch()// 请求接口
 
-  export class TOOL{
+export class TOOL{
 
     Fun_ = {
     
