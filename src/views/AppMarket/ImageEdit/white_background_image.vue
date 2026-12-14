@@ -251,7 +251,7 @@
                 >
                 查看历史记录</a-button>
 
-                <a-button type="dashed" @click="LOG.add">测试添加日志</a-button>
+                <a-button type="dashed" @click="LOG.ADD.post">测试添加日志</a-button>
                 <a-button type="dashed" @click="PAGEDATA.afterOpenChange">查抽屉看详情</a-button>
 
           </a-space>
@@ -282,9 +282,9 @@
 
       <!--右侧容器 显示 上传素材日志 开始-->
       <a-layout-sider 
-        :width="LOG.collopenwidth"
-        :collapsed-width="LOG.collclosdwidth"
-        v-model:collapsed="LOG.collapsed"
+        :width="LOG.data.collopenwidth"
+        :collapsed-width="LOG.data.collclosdwidth"
+        v-model:collapsed="LOG.data.collapsed"
         style="border-left: 1px #f2f2f2 solid;"
         :trigger="null" collapsible>
 
@@ -354,6 +354,7 @@ import * as utils from '@/assets/JS_Model/public_model';
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
+import {LOG_FUN} from "@/assets/douyinshop/whiteImage/Op_log.js"
 
 export default {
   components: {
@@ -394,7 +395,7 @@ export default {
       },
     });
 
-
+    // 列表模拟数据
     const data = ref([
       
       {
@@ -622,7 +623,7 @@ export default {
       // 上传地址
 
       // 选择本地图片
-      fileList:ref([]),
+      fileList:[],
       // 选择素材
       selectimg_open:false,           // 选择图片插件开启状态；
       setimg_name:'',                 // 添加图片的对象['PicList','long_img_List','white_img','video','des']
@@ -835,7 +836,7 @@ export default {
               element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
               element.error_msg = '请求白底图接口失败！'
               
-              LOG.add(element); // 添加到操作日志列表
+              LOG.ADD.post(element); // 添加到操作日志列表
 
               tool.Fun_.message('info','请求白底图接口失败！')
 
@@ -877,7 +878,7 @@ export default {
 
             }else if(audit_status === 4){// 素材审核驳回>>继续下一步>>改变页面任务状态
 
-              LOG.add(element); // 添加到操作日志列表
+              LOG.ADD.post(element); // 添加到操作日志列表
 
               return
             
@@ -966,7 +967,7 @@ export default {
           
           element.detection = '2' // 白底图审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回//
 
-          LOG.add(element); // 添加到操作日志列表
+          LOG.ADD.post(element); // 添加到操作日志列表
 
           tool.Fun_.message('info','白底图合规验证失败！')
 
@@ -985,7 +986,7 @@ export default {
 
             element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
             
-            LOG.add(element); // 添加到操作日志列表
+            LOG.ADD.post(element); // 添加到操作日志列表
 
           }else{
 
@@ -997,7 +998,7 @@ export default {
 
             element.error_msg = msg // 诊断结果
 
-            LOG.add(element); // 添加到操作日志列表
+            LOG.ADD.post(element); // 添加到操作日志列表
 
             console.log('白底图合规验证结果', element)
 
@@ -1086,42 +1087,10 @@ export default {
 
     })
 
-    // 日志调用方法
-    const LOG = reactive({
-
-      listdata:undefined, // 数据列表 // [] 列表为空
-      load_status:true,
-      collapsed:true,      // 右侧日志容器
-      collopenwidth:500,    // 右侧日志容器展开时候的宽度
-      collclosdwidth:0,     // 右侧日志容器收起时候的宽度
-      collbutton:10,        // 底部按钮距离
-
-      // 切换右侧组件
-      changelogo:()=>{
-        // PAGEDATA.open=true;
-        // console.log('开启抽屉，查看历史记录')
-        if(LOG.collapsed){ // 开启日志容器状态
-          LOG.collapsed = !LOG.collapsed;
-        }else{// 关闭状态
-          LOG.collapsed = !LOG.collapsed;
-        }
-      },
-      // 添加日志
-      add:(log_obj)=>{
-
-        axios.post(API.AppSrtoreAPI.whitepiclog.add, log_obj).then(res=>{
-          console.log('添加日志',res)
-        })
+    // ===============================日志调用方法开始
+    const LOG = new LOG_FUN()
 
 
-
-      },
-      // 列表查询
-      list:()=>{
-
-      }
-
-    })
 
     // 【翻页-组件 回调方法】========================================开始
     const page_turning = (data)=>{
