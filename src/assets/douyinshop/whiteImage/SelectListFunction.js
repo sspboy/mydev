@@ -1,9 +1,17 @@
 // 图片处理 白底图处理
 // 列表请求方法
 
-import { reactive } from "vue";
+import { ref,reactive,toRaw } from 'vue'
+import axios from "axios";
+import * as TOOL from '@/assets/JS_Model/tool';
+import * as utils from '@/assets/JS_Model/public_model';
+const tool = new TOOL.TOOL()// 工具方法
+const API = new utils.A_Patch()// 请求接口地址合集
+
+
 
 export const WHITEDATA = reactive({
+
     list:[
         {
             m_id:'',
@@ -140,7 +148,14 @@ export const WHITEDATA = reactive({
 
 export class WHITELIST {
 
-    //
+    // 请求列表
+    post =  async () => {
+        var res = await axios.post(API.AppSrtoreAPI.whitepiclog.list,{
+            "page":1,
+            "page_size":10
+        })
+        console.log(res)
+    }
 
 
 }

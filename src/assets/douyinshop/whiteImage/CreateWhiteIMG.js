@@ -7,10 +7,12 @@ import * as utils from '@/assets/JS_Model/public_model';
 
 // 白底图列表对象引用
 import {WHITEDATA} from '@/assets/douyinshop/whiteImage/SelectListFunction'
+// 引用日志方法
+import { LOG_FUN } from '@/assets/douyinshop/whiteImage/Op_log'
 
 const tool = new TOOL.TOOL()// 工具方法
 const API = new utils.A_Patch()// 请求接口地址合集
-
+const LOG = new LOG_FUN()
 
 // 文件夹
 // 图片来源
@@ -23,7 +25,6 @@ const FromData = reactive({
     // ============================选择白底图存储的素材文件夹
     folderId:['0'],// 素材库文件夹id
     file_name:'',// 素材库地址路径
-
 
     // =============================选择本地图片;
     localfileList:[],
@@ -198,9 +199,9 @@ export class WHITE_TASK {
             // 验证选择文件格式，仅支持图片主流格式
             let isPNG = FUN.verification_image_type(file)// 验证上传文件格式类型
             if(isPNG !== true){ // 不匹配的格式
-            return false
+                return false
             }else{// 符合的格式
-            console.log('格式', isPNG)
+                console.log('格式', isPNG)
             }
 
             // 文件大小验证
@@ -216,7 +217,7 @@ export class WHITE_TASK {
             // 添加到页面列表
 
             if (!isLt10M) {
-            message.error('文件大小不能超过 10MB');
+                message.error('文件大小不能超过 10MB');
             return false; // 校验不通过，阻止上传
             }
 
@@ -283,6 +284,7 @@ export class WHITE_TASK {
                 if(status !== 200){ // 接口请求失败
 
                     element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
+
                     element.error_msg = '请求白底图接口失败！'
                     
                     LOG.ADD.post(element); // 添加到操作日志列表
@@ -356,12 +358,12 @@ export class WHITE_TASK {
         // 验证必填参数文件夹id&文件路径
         VerifyFolderId:()=>{
             // =============================== 验证选择素材文件是否为空
-            if(OSSUPLOAD.folderId === undefined){ // 素材文件为空
+            if(this.OSSUPLOAD.folderId === undefined){ // 素材文件为空
                 return false
             }else{// 素材文件 不为空
                 return {
-                    folder_id: OSSUPLOAD.folderId.at(-1),
-                    file_path:OSSUPLOAD.file_name
+                    folder_id: this.OSSUPLOAD.folderId.at(-1),
+                    file_path: this.OSSUPLOAD.file_name
                 }
             }
             // ================================= 获取为处理的图片列表
@@ -432,23 +434,23 @@ export class WHITE_TASK {
                 // 诊断通过= pred == 1 且 type == 0
                 if(pred === '1' && type_list[0] === '0'){
 
-                element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+                    element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
                 
-                LOG.ADD.post(element); // 添加到操作日志列表
+                    LOG.ADD.post(element); // 添加到操作日志列表
 
                 }else{
 
-                element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
+                    element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
 
-                type_list.forEach(number_ => {
-                    msg = msg + type_info[number_] + '|'
-                });
+                    type_list.forEach(number_ => {
+                        msg = msg + type_info[number_] + '|'
+                    });
 
-                element.error_msg = msg // 诊断结果
+                    element.error_msg = msg // 诊断结果
 
-                LOG.ADD.post(element); // 添加到操作日志列表
+                    LOG.ADD.post(element); // 添加到操作日志列表
 
-                console.log('白底图合规验证结果', element)
+                    console.log('白底图合规验证结果', element)
 
                 }
             }
@@ -458,7 +460,7 @@ export class WHITE_TASK {
         // 上传图片到素材库
         UploadImage:async(material_name,url)=>{
         const res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
-            "folder_id": OSSUPLOAD.folderId.at(-1),
+            "folder_id": this.OSSUPLOAD.folderId.at(-1),
             // "file_path": OSSUPLOAD.file_name,
             "url":url,
             "material_name":material_name
@@ -538,8 +540,44 @@ export class WHITE_TASK {
     }
 
     // 批量处理 添加白底图任务
-    BatchAddTask = {
+    BatchTask = {
 
+
+        // 批量处理白底图===Celery===后台任务==高级版功能
+        BatchAdd:()=>{
+
+            console.log(OSSUPLOAD.folderId)
+
+            // =============================== 验证选择素材文件是否为空
+            if(OSSUPLOAD.folderId === undefined){ // 素材文件为空
+            tool.Fun_.message('info','请选择文件夹，素材文件不能为空！')
+            return
+            }else{// 素材文件 不为空
+            var folder_id  = OSSUPLOAD.folderId.at(-1);    // 文件目录id
+            var file_path = OSSUPLOAD.file_name;           // 文件夹路径
+            // console.log('文件夹id',folder_id, file_path) // 验证选择素材文件是否为空
+            }
+
+            // ================================= 获取为处理的图片列表
+            var w_img_list = []
+
+            data.value.forEach(element=>{// 读取列表
+
+            console.log(element.status)
+
+            // 筛选出未处理的图片
+            
+            // 处理好的图片存储到素材文件夹
+
+            })
+
+            if(w_img_list.length === 0){
+            tool.Fun_.message('info','暂无需要处理的图片！')
+            return
+            }
+
+            console.log('处理开始ing')
+        },
 
 
     }

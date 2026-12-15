@@ -65,7 +65,8 @@
                 <PlusOutlined /> 素材图片
               </a-button>
 
-              <a-button type="" @click="white_task.from.call">打印列表</a-button>
+              <a-button type="" @click="white_task.from.call">打印列表默认对象</a-button>
+              <a-button type="" @click="whitelist.post">请求日志列表</a-button>
 
               <!-- <a-button 
                 type="primary" 
@@ -360,7 +361,7 @@ import nav_pagination from "@/components/nav_pagination.vue";
 
 import {LOG_FUN} from "@/assets/douyinshop/whiteImage/Op_log.js" // 白底图日志方法
 import * as WHITE_TASK from "@/assets/douyinshop/whiteImage/CreateWhiteIMG" // 创建白底图任务方法
-import { WHITEDATA } from '@/assets/douyinshop/whiteImage/SelectListFunction';// 列表数据
+import { WHITEDATA,WHITELIST } from '@/assets/douyinshop/whiteImage/SelectListFunction';// 列表数据
 
 
 export default {
@@ -413,354 +414,15 @@ export default {
 
     });
 
-
-    // 处理白底图方法
-    const CreateTask = reactive({
-
-      loading:false,// 按钮处理状态
-
-      // 批量处理白底图===Celery===后台任务==高级版功能
-      BatchAdd:()=>{
-
-        console.log(OSSUPLOAD.folderId)
-
-        // =============================== 验证选择素材文件是否为空
-        if(OSSUPLOAD.folderId === undefined){ // 素材文件为空
-          tool.Fun_.message('info','请选择文件夹，素材文件不能为空！')
-          return
-        }else{// 素材文件 不为空
-          var folder_id  = OSSUPLOAD.folderId.at(-1);    // 文件目录id
-          var file_path = OSSUPLOAD.file_name;           // 文件夹路径
-          // console.log('文件夹id',folder_id, file_path) // 验证选择素材文件是否为空
-        }
-
-        // ================================= 获取为处理的图片列表
-        var w_img_list = []
-
-        data.value.forEach(element=>{// 读取列表
-
-          console.log(element.status)
-
-          // 筛选出未处理的图片
-          
-          // 处理好的图片存储到素材文件夹
-
-        })
-
-        if(w_img_list.length === 0){
-          tool.Fun_.message('info','暂无需要处理的图片！')
-          return
-        }
-
-        console.log('处理开始ing')
-      },
-
-      // 单个处理==》前端调用
-      oneloading:false, // 处理按钮状态
-
-      Addone:async(element)=>{
-        
-        console.log('单个处理',element)
-
-        // 第一步=================验证文件夹id
-        var file_obj = CreateTask.VerifyFolderId(); // 验证必填参数文件夹id&文件路径
-
-        if(file_obj !== false){ // 验证文件夹id&文件路径成功
-
-          element.folder_id = file_obj.folder_id; // 文件目录id
-          element.file_path = file_obj.file_path // 文件夹路径
-          
-        }else{ // 文件夹id未填写=》》终端任务
-
-          tool.Fun_.message('info','请选择文件夹，素材文件不能为空！')
-
-          return
-
-        }
-        // 第一步=================验证文件夹id
-
-
-
-
-
-        // 第二步=================验证状态
-        var url = element.url;          // 图片地址不为空、不为undefined、状态为未处理的图片，才可以提交白底图接口
-        var e_status = element.status;  // 1任务状态 undefined=等待处理 0=处理中 1=处理成功 2=处理失败
-
-        if(e_status === undefined && url !== undefined && url !== ''){     // 提交白底图接口
-          
-          // console.log('接口处理白底图', folder_id, file_path, element.url)
-          try{
-
-            // 1、请求ALIYUN接口=====>生成白底图====>返回url===开始
-            const white_pic_res = await CreateTask.GetWhitePic(element)
-
-            let status = white_pic_res.status; // 接口返回状态
-
-            if(status !== 200){ // 接口请求失败
-
-              element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
-              element.error_msg = '请求白底图接口失败！'
-              
-              LOG.ADD.post(element); // 添加到操作日志列表
-
-              tool.Fun_.message('info','请求白底图接口失败！')
-
-              return
-            }
-            // 请求ALIYUN接口=====>生成白底图====>返回url===结束
-
-
-
-
-
-            // 2、上传到素材库===链接请求素材库====开始
-            const upload_res = await CreateTask.UploadImage(element.name, white_pic_res.data.data.Data.ImageURL)
-            let w_id = upload_res.data.data.material_id; // 白底图的->素材id
-            element.w_id = w_id;
-
-            // 上传成功后 轮询请求 需要4秒 才审核完毕；
-            const result = await CreateTask.polling(element, {
-                APIurl: API.AppSrtoreAPI.material.detaile,// 请求素材审核状态的API地址
-                maxAttempts: 3, // 假设只允许轮询3次
-                postdata:{
-                  "material_id": w_id
-                },
-            });
-
-            console.log('任务执行完成：', result); // 素材上传 请求了3次，间隔4秒/次 返回结果
-
-            // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
-            let audit_status = result.data.data.material_info.audit_status;
-
-            // 【上传失败】>> 记录到日志
-            // 提示上传失败
-
-            // 【上传成功】>> 继续下一步
-            if(audit_status === 3){// 素材审核通过>>继续下一步>>改变页面任务状态
-              
-              // 验证白底图是否合格
-              CreateTask.VerifyWhitePic(element, element.w_url)
-
-            }else if(audit_status === 4){// 素材审核驳回>>继续下一步>>改变页面任务状态
-
-              LOG.ADD.post(element); // 添加到操作日志列表
-
-              return
-            
-            }
-
-            // 2、上传到素材库===链接请求素材库====结束
-
-          } catch (error) { // 请求失败
-            element.status = '2' // 任务状态 0=处理中 1=处理成功2 =处理失败
-            console.error('请求消息组件失败:', error);
-          } finally { // 请求完成后，无论成功或失败，都将按钮loading状态重置为false
-            CreateTask.oneloading = false // 按钮loading状态
-          }
-
-
-        }else{
-
-          tool.Fun_.message('info','已处理过的图片，无法重复提交图片！')
-
-          return
-
-        }
-
-      },
-
-      // 验证必填参数文件夹id&文件路径
-      VerifyFolderId:()=>{
-        // =============================== 验证选择素材文件是否为空
-        if(OSSUPLOAD.folderId === undefined){ // 素材文件为空
-          return false
-        }else{// 素材文件 不为空
-          // var folder_id  = OSSUPLOAD.folderId.at(-1);    // 文件目录id
-          // var file_path = OSSUPLOAD.file_name;           // 文件夹路径
-          // console.log('文件夹id',folder_id, file_path) // 验证选择素材文件是否为空
-          return {
-            folder_id: OSSUPLOAD.folderId.at(-1),
-            file_path:OSSUPLOAD.file_name
-          }
-        }
-        // ================================= 获取为处理的图片列表
-      },
-
-      // 请求白底图地址
-      GetWhitePic:async(element)=>{
-
-        element.status = '0' // 任务状态 0=处理中 1=处理成功2 =处理失败
-
-        const res = await  axios.post(API.AppSrtoreAPI.oss.CreateWhiteImage,{
-          "url":element.url
-        })
-        console.log('请求白底图接口返回结果',res)
-        return res
-
-      },
-
-      // 验证白底图是否合规
-      VerifyWhitePic:async(element, w_url)=>{
-        
-
-        element.detection = '0' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-
-        // 诊断通过=》true
-        const res = await axios.post(API.AppSrtoreAPI.dou_product.imgwhiteCheck,{
-          
-          "image_url":w_url
-
-        })
-
-        
-        // type 0 代表合规，1 为边界问题，2 为无主体，3 含水印 / Logo，4 画面不居中，5 存在色块遮挡，6 背景非白底。
-        let type_info = {
-          '0': '合规',
-          '1': '边界问题',
-          '2': '无主体',
-          '3': '含水印 / Logo',
-          '4': '画面不居中',
-          '5': '存在色块遮挡',
-          '6': '背景非白底'
-        }
-
-        var code = res.data.code; // 诊断结果code 10000=成功 1=失败
-
-        console.log('返回请求码', res)
-
-        if(code !== 10000){
-          
-          element.detection = '2' // 白底图审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回//
-
-          LOG.ADD.post(element); // 添加到操作日志列表
-
-          tool.Fun_.message('info','白底图合规验证失败！')
-
-          return
-
-        }else if(code === 10000){
-
-          var msg = '';
-
-          var pred = res.data.data.pred; // 诊断结果
-          
-          var type_list = res.data.data.type; // 诊断类型 0=合规，1=边界问题，2=无主体，3=含水印 / Logo，4=画面不居中，5=存在色块遮挡，6=背景非白底。
-          
-          // 诊断通过= pred == 1 且 type == 0
-          if(pred === '1' && type_list[0] === '0'){
-
-            element.detection = '1' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-            
-            LOG.ADD.post(element); // 添加到操作日志列表
-
-          }else{
-
-            element.detection = '2' // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-
-            type_list.forEach(number_ => {
-              msg = msg + type_info[number_] + '|'
-            });
-
-            element.error_msg = msg // 诊断结果
-
-            LOG.ADD.post(element); // 添加到操作日志列表
-
-            console.log('白底图合规验证结果', element)
-
-          }
-        }
-      },
-
-      // 上传图片到素材库
-      UploadImage:async(material_name,url)=>{
-        const res = await axios.post(API.AppSrtoreAPI.material.uploadmaterial,{
-          "folder_id": OSSUPLOAD.folderId.at(-1),
-          // "file_path": OSSUPLOAD.file_name,
-          "url":url,
-          "material_name":material_name
-        })
-
-        return res
-      },
-
-      // 轮询请求素材地址方法
-      polling:async function poll(element, options = {}) {
-
-          const {
-              interval = 4000,      // 间隔 ms
-              maxAttempts = 20,     // 最大轮询次数
-              timeout = 60000,      // 总超时 ms
-              onProgress,           // 进度回调
-              APIurl = undefined,   // post-API-地址
-              postdata = undefined  // post-data发送数据
-              // 状态字段
-          } = options;
-          
-          const startTime = Date.now();
-          
-          for (let i = 0; i < maxAttempts; i++) {
-
-              // 检查总超时
-              if (Date.now() - startTime > timeout) {
-                  throw new Error('轮询超时');
-              }
-                            
-              const data = await axios.post(APIurl, postdata)
-
-              // const data = await res.json();
-              
-              onProgress?.(data, i + 1);
-
-              // 检查状态字段 审核完毕 输出 状态
-              let audit_status = data.data.data.material_info.audit_status; // 素材审核状态; 1-等待审核; 2-审核中; 3-通过; 4-拒绝;注意：只有AuditStatus=3时ByteUrl才会返回；
-
-
-              if (audit_status === 3 ) { // 审核通过或驳回
-
-                  element.audit_status = '3'; // 变更上传素材状态为：审核中
-                  element.status = '1'; // 变更上传素材状态为：处理成功
-                  element.w_url = data.data.data.material_info.byte_url; // 回填白底图url到数据对象element
-                  return data;
-
-              }else if(audit_status=== 4){ // 审核拒绝
-
-                  element.audit_status = '4'; // 变更上传素材状态为：审核拒绝
-                  element.status = '1'; // 变更上传素材状态为：处理成功
-                  element.error_msg = '素材审核拒绝原因'; // 审核拒绝原因
-                  return data;
-
-              }
-              else if(audit_status=== 1){ // 等待审核
-
-                  element.audit_status = '1'; // 变更上传素材状态为：等待审核
-              
-              }else if(audit_status=== 2){ // 审核中
-                
-                  element.audit_status = '2';// 变更上传素材状态为：审核中
-
-              }else{
-
-                  console.log('轮询中，等待审核结果', audit_status)
-
-              }
-              
-              // 等待后下一次
-              await new Promise(r => setTimeout(r, interval));
-          }
-          
-          throw new Error('超过最大轮询次数');
-      },
-
-    })
     
-    // 选择素材文件夹方式
+    // ===============================白底图任务处理方式
     const white_task = new WHITE_TASK.WHITE_TASK()
 
     // ===============================日志调用方法开始
     const LOG = new LOG_FUN()
 
-
+    // 列表方法初始化
+    const whitelist = new WHITELIST()
 
     // 【翻页-组件 回调方法】========================================开始
     const page_turning = (data)=>{
@@ -768,7 +430,6 @@ export default {
         navData.value.page = data.page;
 
         navData.value.size = data.page_size;
-
 
     }
     
@@ -779,9 +440,9 @@ export default {
       API,
       LOG,
       white_task,
-      CreateTask,
       page_turning,
-      WHITEDATA
+      WHITEDATA,
+      whitelist
 
     };
   }

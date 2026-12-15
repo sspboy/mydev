@@ -19,12 +19,11 @@ const data = reactive({
 
 export class LOG_FUN {
 
-
     data = data;    // 将外部 data 挂载到实例上，方便通过 this.data 访问
 
     // 切换右侧组件
     changelogo(){
-        console.log('开启抽屉，查看历史记录')
+
         // PAGEDATA.open=true;
         if(data.collapsed){ // 开启日志容器状态
             data.collapsed = !data.collapsed;

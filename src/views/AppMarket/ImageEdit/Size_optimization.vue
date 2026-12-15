@@ -339,30 +339,7 @@
               </div>
             </div>
 
-            <div class="action-bar">
-              <div class="ab-meta">
-                待处理 <b>{{ counts.ready }}</b> 张
-                <span v-if="processing"> · 处理中 <b>{{ counts.processing }}</b> 张</span>
-                · 处理成功 <b>{{ counts.done }}</b> 张 · 输出 {{ outW }}×{{ outH }} {{ outputFormat.toUpperCase() }}
-              </div>
-              <div class="ab-actions">
-                <a-button v-if="counts.done" @click="saveAll">
-                  <DownloadOutlined />
-                  {{ folderReady ? '保存全部' : '下载全部' }} ({{ counts.done }})
-                </a-button>
-                <a-button @click="openHistory">
-                  <HistoryOutlined />
-                  查看记录<span v-if="history.length"> ({{ history.length }})</span>
-                </a-button>
-                <a-button
-                  type="primary"
-                  :disabled="processing || (!counts.ready && !counts.done)"
-                  @click="startProcessing"
-                >
-                  {{ startLabel }}
-                </a-button>
-              </div>
-            </div>
+            
           </section>
         </div>
       </a-layout-content>
