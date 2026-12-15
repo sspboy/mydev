@@ -1,10 +1,23 @@
 <template>
-<a-layout-sider v-model:collapsed="store.state.menu.coll" :trigger="null" width="140" collapsible>
+<a-layout-sider 
+  v-model:collapsed="store.state.menu.coll" 
+  :trigger="null" 
+  width="140" 
+  collapsible>
 
-  <div class="flex justify-center mt-5" style="height: 64px;">
-    <div class="w-22 h-22 rounded-lg cursor bg-gray-50">
-      
+  <div class="logo-panel">
+    <div>
+      <img
+        ref="imageRef"
+        :src="xiguaUrl"
+        alt="抖小二"
+        draggable="false"
+      />
+      <!-- 阴影放在图片后面，使用 z-0 或默认层级即可 -->
+      <div class="h-1.5 w-1/2 mx-auto rounded-full bg-linear-to-r from-transparent via-gray-300 to-transparent"></div>
     </div>
+
+
   </div>
 
   <a-menu 
@@ -14,24 +27,11 @@
     :openKeys="state.openKeys"
     mode="inline"
     theme="light"
-    :inline-collapsed="state.collapsed"
     :items="items?.value"
     @click="handleClick"
     @openChange="onOpenChange"
   >
   </a-menu>
-
-  <!--收起 弹出按钮
-  <a-affix :offset-bottom="bottom" style="bottom: 18px;right:10px;position:absolute;color: black;">
-    <a-button 
-      type="text" size="small" 
-      style="font-size: 12px; margin:3px 16px 0 0;" 
-      @click="() => { store.commit('menu/change') }">
-        <menu-unfold-outlined v-if="store.state.menu.coll" class="trigger" />
-        <menu-fold-outlined v-else class="trigger" />
-    </a-button>
-  </a-affix>-->
-  
   </a-layout-sider>
 </template>
 
@@ -39,22 +39,13 @@
 <script>
 
 // 请求结果获取菜单信息
-import {defineComponent, reactive, computed, onBeforeMount,ref} from 'vue';
+import {defineComponent, reactive, computed, onBeforeMount,ref, watch} from 'vue';
 import { useRouter } from "vue-router"; // 导入路由
 import { useStore } from 'vuex'
 import {Menu} from '/src/assets/JS_Model/Menu.js';
-
+import { useMotion } from '@vueuse/motion';
+import xiguaUrl from '@/assets/xigua.png';
 import {
-  ShopOutlined,
-  UserOutlined,
-  MenuOutlined,
-  BarsOutlined,
-  CodeOutlined,
-  AccountBookOutlined,
-  SettingOutlined,
-  HomeOutlined,
-  CopyOutlined,
-  FormOutlined,
   MenuFoldOutlined, 
   MenuUnfoldOutlined,
 } from '@ant-design/icons-vue';
@@ -77,7 +68,48 @@ export default defineComponent({
     const router = useRouter(); // 初始化路由方法
     const menu = new Menu()
     const bottom = ref(10);
-    
+
+
+    const currentScale = ref(1)
+    const imageRef = ref(null)
+    const MIN_SCALE = 0.5 // logo最小值
+    const MAX_SCALE = 2 // logo最大值
+
+    // 1. 初始化动画控制器，设定初始状态为 scale: 0.8
+    const { apply: applyImageMotion } = useMotion(imageRef, {
+      initial: { scale: 0.8 } // 初始值
+    })
+
+    // 2、LOGO动画方法
+    const applyScale = nextScale => {
+      const clampedScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, nextScale))
+      currentScale.value = Number(clampedScale.toFixed(2))
+      applyImageMotion({
+        scale: currentScale.value,
+        transition: {
+          type: 'spring',
+          stiffness: 300,
+          damping: 30
+        }
+      })
+    }
+
+    // 3、监听 左侧容器收起 还是 关闭状态
+    // 放大或者缩小图标
+    watch(
+
+      () => store.state.menu.coll,
+
+      (collapsed) => {
+        if(collapsed){  // 关闭菜单
+          applyScale(currentScale.value - 0.4) // 缩小LOG
+        }else{          // 开启菜单
+          applyScale(0.8) // 还远LOGO大小
+        }
+      }
+    )
+
+
     // 菜单状态设置
     const state = reactive({
       key:[],
@@ -85,6 +117,8 @@ export default defineComponent({
       openKeys:[],       // 选中的一级菜单
       selectedKeys: [],
     });
+
+
 
     // 如果为true 收起状态
     if(store.state.menu.coll){
@@ -99,9 +133,7 @@ export default defineComponent({
 
     // 组件挂在之前---请求数据
     onBeforeMount(()=>{
-        
-      // console.log(store.state.member.message.menu)
-
+      
         items.value = computed(()=>{
 
           var menu_data = menu.LoadMenu.fristlive(store.state.member.message.menu)  //加载菜单信息
@@ -153,6 +185,7 @@ export default defineComponent({
 
     };
 
+    // 菜单展开时间
     const onOpenChange = openKeys => {
       const latestOpenKey = openKeys.find(key => state.openKeys.indexOf(key) === -1);
       if (state.rootSubmenuKeys.indexOf(latestOpenKey) === -1) {
@@ -169,7 +202,10 @@ export default defineComponent({
       onOpenChange,
       state,
       items,
-      bottom
+      bottom,
+      currentScale,
+      imageRef,
+      xiguaUrl,
     };
 
 
@@ -181,5 +217,34 @@ export default defineComponent({
 /* 隐藏 Menu 的展开箭头 */
 :deep(.ant-menu-submenu-arrow) {
   display: none !important;
+}
+
+.logo-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0 0;
+  width: 100%;
+}
+
+.logo-panel-collapsed {
+  padding-bottom: 16px;
+}
+
+.image-box {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.image-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
 }
 </style>

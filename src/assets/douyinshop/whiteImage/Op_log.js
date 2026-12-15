@@ -51,8 +51,12 @@ export class LOG_FUN {
     // ==================================列表方法
     LIST = {
 
-        select:()=>{
-
+        select:async()=>{
+            var res = await axios.post(API.AppSrtoreAPI.whitepiclog.list,{
+                "page":1,
+                "page_size":10
+            })
+            console.log(res)
         },
 
         find:()=>{

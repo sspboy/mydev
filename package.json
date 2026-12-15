@@ -13,6 +13,7 @@
     "@arco-design/web-vue": "^2.57.0",
     "@open-fxg/bixi-vue3": "^0.1.1",
     "@surely-vue/table": "^4.3.5",
+    "@vueuse/motion": "^3.0.3",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
     "ant-design-vue": "^4.2.3",

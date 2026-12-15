@@ -5,7 +5,7 @@
 <!--选择素材图片组件-->
 <selectimg 
   v-if="PAGEDATA.selectimg_open" 
-  v-on:add_img_callback="FUN.Add_Callback" 
+  v-on:add_img_callback="white_task.from.Add_Callback" 
   :data="PAGEDATA"
 />
 
@@ -33,26 +33,26 @@
 
               <div class="text-sm w-122">
                 <a-cascader
-                  v-model:value="OSSUPLOAD.folderId"
-                  :options="netImageFolderOptions"
-                  :load-data="OSSUPLOAD.loadNetImageFolder"
-                  :display-render="OSSUPLOAD.getlable"
+                  v-model:value="white_task.OSSUPLOAD.folderId"
+                  :options="white_task.netImageFolderOptions.value"
+                  :load-data="white_task.from.loadNetImageFolder"
+                  :display-render="white_task.from.getlable"
                   placeholder="选择存储白底图的素材文件夹"
                   style="width: 100%;"
-                  @change="OSSUPLOAD.changfile"
+                  @change="white_task.from.changfile"
                   change-on-select
                 />
                 
               </div>
 
                 <a-upload
-                  v-model:file-list="FUN.fileList"
+                  v-model:file-list="white_task.OSSUPLOAD.localfileList"
                   name="file"
-                  @change="FUN.handleChange"
+                  @change="white_task.from.handleChange"
                   :action="API.AppSrtoreAPI.oss.UploadImage"
                   :showUploadList="false"
                   :maxCount="10"
-                  :before-upload="FUN.beforeUpload"
+                  :before-upload="white_task.from.beforeUpload"
                   :multiple="true"
                 >
                   <a-button type="dashed">
@@ -61,9 +61,11 @@
                   </a-button>
                 </a-upload>
 
-              <a-button type="dashed" @click="FUN.changimgopen">
+              <a-button type="dashed" @click="PAGEDATA.changimgopen">
                 <PlusOutlined /> 素材图片
               </a-button>
+
+              <a-button type="" @click="white_task.from.call">打印列表</a-button>
 
               <!-- <a-button 
                 type="primary" 
@@ -76,7 +78,7 @@
 
 
 
-        <div v-if="data.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4 flex justify-center">
+        <div v-if="WHITEDATA.list.length===0" class="flex-1 overflow-y-auto bg-gray-50 p-4 flex justify-center">
           
           <!--暂无数据的列表样式-->
 
@@ -104,7 +106,7 @@
           <a-list
             :grid="{ gutter:[0,10], column:5 }"
             size="default"
-            :data-source="data"
+            :data-source="WHITEDATA.list"
           >
             <template #renderItem="{ item,index }">
 
@@ -223,14 +225,14 @@
                         size="small" 
                         class="font_size_12"
                         :disabled="item.status !== undefined"
-                        @click="CreateTask.Addone(item)"
+                        @click="white_task.OneCreateTask.Addone(item)"
                       >
                         处理
                       </a-button>
                       <!-- <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a> -->
                       <a href="#" class="font_size_12" @click.prevent="console.log('详情')">详情</a>
 
-                      <a href="#" class="font_size_12" @click.prevent="FUN.handleDelete(index)">删除</a>
+                      <a href="#" class="font_size_12" @click.prevent="white_task.from.handleDelete(index)">删除</a>
                   </template>
 
                 </a-card>
@@ -243,7 +245,7 @@
         <div class="flex-shrink-0 h-[64px] pt-5 pl-4 pr-8 bg-white border-t border-gray-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]" >
           <a-space>
 
-              <a-button type="dashed" @click="FUN.clearlist">清空列表</a-button>
+              <a-button type="dashed" @click="white_task.from.clearlist">清空列表</a-button>
 
               <a-button 
                 type="dashed" 
@@ -354,7 +356,12 @@ import * as utils from '@/assets/JS_Model/public_model';
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
 import nav_pagination from "@/components/nav_pagination.vue";
-import {LOG_FUN} from "@/assets/douyinshop/whiteImage/Op_log.js"
+
+
+import {LOG_FUN} from "@/assets/douyinshop/whiteImage/Op_log.js" // 白底图日志方法
+import * as WHITE_TASK from "@/assets/douyinshop/whiteImage/CreateWhiteIMG" // 创建白底图任务方法
+import { WHITEDATA } from '@/assets/douyinshop/whiteImage/SelectListFunction';// 列表数据
+
 
 export default {
   components: {
@@ -375,6 +382,8 @@ export default {
     const store = useStore();// 共享数据
     const tool = new TOOL.TOOL()// 工具方法
     const API = new utils.A_Patch()// 请求接口地址合集
+    
+    // 页面绑定数据
     const PAGEDATA = reactive({
       title: '白底图',
       menudata: {
@@ -386,368 +395,24 @@ export default {
         "page":1,            // 当前页面
         "size":10,           // 显示数量
       }),
+
       // 右侧抽屉开关状态
       open: false,
+
+      // 素材组件开关状态
+      selectimg_open:false,
+
       // 抽屉开关完成后的状态同步
       afterOpenChange: () => {
         PAGEDATA.open = !PAGEDATA.open;
-        console.log('抽屉状态:', PAGEDATA.open);
       },
-    });
-
-    // 列表模拟数据
-    const data = ref([
-      
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'',
-        status:undefined,
-        audit_status:undefined,// 素材上传后的-审核状态
-        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:undefined,
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'123',// 任务id
-        status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:undefined,// 素材上传后的-审核状态
-        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'123',// 任务id
-        status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:'1',// 素材上传后的-审核状态
-        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'123',// 任务id
-        status:'0',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:'2',// 素材上传后的-审核状态
-        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'123',// 任务id
-        status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:'4',// 素材上传后的-审核状态
-        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'123',// 任务id
-        status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:'3',// 素材上传后的-审核状态
-        detection:'0', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称图片文件名称',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'123',// 任务id
-        status:'1',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:'3',// 素材上传后的-审核状态
-        detection:'1', // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      {
-        m_id:'',
-        name: '官方验证白底图失败的案例',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'',// 任务id
-        status:'1',// 任务状态 0=处理中 1=处理成功2 =处理失败
-        audit_status:'3',// 素材上传后的-审核状态
-        detection:'2', // 审核状态 undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_0c530dac914efdbac5ce7291de8530a1_sx_111872_www800-800', // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-
-      {
-        m_id:'',
-        name: 'Title 1',// 图片名称
-        url:'https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800',// 图片链接
-        task_id:'',// 任务id
-        status:'2',// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-        audit_status:undefined,// 素材上传后的-审核状态
-        detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-        w_id:undefined,
-        w_url:undefined, // 白底图地址
-        folder_id:undefined,
-        file_path:undefined,
-        error_msg:"失败原因"
-      },
-      
-    ]);
-
-
-    // 选择素材文件夹方式
-    const OSSUPLOAD = reactive({
-
-      // 选择上传的素材文件夹id
-      folderId: ['0'], // 默认选择根目录
-
-
-      // 异步加载联级选择器子文件夹
-      loadNetImageFolder:(selectedOptions) => {
-        
-         const targetOption = selectedOptions[selectedOptions.length - 1];
-
-         targetOption.loading = true;
-         
-         const folderId = targetOption.value;
-         
-         console.log(folderId)
-
-         tool.Http_.post(API.AppSrtoreAPI.material.getfolder, {
-
-            "folder_id": folderId,
-            "page_num": 1,
-            "page_size": 100
-
-         }).then((res) => {
-            
-            const child_folder_list = res.data.data.folder_info.child_folder;
-            
-            if (child_folder_list.length > 0) {
-
-                targetOption.children = child_folder_list.map(obj => ({
-                    value: String(obj.folder_id),
-                    label: obj.folder_name,
-                    isLeaf: false,
-                }));
-
-                Promise.all(targetOption.children).then(() => {
-                    targetOption.loading = false;
-                    netImageFolderOptions.value = [...netImageFolderOptions.value];
-                });
-
-            } else {
-                  targetOption.isLeaf = true;
-                  targetOption.loading = false;
-                  netImageFolderOptions.value = [...netImageFolderOptions.value];
-            }
-         });
-      },
-
-      // 文件夹-选择器-change事件
-      changfile:()=>{
-
-        // console.log('选择的文件夹id', OSSUPLOAD.folderId);
-
-        if(OSSUPLOAD.folderId === undefined){ // 文件夹为空
-          OSSUPLOAD.uploaddragger_stats = true; // 禁用上传拖拽
-        }else if(OSSUPLOAD.folderId.length > 0){// 文件夹不为空
-          OSSUPLOAD.uploaddragger_stats = false; // 启用上传拖拽
-        }
-      },
-
-      // 获取选择labels
-      getlable:(lable)=>{
-        OSSUPLOAD.file_name = lable.labels.join('/')
-        return lable.labels.join('/')
-      },
-
-      // 将 treeData 转换为 Cascader 选项
-      convertTreeToCascader:(nodes) => {
-         if (!nodes || nodes.length === 0) return [];
-         return nodes.map(node => ({
-            value: String(node.key),
-            label: node.title,
-            isLeaf: node.isLeaf,
-            children: node.children ? convertTreeToCascader(node.children) : undefined
-         }));
-      },
-
-    })
-
-    // 联级选择器文件夹选项-初始默认值
-    const netImageFolderOptions = ref([{
-      value: '0',
-      label: '素材库',
-      isLeaf: false,
-      children: OSSUPLOAD.convertTreeToCascader([])
-    }]);
-    // 联级选择器文件夹选项
-
-    // 主列表方法
-    const FUN = reactive({
-      // 上传地址
-
-      // 选择本地图片
-      fileList:[],
-      // 选择素材
-      selectimg_open:false,           // 选择图片插件开启状态；
-      setimg_name:'',                 // 添加图片的对象['PicList','long_img_List','white_img','video','des']
-
-      // 图片组件获取地址后添加到页面容器：：：回调方法
-      Add_Callback:(select_data)=>{
-
-        var tips = false; // 提示选择图片素材
-
-        // 验证格式
-        select_data.forEach(element => {
-
-          console.log(element)
-
-          // 格式
-          var type = element.photo_info;
-
-          if(type){
-
-            var sucai_obj = {
-              m_id:element.material_id,
-              name: element.materil_name,// 图片名称
-              url: element.byte_url,
-              task_id:undefined,// 任务id
-              status:undefined,// 白底图任务状态undefined=等待 0=处理中1=处理成功2=处理失败
-              audit_status:undefined,// 素材上传后的-审核状态
-              detection:undefined, // 审核状态undefined=待审核 0=审核中-1=审核通过-2=审核驳回
-              w_id:undefined,
-              w_url:undefined, // 白底图地址
-              folder_id:undefined,
-              file_path:undefined,
-              error_msg:undefined
-            }
-
-            data.value.unshift(sucai_obj)// 图片格式添加 到页面处理列表
-
-          }else{
-            tips = true
-          }
-
-          // 提示选择图片素材
-          if(tips){
-            tool.Fun_.message('info','仅支持图片文件处理！')
-          }
-
-        });
-        
-      },
-
-      // 选择素材按钮方法
+      // 素材库组件开关
       changimgopen:()=>{
         PAGEDATA.selectimg_open = !PAGEDATA.selectimg_open;
       },
 
-      // 本地图片选择操作监听时间
-      handleChange:async(info)=>{
+    });
 
-        // console.log('选择本地图片:',info.file.status)
-
-      },
-
-      // 上传前===方法拦截==[验证]，返回true继续上传，回复false中断上传
-      beforeUpload:file => {
-
-        // 验证选择文件格式，仅支持图片主流格式
-        let isPNG = FUN.verification_image_type(file)// 验证上传文件格式类型
-        if(isPNG !== true){ // 不匹配的格式
-          return false
-        }else{// 符合的格式
-          console.log('格式', isPNG)
-        }
-
-        // 文件大小验证
-        const isLt10M = file.size / 1024 / 1024 < 10;
-        console.log('文件大小',isLt10M)
-
-        // 验证数量
-
-        // 验证大小
-
-        // 上传到云oss，返回地址；
-
-        // 添加到页面列表
-
-        if (!isLt10M) {
-          message.error('文件大小不能超过 10MB');
-          return false; // 校验不通过，阻止上传
-        }
-
-        // 将上传的图片地址添加到页面地址
-
-        // 核心：返回 false 阻止组件默认的自动上传行为
-        return false; 
-
-      },
-
-      // 清除表内容
-      clearlist:()=>{
-        data.value = []
-      },
-
-      // 清除记录
-      handleDelete:(index)=>{
-        console.log(index)
-        data.value.splice(index, 1); 
-      },
-
-      // 图片格式验证
-      verification_image_type:(file_obj)=>{
-        let type_list = ['image/png','image/jpg','image/jpeg','image/webp','image/gif']
-        let type = file_obj.type;// 文件格式类型
-        if(type_list.includes(type)){
-          console.log('格式验证通过',type)
-          return true
-        }else{
-          file_obj.status = 'type_error';
-          console.log('格式验证失败',type)
-          return false
-        }
-      },
-
-      
-
-    })
 
     // 处理白底图方法
     const CreateTask = reactive({
@@ -792,6 +457,7 @@ export default {
 
       // 单个处理==》前端调用
       oneloading:false, // 处理按钮状态
+
       Addone:async(element)=>{
         
         console.log('单个处理',element)
@@ -1017,6 +683,7 @@ export default {
 
         return res
       },
+
       // 轮询请求素材地址方法
       polling:async function poll(element, options = {}) {
 
@@ -1086,6 +753,9 @@ export default {
       },
 
     })
+    
+    // 选择素材文件夹方式
+    const white_task = new WHITE_TASK.WHITE_TASK()
 
     // ===============================日志调用方法开始
     const LOG = new LOG_FUN()
@@ -1106,14 +776,12 @@ export default {
     return {
       PAGEDATA,
       store,
-      data,
-      FUN,
-      OSSUPLOAD,
-      netImageFolderOptions,
       API,
       LOG,
+      white_task,
       CreateTask,
-      page_turning
+      page_turning,
+      WHITEDATA
 
     };
   }
