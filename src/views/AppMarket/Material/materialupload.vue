@@ -502,7 +502,7 @@ export default {
 
       // 图片格式验证
       verification_image_type:(file_obj)=>{
-        let type_list = ['image/png','image/jpg','image/webp','image/gif','video/mp4']
+        let type_list = ['image/png','image/jpg','image/jpeg','image/webp','image/gif','video/mp4']
         let type = file_obj.type;// 文件格式类型
         if(type_list.includes(type)){
           console.log('格式验证通过',type)

@@ -15,9 +15,12 @@
             <menu-fold-outlined v-else class="trigger" />
         </a-button>
         
-        <div style="float: left; margin: 11px 0 0 0;" class="font_size_12">
+        <div class="font_size_12 mt-[11px]">
           {{ store.state.member.message.user_data.brand_name }}
+          <span class="px-[6px] py-[1px] rounded-2xl mt-[11px] ml-[10px] text-sm bg-blue-600 text-amber-50">基础版</span>
+
         </div>
+
       
       </div>
 

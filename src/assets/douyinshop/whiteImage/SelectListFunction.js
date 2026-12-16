@@ -141,20 +141,44 @@ export const WHITEDATA = reactive({
             error_msg:"失败原因"
         },
         
-        ]
+        ],
+    detaile_data:undefined  // 白底图详情数据
 }
     
 )
 
 export class WHITELIST {
 
+    pagedata = undefined // 页面初始环数据
+
     // 请求列表
     post =  async () => {
+        
+        console.log('请求列表')
+
         var res = await axios.post(API.AppSrtoreAPI.whitepiclog.list,{
             "page":1,
             "page_size":10
         })
+
         console.log(res)
+
+        // 加载到页面
+        var data_list = res.data.data;
+        data_list.forEach(element=>{
+            WHITEDATA.list.unshift(element)
+        })
+
+    }
+
+    detaile = {
+
+        // 显示白底图详情
+        open:(item)=>{
+            this.pagedata.open = !this.pagedata.open
+            WHITEDATA.detaile_data = item;
+            console.log('白底图详情',item)
+        }
     }
 
 

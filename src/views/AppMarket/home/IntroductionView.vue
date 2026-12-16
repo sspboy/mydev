@@ -327,7 +327,7 @@
                       <img style="width: 50px; height: 50px;margin: 30px auto 10px auto;" alt="example" src="/cut.png" />
                     </template>
                     <a-card-meta class="font_size_12" style="text-align: center;">
-                      <template #description>1:1&3:4截图</template>
+                      <template #description>尺寸优化</template>
                     </a-card-meta>
                   </a-card>
                 </div>
@@ -340,7 +340,7 @@
                       <img style="width: 50px; height: 50px;margin: 30px auto 10px auto;" alt="example" src="/white_background_image.png" />
                     </template>
                     <a-card-meta class="font_size_12" style="text-align: center;">
-                      <template #description>白底图处理</template>
+                      <template #description>白底图片</template>
                     </a-card-meta>
                   </a-card>
                 </div>
@@ -353,7 +353,7 @@
                       <img style="width: 50px; height: 50px;margin: 30px auto 10px auto;" alt="example" src="/remove_watermark.png" />
                     </template>
                     <a-card-meta class="font_size_12" style="text-align: center;">
-                      <template #description>图片去水印</template>
+                      <template #description>水印去除</template>
                     </a-card-meta>
                   </a-card>
                 </div>

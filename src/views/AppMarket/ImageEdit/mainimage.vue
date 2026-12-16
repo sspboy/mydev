@@ -283,22 +283,6 @@
                 </div>
               </div>
 
-              <div class="stage-foot">
-                <div class="foot-summary">{{ footSummary }}</div>
-                <div class="foot-actions">
-                  <button class="btn btn-secondary" type="button" @click="recordsOpen = true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="8.5" />
-                      <path d="M12 7.5V12l3 1.8" />
-                    </svg>
-                    <span>生成记录</span>
-                    <span v-if="records.length" class="count-badge">{{ records.length }}</span>
-                  </button>
-                  <button class="btn btn-secondary" type="button" :disabled="phase === 'rendering'" @click="openPayload">请求参数</button>
-                  <button v-if="phase === 'rendering'" class="btn btn-secondary" type="button" @click="cancelGenerate">取消生成</button>
-                  <button v-else class="btn btn-primary" type="button" @click="startGenerate">{{ generateLabel }}</button>
-                </div>
-              </div>
 
               <div v-if="urlOpen" ref="urlPopover" class="popover">
                 <div class="popover-head">
@@ -2145,19 +2129,7 @@ export default {
   color: var(--fg);
 }
 
-.stage-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 6;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 20px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
+
 
 .foot-summary {
   min-width: 0;
@@ -2434,10 +2406,7 @@ export default {
     padding-right: 16px;
   }
 
-  .stage-foot {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
+
 }
 
 @media (max-width: 1000px) {
@@ -2540,10 +2509,6 @@ export default {
     flex-basis: 186px;
   }
 
-  .stage-foot {
-    padding: 9px 12px;
-  }
-
   .foot-summary {
     max-width: 40%;
     font-size: 10.5px;
@@ -2578,9 +2543,6 @@ export default {
     display: none;
   }
 
-  .stage-foot {
-    justify-content: flex-end;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

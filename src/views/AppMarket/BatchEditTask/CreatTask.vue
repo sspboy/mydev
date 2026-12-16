@@ -113,8 +113,19 @@
 
 
                     <!--结果预览-->
-                    <div class="px-4 mt-2 h-[80px] bg-white">
-                        已选择的商品列表
+                    <div class="mt-2 h-[90px] bg-white">
+
+                        <a-list>
+                            <a-list-item>
+
+                                <div class="cursor font_size_12 w-[70px] h-[70px] rounded-2xl bg-mist-300 content-center text-center">
+                                    查看更多
+                                </div>
+                            
+                            </a-list-item>
+
+                        </a-list>
+                            
                     </div>
 
                     <!-- 批量编辑组件展示区域 -->

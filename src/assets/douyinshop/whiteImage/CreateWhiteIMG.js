@@ -1,5 +1,5 @@
 // 素材图片=创建白底图任务方法：
-// 任务配置、处理对象、提交任务等....
+// 任务表单配置、本地上传方法、素材库上传方法、单个白底图处理对象、多个白底图任务处理；
 import { ref,reactive,toRaw } from 'vue'
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
@@ -14,13 +14,11 @@ const tool = new TOOL.TOOL()// 工具方法
 const API = new utils.A_Patch()// 请求接口地址合集
 const LOG = new LOG_FUN()
 
-// 文件夹
-// 图片来源
-// 图片来源：本地图片、素材图片
+
 
 
 // 默认创建数据
-const FromData = reactive({
+export const FromData = reactive({
 
     // ============================选择白底图存储的素材文件夹
     folderId:['0'],// 素材库文件夹id
@@ -30,6 +28,8 @@ const FromData = reactive({
     localfileList:[],
 
     oneloading:false, // 列表单个====处理===白底图====按钮状态
+
+    upload_data:{}      // 图片上传对象
 
 })
 
@@ -111,12 +111,6 @@ export class WHITE_TASK {
             }));
         },
 
-        // 打印列表：
-        call:()=>{
-            // 
-            console.log(WHITEDATA.list)
-        },
-
         // 图片组件获取地址后添加到页面容器：：：回调方法
         Add_Callback:(select_data)=>{
 
@@ -189,42 +183,69 @@ export class WHITE_TASK {
         // 选择本地图片
         handleChange:async(info)=>{
 
-            // console.log('选择本地图片:',info.file.status)
+            // console.log('选择本地图片:', this.OSSUPLOAD.localfileList)
+            const { file } = info;
 
+            // 1. 判断是否上传成功
+            if (file.status === 'done') {
+                // 2. 服务器返回的数据在 file.response 里
+                console.log('服务器返回：', file.response);
+
+                // 3. 提取图片地址（字段名取决于你后端返回的结构）
+                const imageUrl = file.response.url 
+
+                            || file.response.data?.url 
+                            || file.response.path;
+
+                console.log('图片地址：', imageUrl);
+
+                // 4. 存到你自己的变量里
+                // white_task.OSSUPLOAD.imageUrls.push(imageUrl);
+
+            }
+
+            if (file.status === 'error') {
+                tool.Fun_.message('info',`${file.name} 上传失败`);
+            }
         },
 
         // 上传前===方法拦截==[验证]，返回true继续上传，回复false中断上传
-        beforeUpload:file => {
+        beforeUpload:(file,fileList) => {
 
-            // 验证选择文件格式，仅支持图片主流格式
-            let isPNG = FUN.verification_image_type(file)// 验证上传文件格式类型
-            if(isPNG !== true){ // 不匹配的格式
+            // 验证数量=>不超过10张图片
+            var maxcount = fileList.length;
+
+            if(maxcount > 10){
+                tool.Fun_.message('info','文件数量不能超过10个')
                 return false
-            }else{// 符合的格式
-                console.log('格式', isPNG)
+            }
+            
+            // 验证选择文件格式，仅支持图片主流格式
+            let isPNG = this.from.verification_image_type(file)// 验证上传文件格式类型
+            if(isPNG !== true){ // 不匹配的格式
+                tool.Fun_.message('info','文件格式不支持！');
+                return false
             }
 
-            // 文件大小验证
+            // 验证文件大小
             const isLt10M = file.size / 1024 / 1024 < 10;
-            console.log('文件大小',isLt10M)
-
-            // 验证数量
-
-            // 验证大小
+            if (!isLt10M) {
+                tool.Fun_.message('info','文件大小不能超过 10MB！');
+                return false; // 阻止上传
+            }
 
             // 上传到云oss，返回地址；
-
-            // 添加到页面列表
-
-            if (!isLt10M) {
-                message.error('文件大小不能超过 10MB');
-            return false; // 校验不通过，阻止上传
-            }
+            this.OSSUPLOAD.upload_data.f_id = this.OSSUPLOAD.folderId.at(-1) || '';// 素材文件夹id
+            this.OSSUPLOAD.upload_data.m_name = file.name;// 素材名称
+            this.OSSUPLOAD.upload_data.file_path = this.OSSUPLOAD.file_name;// 文件夹路径
+            this.OSSUPLOAD.upload_data.file_size = file.size;// 文件大小
+            this.OSSUPLOAD.upload_data.type = file.type;// 文件类型
 
             // 将上传的图片地址添加到页面地址
-
+            // console.log(this.OSSUPLOAD.upload_data)
             // 核心：返回 false 阻止组件默认的自动上传行为
-            return false; 
+            // 核心：返回 true 调用上传接口上传数据
+            return true; 
 
         },
         

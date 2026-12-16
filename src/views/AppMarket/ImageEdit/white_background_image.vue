@@ -48,12 +48,13 @@
                 <a-upload
                   v-model:file-list="white_task.OSSUPLOAD.localfileList"
                   name="file"
-                  @change="white_task.from.handleChange"
-                  :action="API.AppSrtoreAPI.oss.UploadImage"
-                  :showUploadList="false"
-                  :maxCount="10"
-                  :before-upload="white_task.from.beforeUpload"
+                  :max-count="10"
                   :multiple="true"
+                  :before-upload="white_task.from.beforeUpload"
+                  :action="API.AppSrtoreAPI.oss.UploadImage"
+                  :data="fromdata.upload_data"
+                  :showUploadList="false"
+                  @change="white_task.from.handleChange"
                 >
                   <a-button type="dashed">
                     <PlusOutlined />
@@ -65,14 +66,7 @@
                 <PlusOutlined /> 素材图片
               </a-button>
 
-              <a-button type="" @click="white_task.from.call">打印列表默认对象</a-button>
               <a-button type="" @click="whitelist.post">请求日志列表</a-button>
-
-              <!-- <a-button 
-                type="primary" 
-                @click="CreateTask.BatchAdd"                 
-                :loading="CreateTask.loading"
-              >批量处理</a-button> -->
 
             </a-space>
         </div>
@@ -231,7 +225,7 @@
                         处理
                       </a-button>
                       <!-- <a href="#" class="font_size_12" @click.prevent="console.log('预览')">对比</a> -->
-                      <a href="#" class="font_size_12" @click.prevent="console.log('详情')">详情</a>
+                      <a href="#" class="font_size_12" @click.prevent="whitelist.detaile.open(item)">详情</a>
 
                       <a href="#" class="font_size_12" @click.prevent="white_task.from.handleDelete(index)">删除</a>
                   </template>
@@ -255,7 +249,6 @@
                 查看历史记录</a-button>
 
                 <a-button type="dashed" @click="LOG.ADD.post">测试添加日志</a-button>
-                <a-button type="dashed" @click="PAGEDATA.afterOpenChange">查抽屉看详情</a-button>
 
           </a-space>
 
@@ -265,16 +258,35 @@
 
       </a-layout-content>
 
-      <!--右侧抽屉 图片详情 开始-->
+      <!--右侧抽屉 白底图片详情 开始-->
       <a-drawer
         v-model:open="PAGEDATA.open"
-        title="图片详情"
+        title="白底图片详情"
         placement="right"
         width="420"
       >
-        <div class="text-sm">
-          <p class="mb-2">白底图处理详情</p>
-          <p>请从列表中选择图片查看详情。</p>
+        <div class="font_size_12">
+
+          <p>图标标题：{{ WHITEDATA.detaile_data.name }}</p>
+          
+          <div class="h-[100px] w-full">
+            <img 
+              class="h-[100px]"
+              src="https://p3-aio.ecombdimg.com/obj/ecom-shop-material/jpeg_m_8f3db9b140651219eb9ad8bfdc52c3c2_sx_224494_www800-800" />
+          </div>
+
+          <div class="h-[100px] w-full">
+            <img 
+              class="h-[100px]"
+              :src="WHITEDATA.detaile_data.w_url" />
+          </div>
+
+          <div>素材上传状态</div>
+          <div>素材审核状态</div>
+          <div>白底图处理状态</div>
+          <div>白底图审核结果</div>
+          <div>白底图驳回原因</div>
+
         </div>
 
         <template #footer>
@@ -417,12 +429,14 @@ export default {
     
     // ===============================白底图任务处理方式
     const white_task = new WHITE_TASK.WHITE_TASK()
+    const fromdata = WHITE_TASK.FromData // 本地图片上传绑定对象
 
     // ===============================日志调用方法开始
     const LOG = new LOG_FUN()
 
     // 列表方法初始化
     const whitelist = new WHITELIST()
+    whitelist.pagedata = PAGEDATA;
 
     // 【翻页-组件 回调方法】========================================开始
     const page_turning = (data)=>{
@@ -442,7 +456,8 @@ export default {
       white_task,
       page_turning,
       WHITEDATA,
-      whitelist
+      whitelist,
+      fromdata
 
     };
   }

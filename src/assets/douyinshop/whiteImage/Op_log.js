@@ -34,11 +34,12 @@ export class LOG_FUN {
 
     // ==================================添加方法
     ADD = {
-
+        
         post:(log_obj)=>{
-            axios.post(API.AppSrtoreAPI.whitepiclog.add, log_obj).then(res=>{
-                console.log('添加日志',res)
-            })
+            console.log(log_obj)
+            // axios.post(API.AppSrtoreAPI.whitepiclog.add, log_obj).then(res=>{
+            //     console.log('添加日志',res)
+            // })
         },
 
     }
