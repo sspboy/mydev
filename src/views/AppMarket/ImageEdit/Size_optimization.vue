@@ -1,4 +1,4 @@
-<!-- 模板说明：尺寸优化 · 批量图片处理 -->
+﻿<!-- 模板说明：尺寸优化 · 批量图片处理 -->
 <template>
 
     <!-- 异步加载通用素材选择组件 -->
@@ -34,7 +34,7 @@
 
             <div class="panel-body settings-body">
               <div class="field-block">
-                <div class="field-label">保存文件夹</div>
+                <div class="field-label">保存文件夹 <span style="color:#ff4d4f">*</span></div>
                 <div class="folder-row" :class="{ 'is-set': folderSet, 'is-stale': folderSet && !folderReady }">
                   <a-button class="folder-pick" @click="pickFolder">
                     <span class="fp-icon"><FolderOpenOutlined /></span>
@@ -74,7 +74,7 @@
                         class="size-chip"
                         :class="{ active: selectedSquare === '600' }"
                         :aria-pressed="selectedSquare === '600'"
-                        @click="applySquare(600, '600')"
+                        @click="applySquare(600)"
                       >
                         600 × 600
                       </a-button>
@@ -83,30 +83,10 @@
                         class="size-chip"
                         :class="{ active: selectedSquare === '800' }"
                         :aria-pressed="selectedSquare === '800'"
-                        @click="applySquare(800, '800')"
+                        @click="applySquare(800)"
                       >
                         800 × 800
                       </a-button>
-                      <a-button
-                        size="small"
-                        class="size-chip"
-                        :class="{ active: selectedSquare === 'custom' }"
-                        :aria-pressed="selectedSquare === 'custom'"
-                        @click="toggleSquareCustom"
-                      >
-                        自定义边长
-                      </a-button>
-                      <div v-if="squareCustomOpen" class="size-custom">
-                        <a-input-number
-                          v-model:value="squareCustomSize"
-                          :min="1"
-                          :max="8192"
-                          :step="10"
-                          style="flex: 1; width: auto;"
-                          addon-after="px"
-                        />
-                        <a-button type="primary" @click="applyCustomSquare">确定</a-button>
-                      </div>
                     </div>
                   </div>
 
@@ -250,7 +230,11 @@
               </div>
               <div class="queue-head-actions">
                 <span class="meta">{{ queue.length }} 张</span>
-                <a-button type="text" size="small" :disabled="processing" @click="clearQueue">清空</a-button>
+                <a-button type="text" size="small" @click="openSaveFolder">
+                  <FolderOpenOutlined />
+                  <span>打开保存文件夹</span>
+                </a-button>
+                <a-button type="text" size="small" :disabled="processing || counts.processing > 0" @click="clearQueue">清空</a-button>
               </div>
             </div>
 
@@ -262,38 +246,53 @@
                 class="full-segment source-segment"
                 @change="handleSourceChange"
               >
-                <a-radio-button value="local">本地图片</a-radio-button>
+                <a-radio-button value="local" @click="pickLocalFiles">本地图片</a-radio-button>
                 <a-radio-button value="asset" @click="openAssetSelector">素材中心</a-radio-button>
               </a-radio-group>
 
-              <a-upload-dragger
-                v-show="sourceMode === 'local' && queue.length < MAX_ITEMS"
-                class="queue-drop"
-                :multiple="true"
-                :show-upload-list="false"
-                :before-upload="beforeUpload"
+              <input
+                ref="localFileInput"
+                class="local-file-input"
+                type="file"
+                multiple
                 accept="image/png,image/jpeg,image/webp"
-              >
-                <p class="ant-upload-drag-icon"><InboxOutlined /></p>
-                <p class="ant-upload-text">拖入图片，或选择本地图片</p>
-                <p class="ant-upload-hint">支持 JPG / PNG / WebP，可多选</p>
-              </a-upload-dragger>
+                @change="handleLocalFileChange"
+              />
 
               <div class="queue-list">
                 <a-empty
                   v-if="!queue.length"
                   :description="sourceMode === 'asset'
                     ? '尚未选择素材，再次点击“素材中心”继续选择'
-                    : '队列为空，请拖入或选择本地图片'"
+                    : '队列为空，请点击“本地图片”选择图片'"
                 />
 
                 <div v-for="item in queue" :key="item.id" class="q-item" :class="'is-' + item.status">
-                  <div class="q-thumb">
-                    <img v-if="item.url" :src="item.url" :alt="item.name" />
-                    <PictureOutlined v-else />
+                  <div class="q-thumbs">
+                    <a-image
+                      v-if="item.url"
+                      class="q-thumb"
+                      :src="item.url"
+                      :alt="item.name"
+                      :preview="{ title: '原图' }"
+                    />
+                    <div v-else class="q-thumb q-thumb-empty"><PictureOutlined /></div>
+                    <a-image
+                      v-if="item.resultUrl"
+                      class="q-thumb"
+                      :src="item.resultUrl"
+                      :alt="'处理后 ' + item.name"
+                      :preview="{ title: '处理后' }"
+                    />
                   </div>
                   <div class="q-info">
-                    <div class="q-name" :title="item.name">{{ item.name }}</div>
+                    <div class="q-name" :title="item.name">
+                      <span class="q-name-text">{{ item.name }}</span>
+                      <a-tag v-if="item.status === 'processing'" color="blue">处理中</a-tag>
+                      <a-tag v-else-if="item.status === 'done'" color="green">处理成功</a-tag>
+                      <a-tag v-else-if="item.status === 'error'" color="red">处理失败</a-tag>
+                      <a-tag v-else>待处理</a-tag>
+                    </div>
                     <div class="q-meta">
                       <span>{{ sourceLabel(item) }} · 原始 {{ item.w || '—' }}×{{ item.h || '—' }}</span>
                       <span>{{ fmtSize(item.size) }}</span>
@@ -308,32 +307,21 @@
                     </div>
                   </div>
                   <div class="q-right">
-                    <template v-if="item.status === 'processing'">
-                      <a-tag color="blue">处理中 {{ item.progress }}%</a-tag>
-                      <a-progress
-                        :percent="item.progress"
-                        :show-info="false"
+                    <div class="q-actions">
+                      <a-button
                         size="small"
-                        stroke-color="#1677ff"
-                      />
-                    </template>
-                    <template v-else-if="item.status === 'done'">
-                      <a-tag color="green">处理成功</a-tag>
-                      <div class="q-actions">
-                        <a-button size="small" type="primary" ghost @click="saveItem(item)">
-                          {{ folderReady ? '保存' : '下载' }}
-                        </a-button>
-                        <a-button size="small" @click="removeItem(item)">移除</a-button>
-                      </div>
-                    </template>
-                    <template v-else-if="item.status === 'error'">
-                      <a-tag color="red">处理失败</a-tag>
-                      <a-button size="small" type="text" danger @click="removeItem(item)">移除</a-button>
-                    </template>
-                    <template v-else>
-                      <a-tag>待处理</a-tag>
-                      <a-button size="small" type="text" @click="removeItem(item)">移除</a-button>
-                    </template>
+                        type="primary"
+                        :loading="item.status === 'processing'"
+                        :disabled="!item.url || item.status === 'processing'"
+                        @click="processItem(item)"
+                      >
+                        处理
+                      </a-button>
+                      <a-button v-if="item.status === 'done'" size="small" @click="saveItem(item)">
+                        {{ item.savedName ? '重新保存' : '保存' }}
+                      </a-button>
+                      <a-button size="small" :disabled="item.status === 'processing'" @click="removeItem(item)">移除</a-button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -360,6 +348,54 @@
 
 
 
+
+  <a-drawer v-model:open="folderFilesOpen" placement="right" :width="460" @close="closeFolderFiles">
+    <template #title>
+      <div class="drawer-title">
+        <span class="drawer-eyebrow">????</span>
+        <span class="drawer-title-text">{{ folderName || '????????' }}</span>
+      </div>
+    </template>
+
+    <div class="history-toolbar">
+      <span class="meta">? <b>{{ folderFiles.length }}</b> ?????</span>
+      <a-button size="small" :loading="folderFilesLoading" @click="loadFolderFiles">??</a-button>
+    </div>
+
+    <div v-if="!folderSet" class="history-empty">
+      ???????????????????????????
+    </div>
+    <div v-else-if="folderFilesLoading" class="history-empty">
+      ?????????...
+    </div>
+    <div v-else-if="!folderFiles.length" class="history-empty">
+      ??????????????
+    </div>
+    <div v-else class="history-list">
+      <div v-for="file in folderFiles" :key="file.name + '-' + file.lastModified" class="history-item">
+        <div class="history-thumb">
+          <img v-if="file.thumb" :src="file.thumb" :alt="file.name" loading="lazy" />
+        </div>
+        <div class="history-info">
+          <div class="history-name" :title="file.name">{{ file.name }}</div>
+          <div class="history-meta">
+            <span>{{ fmtSize(file.size) }}</span>
+            <span v-if="file.lastModified"> ? {{ fmtTime(file.lastModified) }}</span>
+          </div>
+        </div>
+        <div class="history-act">
+          <a-button size="small" @click="saveFolderFileAs(file)">??</a-button>
+        </div>
+      </div>
+    </div>
+
+    <template #footer>
+      <div class="drawer-footer">
+        <span class="drawer-note">???????????????</span>
+        <a-button @click="closeFolderFiles">??</a-button>
+      </div>
+    </template>
+  </a-drawer>
 
   <a-drawer v-model:open="historyDrawerOpen" placement="right" :width="420" @close="closeHistory">
     <template #title>
@@ -431,11 +467,11 @@ import {
   DownloadOutlined,
   FolderOpenOutlined,
   HistoryOutlined,
-  InboxOutlined,
   PictureOutlined,
   PlusOutlined,
   RightOutlined
 } from '@ant-design/icons-vue';
+import ImageProcessor from '@/assets/douyinshop/ImageProcessor.js';
 import menu_left from '@/components/layout/menu_left.vue';
 import menu_head from '@/components/layout/menu_head.vue';
 
@@ -507,7 +543,6 @@ export default {
     DownloadOutlined,
     FolderOpenOutlined,
     HistoryOutlined,
-    InboxOutlined,
     PictureOutlined,
     PlusOutlined,
     RightOutlined,
@@ -540,8 +575,6 @@ export default {
     const selectedPreset = ref('douyin');
     const selectedSquare = ref('800');
     const selected34 = ref('');
-    const squareCustomOpen = ref(false);
-    const squareCustomSize = ref(1000);
     const customPresets = ref(loadCustomPresets());
     const showPresetForm = ref(false);
     const presetDraft = reactive({ name: '', w: 1080, h: 1260 });
@@ -582,7 +615,11 @@ export default {
     });
 
     const sourceMode = ref('local');
+    const localFileInput = ref(null);
     const selectImgState = reactive({ selectimg_open: false });
+    const folderFilesOpen = ref(false);
+    const folderFiles = ref([]);
+    const folderFilesLoading = ref(false);
     const historyDrawerOpen = ref(false);
     const history = ref(loadHistory());
     const historySizeCount = computed(() => {
@@ -642,15 +679,14 @@ export default {
       message.success('预设已删除');
     }
 
-    function applySquare(side, key) {
+    function applySquare(side) {
       const size = clampInt(side, 1, 8192);
       outW.value = size;
       outH.value = size;
       selectedPreset.value = 'douyin';
-      selectedSquare.value = key;
+      selectedSquare.value = String(size);
       selected34.value = '';
       ratio34Open.value = false;
-      squareCustomOpen.value = false;
     }
 
     function applyRatio34(width, height, key) {
@@ -670,15 +706,6 @@ export default {
     function toggleRatio34() {
       ratio34Open.value = !ratio34Open.value;
       if (ratio34Open.value) douyinOpen.value = false;
-    }
-
-    function toggleSquareCustom() {
-      squareCustomOpen.value = !squareCustomOpen.value;
-    }
-
-    function applyCustomSquare() {
-      applySquare(squareCustomSize.value, 'custom');
-      message.success('已应用自定义边长');
     }
 
     function togglePresetForm() {
@@ -760,16 +787,103 @@ export default {
       }));
     }
 
+    async function openSaveFolder() {
+      if (!dirHandle.value) {
+        await pickFolder();
+        return;
+      }
+      const granted = await ensureFolder();
+      if (!granted) {
+        message.warning('???????????????????');
+        return;
+      }
+      folderFilesOpen.value = true;
+      await loadFolderFiles();
+    }
+
+    function closeFolderFiles() {
+      folderFilesOpen.value = false;
+    }
+
+    function isImageFileName(name) {
+      return /\.(png|jpe?g|webp|gif|bmp)$/i.test(String(name || ''));
+    }
+
+    async function loadFolderFiles() {
+      if (!dirHandle.value) {
+        folderFiles.value = [];
+        return;
+      }
+      folderFilesLoading.value = true;
+      try {
+        const granted = await ensureFolder();
+        if (!granted) {
+          message.warning('???????????????????');
+          folderFiles.value = [];
+          return;
+        }
+        const list = [];
+        for await (const entry of dirHandle.value.values()) {
+          if (!entry || entry.kind !== 'file' || !isImageFileName(entry.name)) continue;
+          const file = await entry.getFile();
+          list.push({
+            name: entry.name,
+            size: file.size,
+            lastModified: file.lastModified,
+            thumb: '',
+            _file: file
+          });
+        }
+        list.sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
+        folderFiles.value = list.slice(0, 200);
+
+        const previewItems = folderFiles.value.slice(0, 40);
+        for (const item of previewItems) {
+          try {
+            item.thumb = await readFileThumb(item._file);
+          } catch (e) {
+            item.thumb = '';
+          }
+        }
+      } catch (error) {
+        console.error('[SizeOptimization] loadFolderFiles failed:', error);
+        message.error('??????????' + ((error && error.message) || '????'));
+      } finally {
+        folderFilesLoading.value = false;
+      }
+    }
+
+    function readFileThumb(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error('read thumb failed'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveFolderFileAs(item) {
+      if (!item || !item._file) return;
+      const url = URL.createObjectURL(item._file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = item.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
     async function pickFolder() {
       if (!supportsFS) {
-        message.warning('当前浏览器不支持选择文件夹，请使用 Chrome / Edge');
+        message.warning('????????????????? Chrome / Edge');
         return;
       }
       try {
         const handle = await window.showDirectoryPicker({
           id: 'mydev-size-output',
           mode: 'readwrite',
-          startIn: 'downloads'
+          startIn: dirHandle.value || 'downloads'
         });
         let permission = 'granted';
         if (handle.requestPermission) {
@@ -779,8 +893,38 @@ export default {
         folderReady.value = permission === 'granted';
         idbPut(FS_KEY, handle).catch(() => {});
         message.success(folderReady.value
-          ? '已连接「' + handle.name + '」，下载将直接写入此文件夹'
+          ? '?????' + handle.name + '?????????????'
+          : '????????????????');
+      } catch (error) {
+        if (error && (error.name === 'AbortError' || error.name === 'NotAllowedError')) return;
+        message.error('?????????' + ((error && error.message) || '????'));
+      }
+    }
+    async function pickFolder(options = {}) {
+      const openAfterPick = !!options.openAfterPick;
+      if (!supportsFS) {
+        message.warning('当前浏览器不支持选择文件夹，请使用 Chrome / Edge');
+        return;
+      }
+      try {
+        const handle = await window.showDirectoryPicker({
+          id: 'mydev-size-output',
+          mode: 'readwrite',
+          startIn: dirHandle.value || 'downloads'
+        });
+        let permission = 'granted';
+        if (handle.requestPermission) {
+          permission = await handle.requestPermission({ mode: 'readwrite' });
+        }
+        dirHandle.value = handle;
+        folderReady.value = permission === 'granted';
+        idbPut(FS_KEY, handle).catch(() => {});
+        message.success(folderReady.value
+          ? '已连接到“' + handle.name + '”，下载将直接写入此文件夹'
           : '已选择文件夹，写入前需要重新授权');
+        if (openAfterPick && folderReady.value) {
+          await openDirectoryHandle(handle);
+        }
       } catch (error) {
         if (error && (error.name === 'AbortError' || error.name === 'NotAllowedError')) return;
         message.error('无法访问该文件夹：' + ((error && error.message) || '未知错误'));
@@ -811,12 +955,23 @@ export default {
 
     async function ensureFolder() {
       if (!dirHandle.value) return false;
-      if (folderReady.value) return true;
       try {
-        const permission = await dirHandle.value.requestPermission({ mode: 'readwrite' });
-        folderReady.value = permission === 'granted';
+        if (dirHandle.value.queryPermission) {
+          const current = await dirHandle.value.queryPermission({ mode: 'readwrite' });
+          if (current === 'granted') {
+            folderReady.value = true;
+            return true;
+          }
+        }
+        if (dirHandle.value.requestPermission) {
+          const permission = await dirHandle.value.requestPermission({ mode: 'readwrite' });
+          folderReady.value = permission === 'granted';
+          return folderReady.value;
+        }
       } catch (error) {
+        console.error('[SizeOptimization] ensureFolder failed:', error);
         folderReady.value = false;
+        return false;
       }
       return folderReady.value;
     }
@@ -831,18 +986,26 @@ export default {
           await dirHandle.value.getFileHandle(candidate);
           candidate = base + ' (' + index + ')' + extension;
         } catch (error) {
-          return candidate;
+          // NotFoundError ???????????????????????
+          if (error && error.name === 'NotFoundError') return candidate;
+          throw error;
         }
       }
       return base + ' (' + Date.now() + ')' + extension;
     }
 
     async function writeToFolder(name, blob) {
+      if (!dirHandle.value) throw new Error('????????');
       const finalName = await uniqueName(name);
       const fileHandle = await dirHandle.value.getFileHandle(finalName, { create: true });
       const writable = await fileHandle.createWritable();
-      await writable.write(blob);
-      await writable.close();
+      try {
+        await writable.write(blob);
+        await writable.close();
+      } catch (error) {
+        try { await writable.abort(); } catch (e) {}
+        throw error;
+      }
       return finalName;
     }
 
@@ -858,14 +1021,25 @@ export default {
     async function saveItem(item) {
       if (!item || !item.resultUrl) return;
       const name = item.outName || outputName(item, item.outW, item.outH, item.outFormat);
-      if (dirHandle.value && await ensureFolder()) {
-        try {
-          const blob = await (await fetch(item.resultUrl)).blob();
-          await writeToFolder(name, blob);
-          message.success('已保存到「' + dirHandle.value.name + '」：' + name);
-          return;
-        } catch (error) {
-          message.warning('写入文件夹失败，已改为浏览器下载');
+      if (dirHandle.value) {
+        const granted = await ensureFolder();
+        if (granted) {
+          try {
+            const blob = await (await fetch(item.resultUrl)).blob();
+            const savedName = await writeToFolder(name, blob);
+            item.savedName = savedName;
+            message.success('已保存到“' + dirHandle.value.name + '” / ' + savedName);
+            return;
+          } catch (error) {
+            const errName = (error && error.name) || '';
+            if (errName === 'NotAllowedError' || errName === 'SecurityError') {
+              folderReady.value = false;
+            }
+            console.error('[SizeOptimization] saveItem write failed:', error);
+            message.warning('写入文件夹失败：' + ((error && error.message) || '未知错误') + '，已改为浏览器下载');
+          }
+        } else {
+          message.warning('保存文件夹未授权写入，已改为浏览器下载');
         }
       }
       triggerDownload(item);
@@ -874,23 +1048,37 @@ export default {
     async function saveAll() {
       const doneItems = queue.value.filter((item) => item.status === 'done');
       if (!doneItems.length) return;
-      if (dirHandle.value && await ensureFolder()) {
-        let success = 0;
-        let failed = 0;
-        for (const item of doneItems) {
-          try {
-            const blob = await (await fetch(item.resultUrl)).blob();
-            await writeToFolder(item.outName || outputName(item, item.outW, item.outH, item.outFormat), blob);
-            success++;
-          } catch (error) {
-            failed++;
+      if (dirHandle.value) {
+        const granted = await ensureFolder();
+        if (granted) {
+          let success = 0;
+          let failed = 0;
+          for (const item of doneItems) {
+            try {
+              const blob = await (await fetch(item.resultUrl)).blob();
+              const savedName = await writeToFolder(item.outName || outputName(item, item.outW, item.outH, item.outFormat), blob);
+              item.savedName = savedName;
+              success++;
+            } catch (error) {
+              const errName = (error && error.name) || '';
+              if (errName === 'NotAllowedError' || errName === 'SecurityError') {
+                folderReady.value = false;
+              }
+              console.error('[SizeOptimization] saveAll write failed:', error);
+              failed++;
+            }
           }
+          if (success > 0) {
+            message.success('??? ' + success + ' ?????' + dirHandle.value.name + '?' + (failed ? '?' + failed + ' ???' : ''));
+          } else {
+            message.warning('????????' + failed + ' ???????????????');
+          }
+          return;
         }
-        message.success('已保存 ' + success + ' 个文件到「' + dirHandle.value.name + '」' + (failed ? '，' + failed + ' 个失败' : ''));
-        return;
+        message.warning('???????????????????');
       }
       doneItems.forEach(triggerDownload);
-      message.success('已开始下载 ' + doneItems.length + ' 张图片');
+      message.success('????? ' + doneItems.length + ' ???');
     }
 
     function handleSourceChange() {
@@ -904,6 +1092,20 @@ export default {
     function openAssetSelector() {
       sourceMode.value = 'asset';
       selectImgState.selectimg_open = true;
+    }
+
+    function pickLocalFiles() {
+      if (queue.value.length >= MAX_ITEMS) {
+        message.warning('最多添加 ' + MAX_ITEMS + ' 张图片');
+        return;
+      }
+      if (localFileInput.value) localFileInput.value.click();
+    }
+
+    function handleLocalFileChange(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      files.forEach((file) => beforeUpload(file));
     }
 
     function addLibraryImages(selectedMaterials) {
@@ -1011,7 +1213,7 @@ export default {
     }
 
     function clearQueue() {
-      if (processing.value) return;
+      if (processing.value || counts.value.processing) return;
       queue.value.forEach((item) => {
         if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
       });
@@ -1080,159 +1282,85 @@ export default {
       message.success('已套用 ' + outW.value + '×' + outH.value + ' 输出设置');
     }
 
-    function processItem(item) {
-      return new Promise((resolve) => {
-        const format = outputFormat.value;
-        const needWhite = background.value === 'white' || format === 'jpg';
-        const image = new Image();
-
-        image.onload = () => {
-          try {
-            const width = outW.value;
-            const height = outH.value;
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-
-            if (needWhite) {
-              ctx.fillStyle = 'rgb(255,255,255)';
-              ctx.fillRect(0, 0, width, height);
-            }
-
-            const imageWidth = image.naturalWidth || image.width;
-            const imageHeight = image.naturalHeight || image.height;
-            let drawWidth;
-            let drawHeight;
-            let drawX = 0;
-            let drawY = 0;
-
-            if (fitMode.value === 'contain') {
-              const scale = Math.min(width / imageWidth, height / imageHeight);
-              drawWidth = imageWidth * scale;
-              drawHeight = imageHeight * scale;
-              drawX = (width - drawWidth) / 2;
-              drawY = (height - drawHeight) / 2;
-            } else if (fitMode.value === 'cover') {
-              const scale = Math.max(width / imageWidth, height / imageHeight);
-              drawWidth = imageWidth * scale;
-              drawHeight = imageHeight * scale;
-              drawX = (width - drawWidth) / 2;
-              drawY = (height - drawHeight) / 2;
-            } else {
-              drawWidth = width;
-              drawHeight = height;
-            }
-
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
-
-            const quality = format === 'png' ? undefined : 0.92;
-            canvas.toBlob((blob) => {
-              if (blob) {
-                if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
-                item.resultUrl = URL.createObjectURL(blob);
-                item.resultSize = blob.size;
-                item.outW = width;
-                item.outH = height;
-                item.outFormat = format;
-                item.outName = outputName(item, width, height, format);
-                item.status = 'done';
-                if (!unmounted) {
-                  pushHistory({
-                    id: 'h' + Date.now().toString(36) + (uid++).toString(36),
-                    name: item.name,
-                    srcW: item.w || 0,
-                    srcH: item.h || 0,
-                    outW: width,
-                    outH: height,
-                    format: EXT[format],
-                    fit: fitMode.value,
-                    bg: background.value,
-                    fitLabel: FIT_LABELS[fitMode.value],
-                    bgLabel: BG_LABELS[background.value],
-                    bytes: blob.size,
-                    at: Date.now(),
-                    thumb: makeThumb(canvas)
-                  });
-                }
-              } else {
-                item.status = 'error';
-              }
-              resolve();
-            }, MIME[format], quality);
-          } catch (error) {
-            item.status = 'error';
-            resolve();
+    async function processItem(item) {
+      if (!item.url || item.status === 'processing') return;
+      if (!dirHandle.value) {
+        message.warning('请先在左侧设置保存文件夹，再进行处理');
+        return;
+      }
+      // 先在用户点击触发的调用栈里拿到文件夹写入授权，避免后续 await 导致授权弹窗失效
+      const canWriteFolder = await ensureFolder();
+      if (!canWriteFolder) {
+        message.warning('保存文件夹未授权写入，请重新选择或授权后再处理');
+        return;
+      }
+      const width = outW.value;
+      const height = outH.value;
+      const format = outputFormat.value;
+      const fit = fitMode.value;
+      const bg = background.value;
+      item.status = 'processing';
+      try {
+        const { canvas, blob } = await ImageProcessor.resize(item.url, {
+          width, height, fit, background: bg, type: MIME[format]
+        });
+        if (unmounted) return;
+        if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+        item.resultUrl = URL.createObjectURL(blob);
+        item.resultSize = blob.size;
+        item.outW = width;
+        item.outH = height;
+        item.outFormat = format;
+        item.outName = outputName(item, width, height, format);
+        item.status = 'done';
+        item.savedName = '';
+        pushHistory({
+          id: 'h' + Date.now().toString(36) + (uid++).toString(36),
+          name: item.name,
+          srcW: item.w || 0,
+          srcH: item.h || 0,
+          outW: width,
+          outH: height,
+          format: EXT[format],
+          fit, bg,
+          fitLabel: FIT_LABELS[fit],
+          bgLabel: BG_LABELS[bg],
+          bytes: blob.size,
+          at: Date.now(),
+          thumb: makeThumb(canvas)
+        });
+        // 处理成功后自动写入已设置的保存文件夹
+        try {
+          item.savedName = await writeToFolder(item.outName, blob);
+          message.success('已保存到“' + dirHandle.value.name + '” / ' + item.savedName);
+        } catch (error) {
+          const name = (error && error.name) || '';
+          if (name === 'NotAllowedError' || name === 'SecurityError') {
+            folderReady.value = false;
           }
-        };
-
-        image.onerror = () => {
-          item.status = 'error';
-          resolve();
-        };
-        if (item.kind === 'asset') image.crossOrigin = 'anonymous';
-        image.src = item.url;
-      });
-    }
-
-    function runProgress(item) {
-      return new Promise((resolve) => {
-        let progress = 0;
-        const timer = setInterval(() => {
-          if (unmounted) {
-            clearInterval(timer);
-            resolve();
-            return;
-          }
-          progress = Math.min(100, progress + 8 + Math.random() * 18);
-          item.progress = Math.round(progress);
-          if (progress >= 100) {
-            clearInterval(timer);
-            resolve();
-          }
-        }, 55);
-      });
+          console.error('[SizeOptimization] writeToFolder failed:', error);
+          message.warning('写入文件夹失败：' + ((error && error.message) || '未知错误') + '，可点“保存”重试');
+        }
+      } catch (error) {
+        if (unmounted) return;
+        item.status = item.resultUrl ? 'done' : 'error';
+        console.error('[SizeOptimization] process failed:', error);
+        message.error(item.name + ' 处理失败：' + ((error && error.message) || '请重试'));
+      }
     }
 
     async function startProcessing() {
       if (processing.value) return;
-      let todo = queue.value.filter((item) => item.status === 'ready');
-
-      if (!todo.length) {
-        const doneItems = queue.value.filter((item) => item.status === 'done');
-        if (!doneItems.length) return;
-        doneItems.forEach((item) => {
-          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
-          item.resultUrl = null;
-          item.resultSize = null;
-          item.outW = null;
-          item.outH = null;
-          item.outName = null;
-          item.outFormat = null;
-          item.status = 'ready';
-          item.progress = 0;
-        });
-        todo = queue.value.filter((item) => item.status === 'ready');
-      }
-
-      if (!todo.length) return;
+      const status = counts.value.ready ? 'ready' : 'done';
+      const todo = queue.value.filter((item) => item.status === status);
       processing.value = true;
       try {
         for (const item of todo) {
-          item.status = 'processing';
-          item.progress = 0;
-          await runProgress(item);
-          await processItem(item);
+          if (unmounted) break;
+          if (queue.value.includes(item) && item.status === status) await processItem(item);
         }
       } finally {
         processing.value = false;
-      }
-
-      if (!unmounted) {
-        const failed = queue.value.filter((item) => item.status === 'error').length;
-        if (failed) message.warning(failed + ' 张图片处理失败，请重试');
       }
     }
 
@@ -1248,7 +1376,7 @@ export default {
       });
     });
 
-    applySquare(800, '800');
+    applySquare(800);
 
     return {
       PAGEDATA,
@@ -1267,8 +1395,6 @@ export default {
       selectedPreset,
       selectedSquare,
       selected34,
-      squareCustomOpen,
-      squareCustomSize,
       customPresets,
       showPresetForm,
       presetDraft,
@@ -1282,18 +1408,24 @@ export default {
       folderSub,
       folderTag,
       sourceMode,
+      localFileInput,
       historyDrawerOpen,
       history,
       historySizeCount,
       historyTotalBytes,
       pickFolder,
+      openSaveFolder,
       clearFolder,
+      folderFilesOpen,
+      folderFiles,
+      folderFilesLoading,
+      closeFolderFiles,
+      loadFolderFiles,
+      saveFolderFileAs,
       applySquare,
       applyRatio34,
       toggleDouyin,
       toggleRatio34,
-      applyCustomSquare,
-      toggleSquareCustom,
       applyPreset,
       removePreset,
       togglePresetForm,
@@ -1302,12 +1434,14 @@ export default {
       handleFormatChange,
       handleSourceChange,
       openAssetSelector,
-      beforeUpload,
+      pickLocalFiles,
+      handleLocalFileChange,
       addLibraryImages,
       removeItem,
       clearQueue,
       saveItem,
       saveAll,
+      processItem,
       startProcessing,
       openHistory,
       closeHistory,
@@ -1641,12 +1775,6 @@ export default {
   background: #e6f4ff;
 }
 
-.size-custom {
-  display: flex;
-  flex: 1 1 100%;
-  gap: 8px;
-}
-
 .preset-item .preset-btn {
   width: 100%;
 }
@@ -1778,10 +1906,6 @@ export default {
   overflow: hidden;
 }
 
-.queue-drop {
-  margin-bottom: 12px;
-}
-
 .queue-list {
   display: flex;
   flex: 1 1 auto;
@@ -1790,6 +1914,10 @@ export default {
   min-height: 0;
   overflow-y: auto;
   padding-right: 2px;
+}
+
+.local-file-input {
+  display: none;
 }
 
 .queue-list :deep(.ant-empty) {
@@ -1807,24 +1935,38 @@ export default {
   border-radius: 8px;
 }
 
-.q-thumb {
+.q-thumbs {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
+  gap: 6px;
+}
+
+/* a-image 根节点为 Fragment，父组件 scoped 样式(data-v)无法命中，改用全局选择器 */
+:global(.q-thumb) {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  max-width: 80px;
+  max-height: 80px;
   overflow: hidden;
-  color: #bfbfbf;
   background: #fafafa;
   border: 1px solid #f0f0f0;
   border-radius: 6px;
 }
 
-.q-thumb img {
+:global(.q-thumb .ant-image-img) {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.q-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #bfbfbf;
 }
 
 .q-info {
@@ -1833,12 +1975,26 @@ export default {
 }
 
 .q-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   overflow: hidden;
   color: #262626;
   font-size: 12px;
   font-weight: 600;
+}
+
+.q-name-text {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.q-name :deep(.ant-tag) {
+  flex: none;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 400;
 }
 
 .q-meta {
@@ -1863,17 +2019,6 @@ export default {
   align-items: flex-end;
   gap: 6px;
   min-width: 140px;
-}
-
-.q-right :deep(.ant-tag) {
-  margin: 0;
-  font-size: 10px;
-}
-
-.q-right :deep(.ant-progress) {
-  width: 130px;
-  margin: 0;
-  line-height: 1;
 }
 
 .q-actions {
@@ -2153,4 +2298,12 @@ export default {
     min-width: 110px;
   }
 }
+
+/* 图片预览层挂载在 body 下，用全局选择器限制大图尺寸，避免预览图过大 */
+:global(.ant-image-preview-img) {
+  max-width: 70vw !important;
+  max-height: 70vh !important;
+}
 </style>
+
+
