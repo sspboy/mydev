@@ -37,9 +37,9 @@ export class LOG_FUN {
         
         post:(log_obj)=>{
             console.log(log_obj)
-            // axios.post(API.AppSrtoreAPI.whitepiclog.add, log_obj).then(res=>{
-            //     console.log('添加日志',res)
-            // })
+            axios.post(API.AppSrtoreAPI.whitepiclog.add, log_obj).then(res=>{
+                console.log('添加日志',res)
+            })
         },
 
     }

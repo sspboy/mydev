@@ -37,18 +37,24 @@
               </div>
 
               <div class="panel-body">
-                <a-form layout="horizontal" size="small" :label-col="{ flex: '88px' }" :wrapper-col="{ flex: '1' }" class="params-form">
-                  <h3 class="form-section-title">输出规格</h3>
 
-                  <a-form-item label="场景类型">
-                    <a-radio-group v-model:value="settings.scene">
+                <a-form layout="horizontal" :wrapper-col="{ flex: '1' }" class="params-form">
+                  
+                  
+                  <div class="form-section-spacer" aria-hidden="true"></div>
+
+                  <a-form-item>
+                    <div>场景类型</div>
+                    <a-radio-group style="width:100%;" v-model:value="settings.scene">
                       <a-radio-button v-for="item in sceneOptions" :key="item.value" :value="item.value">
                         {{ item.label }}
                       </a-radio-button>
                     </a-radio-group>
                   </a-form-item>
 
-                  <a-form-item label="输出尺寸">
+                  <a-form-item>
+                    <div>输出尺寸</div>
+
                     <a-radio-group :value="settings.preset" @update:value="setPreset">
                       <a-radio-button v-for="preset in presets" :key="preset.value" :value="preset.value">
                         {{ preset.label }}
@@ -56,9 +62,10 @@
                     </a-radio-group>
                   </a-form-item>
 
-                  <h3 class="form-section-title">节奏与时长</h3>
+                  <div class="form-section-spacer" aria-hidden="true"></div>
 
-                  <a-form-item label="输出节奏">
+                  <a-form-item>
+                    <div>输出节奏</div>
                     <a-radio-group v-model:value="settings.style">
                       <a-radio-button v-for="item in styleOptions" :key="item.value" :value="item.value">
                         {{ item.label }}
@@ -66,7 +73,8 @@
                     </a-radio-group>
                   </a-form-item>
 
-                  <a-form-item label="视频时长">
+                  <a-form-item>
+                    <div>视频时长</div>
                     <a-radio-group v-model:value="settings.duration">
                       <a-radio-button v-for="second in durationOptions" :key="second" :value="second">
                         {{ second }}秒
@@ -74,14 +82,16 @@
                     </a-radio-group>
                   </a-form-item>
 
-                  <h3 class="form-section-title">画面与转场</h3>
+                  <div class="form-section-spacer" aria-hidden="true"></div>
 
-                  <a-form-item label="转场风格" tooltip="共 15 种风格，留空时按输出节奏随机匹配。">
+                  <a-form-item >
+                    <div>转场风格</div>
                     <a-select v-model:value="settings.transition" placeholder="随机（跟随节奏）">
                       <a-select-option v-for="item in transitions" :key="item.value || 'random'" :value="item.value">
                         {{ item.label }}
                       </a-select-option>
                     </a-select>
+                    <p>共 15 种风格，留空时按输出节奏随机匹配。</p>
                   </a-form-item>
 
                   <a-row :gutter="12">
@@ -97,9 +107,10 @@
                     </a-col>
                   </a-row>
 
-                  <h3 class="form-section-title">背景音乐</h3>
+                  <div class="form-section-spacer" aria-hidden="true"></div>
 
-                  <a-form-item label="背景音乐" tooltip="最多 1 首，作为音频轨参与合成。">
+                  <a-form-item >
+                    <div>背景音乐</div>
                     <div
                       class="bgm"
                       :class="{ 'is-filled': bgm, 'is-dragover': bgmDragOver }"
@@ -144,6 +155,7 @@
                       </div>
                     </div>
                   </a-form-item>
+                  <p>最多 1 首，作为音频轨参与合成。</p>
                 </a-form>
               </div>
             </aside>
@@ -167,75 +179,15 @@
               </div>
 
               <div class="stage-wrap">
-                <div
-                  class="stage-box"
-                  @click="handleStageClick"
-                >
-                  <div class="stage-frame" :class="{ 'is-empty': !hasVisual }" :style="{ aspectRatio: `${settings.width} / ${settings.height}` }">
-                    <div v-if="!hasVisual" class="stage-empty">
-                      <span class="empty-icon" aria-hidden="true">
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                          <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
-                          <path d="M7 4v16M17 4v16M2.5 9h4.5M2.5 15h4.5M17 9h4.5M17 15h4.5" />
-                          <path d="m10.6 9.6 4.2 2.4-4.2 2.4V9.6Z" fill="currentColor" stroke="none" />
-                        </svg>
-                      </span>
-                      <p class="empty-title">{{ materials.length ? '已添加音频素材' : '点击添加素材，开始合成' }}</p>
-                      <p class="empty-sub">{{ materials.length ? '画面将由场景、转场与智能特效自动生成' : '视频、图片、音频按列表顺序参与生成' }}</p>
-                      <div v-if="!materials.length" class="empty-actions">
-                        <button class="btn btn-on-dark" type="button" @click.stop="pickFiles">选择文件</button>
-                        <button class="btn btn-on-dark-ghost" type="button" data-url-trigger @click.stop="openUrlPopover">链接添加</button>
-                      </div>
-                      <p v-if="!materials.length" class="empty-meta">MP4 / MOV / AVI / MKV · JPG / PNG · MP3 / WAV</p>
-                    </div>
-
-                    <video
-                      v-if="firstVideo"
-                      ref="previewVideo"
-                      class="stage-media"
-                      :src="firstVideo.url"
-                      playsinline
-                      muted
-                      loop
-                      @play="isPreviewPlaying = true"
-                      @pause="isPreviewPlaying = false"
-                      @loadedmetadata="onPreviewMetadata"
-                    ></video>
-                    <img v-else-if="firstImage" class="stage-media" :src="firstImage.url" alt="素材预览" />
-
-                    <span v-if="phase === 'done'" class="stage-badge">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>
-                      预览已生成
-                    </span>
-
-                    <button
-                      v-if="firstVideo && phase !== 'rendering'"
-                      class="play-toggle"
-                      :class="{ 'is-playing': isPreviewPlaying }"
-                      type="button"
-                      :aria-label="isPreviewPlaying ? '暂停预览' : '播放预览'"
-                      @click.stop="togglePreview"
-                    >
-                      <svg v-if="!isPreviewPlaying" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5-10-6.5Z" /></svg>
-                      <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2" /><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" /></svg>
-                    </button>
-
-                    <div v-if="phase === 'rendering'" class="stage-progress" aria-live="polite">
-                      <div class="progress-top">
-                        <span class="progress-stage">{{ progressLabel }}</span>
-                        <span class="progress-pct"><span>{{ Math.round(progress) }}</span><i>%</i></span>
-                      </div>
-                      <div class="progress-track"><span :style="{ width: progress + '%' }"></span></div>
-                      <p class="progress-note">本地预览渲染，不会上传素材</p>
-                    </div>
-                  </div>
+                <div class="strip-head">
+                  <span>{{ stripCounts }}</span>
+                  <span class="strip-duration" :class="{ 'is-warn': totalSeconds > 180 }">{{ stripDuration }}</span>
+                </div>
+                <div class="stage-box">
+                  
                 </div>
 
                 <div class="strip-block">
-                  <div class="strip-head">
-                    <span>{{ stripCounts }}</span>
-                    <span class="strip-duration" :class="{ 'is-warn': totalSeconds > 180 }">{{ stripDuration }}</span>
-                  </div>
                   <div class="strip" aria-label="已添加素材">
                     <div v-for="material in materials" :key="material.id" class="mat">
                       <div class="mat-thumb" :class="material.type">
@@ -397,16 +349,10 @@
 
 <script>
 import { computed, ref, reactive, watch, nextTick, onMounted, onUnmounted } from 'vue';
-import { useStore } from 'vuex';
-// 网络请求工具引用
-import axios from "axios";
-import * as TOOL from '@/assets/JS_Model/tool';
-import * as utils from '@/assets/JS_Model/public_model';
 
 // 组件引用=====开始
 import menu_left from '@/components/layout/menu_left.vue'
 import menu_head from "@/components/layout/menu_head.vue";
-import nav_pagination from "@/components/nav_pagination.vue";
 
 const PARAM_KEY = 'jl_video_params_v1';
 const RECORD_KEY = 'jl_video_records_v1';
@@ -495,15 +441,12 @@ export default {
   name: 'Size_optimization',
   components: {
     menu_left,
-    menu_head,
-    nav_pagination
+    menu_head
   },
   props: {
     data: { type: Object },
   },
   setup() {
-    const store = useStore();// 共享数据
-
     const PAGEDATA = reactive({
       title: '主图视频',
       menudata: {
@@ -550,7 +493,6 @@ export default {
       label: value === '' ? '随机（跟随节奏）' : TRANSITION_LABEL[value]
     }));
 
-    let generateTimer = null;
     let toastTimer = null;
     let toastHideTimer = null;
     let sequence = 0;
@@ -564,8 +506,6 @@ export default {
     const stripCounts = computed(() => `视频 ${countType('video')}/5 · 图片 ${countType('image')}/40 · 音频 ${usedCount('audio')}/1`);
     const stripDuration = computed(() => `总时长 ${formatClock(totalSeconds.value)} / 3:00`);
     const stageSub = computed(() => `${settings.width} × ${settings.height} · ${settings.duration} 秒`);
-    const footSummary = computed(() => `${materials.value.length} 段素材 · ${settings.width} × ${settings.height} · ${settings.duration} 秒`);
-    const generateLabel = computed(() => phase.value === 'done' ? '重新生成' : '生成视频');
     const progressLabel = computed(() => {
       let label = STEPS[0][1];
       STEPS.forEach((step) => {
@@ -605,14 +545,6 @@ export default {
           smart: settings.smart,
           puzzle: settings.puzzle
         }));
-      } catch (error) {
-        // 浏览器存储不可用时忽略
-      }
-    }
-
-    function saveRecords() {
-      try {
-        localStorage.setItem(RECORD_KEY, JSON.stringify(records.value.slice(0, 30)));
       } catch (error) {
         // 浏览器存储不可用时忽略
       }
@@ -922,71 +854,6 @@ export default {
       }
     }
 
-    function startGenerate() {
-      if (phase.value === 'rendering') return;
-      if (!materials.value.length) {
-        showToast(bgm.value ? '已设置背景音乐，还需添加视频或图片素材' : '请先添加至少 1 个素材');
-        return;
-      }
-      closeUrlPopover();
-      if (bgmAudio.value && !bgmAudio.value.paused) bgmAudio.value.pause();
-      phase.value = 'rendering';
-      progress.value = 0;
-      const startedAt = performance.now();
-      const total = 4600;
-      generateTimer = window.setInterval(() => {
-        progress.value = Math.min(100, ((performance.now() - startedAt) / total) * 100);
-        if (progress.value >= 100) finishGenerate();
-      }, 70);
-    }
-
-    function finishGenerate() {
-      window.clearInterval(generateTimer);
-      generateTimer = null;
-      phase.value = 'done';
-      progress.value = 100;
-      addRecord();
-      showToast('预览渲染完成，可在「请求参数」查看调用参数');
-    }
-
-    function cancelGenerate() {
-      window.clearInterval(generateTimer);
-      generateTimer = null;
-      phase.value = 'idle';
-      progress.value = 0;
-      showToast('已取消本次生成');
-    }
-
-    function buildPayload() {
-      const payload = {
-        Action: 'GenerateVideo',
-        Scene: settings.scene,
-        Width: settings.width,
-        Height: settings.height,
-        Style: settings.style,
-        Duration: settings.duration
-      };
-      if (settings.transition) payload.TransitionStyle = settings.transition;
-      payload.SmartEffect = settings.smart;
-      payload.PuzzleEffect = settings.puzzle;
-      const files = materials.value.slice();
-      if (bgm.value) {
-        files.push({ type: 'audio', name: bgm.value.name, local: true, url: bgm.value.url });
-      }
-      files.forEach((material, index) => {
-        const key = `FileList.${index + 1}`;
-        payload[`${key}.Type`] = material.type;
-        payload[`${key}.FileUrl`] = material.local ? '<需上传至 OSS>' : material.url;
-        payload[`${key}.FileName`] = material.name;
-      });
-      return JSON.stringify(payload, null, 2);
-    }
-
-    function openPayload() {
-      payloadText.value = buildPayload();
-      payloadOpen.value = true;
-    }
-
     async function copyPayload() {
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -1005,20 +872,6 @@ export default {
       } catch (error) {
         showToast('复制失败，请手动选择文本复制');
       }
-    }
-
-    function addRecord() {
-      records.value.unshift({
-        ts: Date.now(),
-        scene: SCENE_LABEL[settings.scene],
-        size: `${settings.width}×${settings.height}`,
-        duration: `${settings.duration} 秒`,
-        count: materials.value.length,
-        transition: TRANSITION_LABEL[settings.transition] || '随机转场',
-        bgm: bgm.value ? bgm.value.name : ''
-      });
-      records.value = records.value.slice(0, 30);
-      saveRecords();
     }
 
     function clearRecords() {
@@ -1076,7 +929,6 @@ export default {
       document.removeEventListener('click', handleDocumentClick);
       document.removeEventListener('dragover', preventDocumentDrop);
       document.removeEventListener('drop', preventDocumentDrop);
-      window.clearInterval(generateTimer);
       window.clearTimeout(toastTimer);
       window.clearTimeout(toastHideTimer);
       materials.value.forEach((material) => {
@@ -1087,7 +939,6 @@ export default {
 
     return {
       PAGEDATA,
-      store,
       settings,
       materials,
       bgm,
@@ -1122,18 +973,14 @@ export default {
       stripCounts,
       stripDuration,
       stageSub,
-      footSummary,
-      generateLabel,
       progressLabel,
       bgmMeta,
-      countType,
       setPreset,
       resetParams,
       formatClock,
       formatSize,
       formatDate,
       materialMeta,
-      addFiles,
       pickFiles,
       handleFileInput,
       removeMaterial,
@@ -1151,9 +998,6 @@ export default {
       handleStageClick,
       togglePreview,
       onPreviewMetadata,
-      startGenerate,
-      cancelGenerate,
-      openPayload,
       copyPayload,
       clearRecords
     };
@@ -1259,7 +1103,7 @@ export default {
 
 .workspace {
   display: grid;
-  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-columns: 340px minmax(0, 1fr);
   gap: 0;
   width: 100%;
   height: 100%;
@@ -1324,20 +1168,16 @@ export default {
 
 .params-form {
   width: 100%;
-  max-width: 380px;
+  max-width: 340px;
   box-sizing: border-box;
   padding: 16px 20px;
 }
 
-.params-form .form-section-title {
+.params-form .form-section-spacer {
   margin: 16px 0 16px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--fg-2);
 }
 
-.params-form .form-section-title:first-child {
+.params-form .form-section-spacer:first-child {
   margin-top: 0;
 }
 
@@ -1627,24 +1467,6 @@ export default {
   background: color-mix(in oklab, var(--bg), var(--fg) 4%);
 }
 
-.btn-on-dark {
-  background: var(--accent-on);
-  color: var(--fg);
-}
-
-.btn-on-dark:hover {
-  background: color-mix(in oklab, var(--accent-on), var(--fg) 8%);
-}
-
-.btn-on-dark-ghost {
-  border: 1px solid color-mix(in oklab, var(--accent-on), transparent 72%);
-  color: var(--accent-on);
-}
-
-.btn-on-dark-ghost:hover {
-  background: color-mix(in oklab, var(--accent-on), transparent 90%);
-}
-
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -1669,19 +1491,6 @@ export default {
 .icon-btn-sm {
   width: 22px;
   height: 22px;
-}
-
-.count-badge {
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--fg);
-  color: var(--accent-on);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  line-height: 16px;
-  text-align: center;
 }
 
 .stage-panel {
@@ -1747,6 +1556,7 @@ export default {
 
 .stage-box {
   display: grid;
+  order: 1;
   flex: 1;
   place-items: center;
   min-height: 0;
@@ -1755,8 +1565,8 @@ export default {
 
 .stage-frame {
   position: relative;
-  width: min(640px, 100%, 100cqh);
-  max-height: 640px;
+  width: 320px;
+  height: 320px;
   overflow: hidden;
   border-radius: 10px;
   background: var(--fg);
@@ -1776,55 +1586,6 @@ export default {
   border: 1px dashed color-mix(in oklab, var(--accent-on), transparent 82%);
   border-radius: 6px;
   pointer-events: none;
-}
-
-.stage-empty {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  color: var(--accent-on);
-  text-align: center;
-}
-
-.empty-icon {
-  margin-bottom: 12px;
-  color: color-mix(in oklab, var(--accent-on), transparent 32%);
-}
-
-.empty-title {
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-.empty-sub {
-  margin-top: 5px;
-  color: color-mix(in oklab, var(--accent-on), transparent 42%);
-  font-size: 11.5px;
-}
-
-.empty-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.empty-actions .btn {
-  height: 32px;
-  font-size: 12px;
-}
-
-.empty-meta {
-  margin-top: 14px;
-  color: color-mix(in oklab, var(--accent-on), transparent 58%);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
 }
 
 .stage-media {
@@ -1958,7 +1719,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 7px;
+  flex: 0 0 auto;
   color: var(--muted);
   font-size: 11px;
 }
@@ -2131,23 +1892,6 @@ export default {
 
 
 
-.foot-summary {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.foot-actions {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-}
-
 .popover {
   position: absolute;
   top: 66px;
@@ -2216,7 +1960,7 @@ export default {
   z-index: 60;
   display: flex;
   flex-direction: column;
-  width: min(380px, 94vw);
+  width: min(340px, 94vw);
   border-left: 1px solid var(--border);
   background: var(--surface);
   box-shadow: -8px 0 24px color-mix(in oklab, var(--fg), transparent 92%);
@@ -2393,7 +2137,7 @@ export default {
 
 @media (max-width: 1180px) {
   .workspace {
-    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
   }
 
   .panel-head {
@@ -2445,11 +2189,7 @@ export default {
   }
 
   .stage-box {
-    min-height: min(46vh, 380px);
-  }
-
-  .stage-frame {
-    width: min(100%, 440px);
+    min-height: min(46vh, 340px);
   }
 
   .popover {
@@ -2489,39 +2229,12 @@ export default {
     padding: 12px 12px 0;
   }
 
-  .stage-empty {
-    padding: 18px;
-  }
-
-  .empty-sub {
-    max-width: 240px;
-  }
-
-  .empty-meta {
-    display: none;
-  }
-
   .strip-head {
     font-size: 10.5px;
   }
 
   .mat {
     flex-basis: 186px;
-  }
-
-  .foot-summary {
-    max-width: 40%;
-    font-size: 10.5px;
-  }
-
-  .foot-actions {
-    gap: 6px;
-  }
-
-  .foot-actions .btn {
-    height: 32px;
-    padding: 0 11px;
-    font-size: 12px;
   }
 
   .panel-head {
@@ -2536,10 +2249,6 @@ export default {
 
 @media (max-width: 400px) {
   .stage-title-row .chip {
-    display: none;
-  }
-
-  .foot-summary {
     display: none;
   }
 

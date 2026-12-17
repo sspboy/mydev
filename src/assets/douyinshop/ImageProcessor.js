@@ -7,6 +7,56 @@ import Cropper from 'cropperjs';
 
 class ImageProcessor {
 
+    // 按目标尺寸输出图片，并保留画布用于生成缩略图。
+    static async resize(src, { width, height, fit, background, type }) {
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.src = src;
+        await image.decode();
+        const needWhite = background === 'white' || type === 'image/jpeg';
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        if (needWhite) {
+          ctx.fillStyle = 'rgb(255,255,255)';
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        const imageWidth = image.naturalWidth || image.width;
+        const imageHeight = image.naturalHeight || image.height;
+        let drawWidth;
+        let drawHeight;
+        let drawX = 0;
+        let drawY = 0;
+
+        if (fit === 'contain') {
+          const scale = Math.min(width / imageWidth, height / imageHeight);
+          drawWidth = imageWidth * scale;
+          drawHeight = imageHeight * scale;
+          drawX = (width - drawWidth) / 2;
+          drawY = (height - drawHeight) / 2;
+        } else if (fit === 'cover') {
+          const scale = Math.max(width / imageWidth, height / imageHeight);
+          drawWidth = imageWidth * scale;
+          drawHeight = imageHeight * scale;
+          drawX = (width - drawWidth) / 2;
+          drawY = (height - drawHeight) / 2;
+        } else {
+          drawWidth = width;
+          drawHeight = height;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.92));
+        if (!blob) throw new Error('图片编码失败');
+        return { canvas, blob };
+    }
+
     constructor() {
         this.cropper = null;
         this.outputOptions = {};

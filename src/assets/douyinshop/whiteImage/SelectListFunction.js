@@ -165,9 +165,15 @@ export class WHITELIST {
 
         // 加载到页面
         var data_list = res.data.data;
-        data_list.forEach(element=>{
-            WHITEDATA.list.unshift(element)
-        })
+        console.log(data_list)
+        if(data_list !== 'None'){
+            data_list.forEach(element=>{
+                WHITEDATA.list.unshift(element)
+            })
+        }else{
+            tool.Fun_.message('info','没有可以加载的数据了！')
+        }
+        
 
     }
 

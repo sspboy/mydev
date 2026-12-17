@@ -21,7 +21,7 @@
             <main class="workspace">
               <aside class="control-panel" aria-label="去水印操作区">
                 <div class="panel-scroll">
-                  <a-form layout="vertical">
+                  <a-form layout="vertical" class="font_size_12">
                   <section class="control-section">
                     <div class="section-heading">
                       <span class="step-index">01</span>
@@ -36,40 +36,9 @@
                     </a-form-item>
                   </section>
 
-                  <section class="control-section">
-                    <div class="section-heading">
-                      <span class="step-index">02</span>
-                      <h2>图片输入</h2>
-                      <span class="section-note">{{ inputModeNote }}</span>
-                    </div>
-                    <a-upload-dragger
-                      :multiple="mode === 'batch'"
-                      :show-upload-list="false"
-                      :before-upload="beforeUpload"
-                      :disabled="processing"
-                      accept="image/jpeg,image/png,image/webp"
-                    >
-                      <p class="ant-upload-drag-icon"><InboxOutlined /></p>
-                      <p class="ant-upload-text">{{ dropzoneTitle }}</p>
-                      <p class="ant-upload-hint">{{ dropzoneHelp }} JPG · PNG · WEBP · {{ mode === 'batch' ? '批量 ≤ 20 张' : '单张 ≤ 20 MB' }}</p>
-                      <a-button type="link" size="small" @click.stop="useSample">试用示例图</a-button>
-                    </a-upload-dragger>
-                    <div v-if="image && mode !== 'batch'" class="file-card">
-                      <img class="file-thumb" :src="objectUrl" alt="当前图片缩略图" />
-                      <div class="file-info">
-                        <strong class="file-name">{{ fileName }}</strong>
-                        <div class="file-meta">
-                          <span>{{ fileDimensions }}</span>
-                          <span class="meta-separator"></span>
-                          <span>{{ fileSizeText }}</span>
-                        </div>
-                      </div>
-                      <a-button type="text" danger size="small" @click.stop="resetCurrentImage()">重置</a-button>
-                    </div>
-                  </section>
                   <section v-show="mode === 'manual'" class="control-section">
                     <div class="section-heading">
-                      <span class="step-index">03</span>
+                      <span class="step-index">02</span>
                       <h2>涂抹蒙版</h2>
                       <span class="section-note">画笔</span>
                     </div>
@@ -81,16 +50,16 @@
                     </a-form-item>
                     <a-form-item extra="在右侧图片上涂抹水印。商品主体边缘建议保留少量余量。">
                       <a-space wrap>
-                        <a-button size="small" :disabled="undoMaskDisabled" @click="undoMask">撤销</a-button>
-                        <a-button size="small" :disabled="redoMaskDisabled" @click="redoMask">重做</a-button>
-                        <a-button size="small" danger :disabled="clearMaskDisabled" @click="clearMask">清除</a-button>
+                        <a-button :disabled="undoMaskDisabled" @click="undoMask">撤销</a-button>
+                        <a-button :disabled="redoMaskDisabled" @click="redoMask">重做</a-button>
+                        <a-button danger :disabled="clearMaskDisabled" @click="clearMask">清除</a-button>
                       </a-space>
                     </a-form-item>
                   </section>
 
                   <section v-show="mode === 'auto'" class="control-section">
                     <div class="section-heading">
-                      <span class="step-index">03</span>
+                      <span class="step-index">02</span>
                       <h2>检测区域</h2>
                       <span class="section-note">可编辑</span>
                     </div>
@@ -136,15 +105,15 @@
                           <strong>{{ region.label }}</strong>
                           <span>{{ regionMeta(region) }}</span>
                         </span>
-                        <a-switch v-model:checked="region.enabled" size="small" :aria-label="`启用或停用${region.label}`" @click.stop @change="onRegionToggle" />
-                        <a-button type="text" danger size="small" :aria-label="`删除${region.label}`" @click.stop="removeRegion(region.id)">删除</a-button>
+                        <a-switch v-model:checked="region.enabled" :aria-label="`启用或停用${region.label}`" @click.stop @change="onRegionToggle" />
+                        <a-button type="text" danger :aria-label="`删除${region.label}`" @click.stop="removeRegion(region.id)">删除</a-button>
                       </div>
                     </div>
                   </section>
 
                   <section v-show="mode === 'batch'" class="control-section">
                     <div class="section-heading">
-                      <span class="step-index">03</span>
+                      <span class="step-index">02</span>
                       <h2>批量队列</h2>
                       <span class="section-note">{{ batch.length }} / 20</span>
                     </div>
@@ -186,7 +155,7 @@
 
                   <section class="control-section param-section">
                     <div class="section-heading">
-                      <span class="step-index">04</span>
+                      <span class="step-index">03</span>
                       <h2>修复参数</h2>
                     </div>
                     <a-form-item :label="`修复强度：${repairStrength}%`">
@@ -341,7 +310,6 @@ import { useStore } from 'vuex';
 import axios from "axios";
 import * as TOOL from '@/assets/JS_Model/tool';
 import * as utils from '@/assets/JS_Model/public_model';
-import { InboxOutlined } from '@ant-design/icons-vue';
 
 // 组件引用=====开始
 import menu_left from '@/components/layout/menu_left.vue'
@@ -387,12 +355,6 @@ const DETECT_TYPES = [
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 const formatSeconds = (seconds) => `${Math.max(0, seconds).toFixed(1)}s`;
-
-function formatBytes(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '—';
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function baseName(name) {
   return (name || 'image').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-');
@@ -516,8 +478,7 @@ export default {
   components: {
     menu_left,
     menu_head,
-    nav_pagination,
-    InboxOutlined
+    nav_pagination
   },
   props: {
     data: { type: Object },
@@ -593,11 +554,6 @@ export default {
 
     const hasResult = computed(() => Boolean(resultCanvas.value));
     const zoomPercent = computed(() => `${Math.round(zoom.value * 100)}%`);
-    const inputModeNote = computed(() => mode.value === 'batch' ? '批量 · 最多 20 张' : '单张');
-    const dropzoneTitle = computed(() => mode.value === 'batch' ? '拖拽多张图片到这里' : '拖拽图片到这里');
-    const dropzoneHelp = computed(() => mode.value === 'batch' ? '或点击添加 · 按队列顺序处理' : '或点击上传 · 支持 Ctrl / ⌘ + V 粘贴');
-    const fileDimensions = computed(() => image.value ? `${imageWidth.value} × ${imageHeight.value}` : '—');
-    const fileSizeText = computed(() => formatBytes(currentFile.value?.size || 0));
     const previewFrameStyle = computed(() => ({ width: `${frameWidth.value}px`, height: `${frameHeight.value}px` }));
     const previewFrameClass = computed(() => {
       if (!image.value) return {};
@@ -718,16 +674,6 @@ export default {
       return false;
     }
 
-    async function useSample() {
-      if (processing.value) return;
-      try {
-        const file = await createSampleFile();
-        handleFiles([file]);
-      } catch (error) {
-        showToast(error.message || '示例图生成失败');
-      }
-    }
-
     function handleFiles(files) {
       if (!files.length || processing.value) return;
       const valid = files.filter(isAcceptedFile);
@@ -803,118 +749,6 @@ export default {
       zoom.value = 1;
       split.value = 50;
       if (modelReady.value) setStatus('ready', '本地引擎就绪');
-    }
-
-    async function createSampleFile() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 1200;
-      const ctx = canvas.getContext('2d');
-      const background = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      background.addColorStop(0, THEME.surface);
-      background.addColorStop(1, THEME.bg);
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = colorWithAlpha(THEME.fg, 0.035);
-      ctx.lineWidth = 1;
-      for (let x = 80; x < canvas.width; x += 80) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-      }
-      for (let y = 80; y < canvas.height; y += 80) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
-
-      ctx.save();
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.08);
-      ctx.beginPath();
-      ctx.ellipse(600, 980, 230, 42, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      const roundRect = (x, y, w, h, r) => {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-      };
-
-      ctx.fillStyle = THEME.surface;
-      ctx.strokeStyle = colorWithAlpha(THEME.fg, 0.16);
-      ctx.lineWidth = 2;
-      roundRect(420, 280, 360, 650, 78);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.92);
-      roundRect(505, 206, 190, 104, 34);
-      ctx.fill();
-
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.08);
-      roundRect(466, 486, 268, 310, 26);
-      ctx.fill();
-
-      ctx.fillStyle = THEME.accent;
-      ctx.textAlign = 'center';
-      ctx.font = '600 28px Inter, sans-serif';
-      ctx.fillText('CLEAN LAB', 600, 552);
-      ctx.fillStyle = THEME.fg;
-      ctx.font = '600 42px Inter, sans-serif';
-      ctx.fillText('Daily Serum', 600, 608);
-      ctx.fillStyle = THEME.muted;
-      ctx.font = '400 19px Inter, sans-serif';
-      ctx.fillText('30 ml  /  1.0 fl.oz', 600, 648);
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.12);
-      ctx.fillRect(515, 690, 170, 1);
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.7);
-      ctx.font = '500 16px Inter, sans-serif';
-      ctx.fillText('FRAGRANCE FREE', 600, 733);
-
-      ctx.save();
-      ctx.translate(915, 215);
-      ctx.rotate(-0.12);
-      ctx.fillStyle = colorWithAlpha(THEME.surface, 0.62);
-      roundRect(-130, -44, 260, 88, 14);
-      ctx.fill();
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.58);
-      ctx.font = '700 38px Inter, sans-serif';
-      ctx.fillText('VIP SHOP', 0, 13);
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(235, 952);
-      ctx.rotate(0.1);
-      ctx.fillStyle = colorWithAlpha(THEME.surface, 0.64);
-      roundRect(-120, -42, 240, 84, 12);
-      ctx.fill();
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.5);
-      ctx.font = '600 31px Inter, sans-serif';
-      ctx.fillText('SALE 50%', 0, 11);
-      ctx.restore();
-
-      ctx.fillStyle = colorWithAlpha(THEME.surface, 0.7);
-      ctx.beginPath();
-      ctx.arc(1030, 925, 58, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = colorWithAlpha(THEME.border, 0.8);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = colorWithAlpha(THEME.fg, 0.46);
-      ctx.font = '600 18px Inter, sans-serif';
-      ctx.fillText('NEW', 1030, 932);
-
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('示例图生成失败');
-      return new File([blob], '示例商品图.png', { type: 'image/png' });
     }
 
     function colorWithAlpha(color, alpha) {
@@ -2106,8 +1940,6 @@ export default {
       image,
       objectUrl,
       fileName,
-      fileDimensions,
-      fileSizeText,
       view,
       zoom,
       zoomPercent,
@@ -2135,9 +1967,6 @@ export default {
       processingElapsed,
       viewOptions: VIEW_OPTIONS,
       hasResult,
-      inputModeNote,
-      dropzoneTitle,
-      dropzoneHelp,
       previewFrameStyle,
       previewFrameClass,
       canvasHintVisible,
@@ -2156,7 +1985,6 @@ export default {
       clearMaskDisabled,
       setMode,
       beforeUpload,
-      useSample,
       resetCurrentImage,
       undoMask,
       redoMask,
@@ -2357,58 +2185,6 @@ export default {
   color: var(--muted);
   font-size: 10.5px;
   white-space: nowrap;
-}
-
-.file-card {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.file-thumb {
-  width: 46px;
-  height: 46px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  object-fit: cover;
-  background: color-mix(in oklab, var(--fg) 4%, var(--surface));
-}
-
-.file-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.file-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11.5px;
-  font-weight: 550;
-}
-
-.file-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-}
-
-.meta-separator {
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--muted);
 }
 
 .icon-button {
