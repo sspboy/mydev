@@ -44,8 +44,8 @@
                   <div class="form-section-spacer" aria-hidden="true"></div>
 
                   <a-form-item>
-                    <div>场景类型</div>
-                    <a-radio-group style="width:100%;" v-model:value="settings.scene">
+                    <div class="mb-2">场景类型</div>
+                    <a-radio-group class="custom-radio-group" v-model:value="settings.scene">
                       <a-radio-button v-for="item in sceneOptions" :key="item.value" :value="item.value">
                         {{ item.label }}
                       </a-radio-button>
@@ -53,9 +53,8 @@
                   </a-form-item>
 
                   <a-form-item>
-                    <div>输出尺寸</div>
-
-                    <a-radio-group :value="settings.preset" @update:value="setPreset">
+                    <div class="mb-2">输出尺寸</div>
+                    <a-radio-group class="custom-radio-group" :value="settings.preset" @update:value="setPreset">
                       <a-radio-button v-for="preset in presets" :key="preset.value" :value="preset.value">
                         {{ preset.label }}
                       </a-radio-button>
@@ -65,7 +64,7 @@
                   <div class="form-section-spacer" aria-hidden="true"></div>
 
                   <a-form-item>
-                    <div>输出节奏</div>
+                    <div class="mb-2">输出节奏</div>
                     <a-radio-group v-model:value="settings.style">
                       <a-radio-button v-for="item in styleOptions" :key="item.value" :value="item.value">
                         {{ item.label }}
@@ -74,7 +73,7 @@
                   </a-form-item>
 
                   <a-form-item>
-                    <div>视频时长</div>
+                    <div class="mb-2">视频时长</div>
                     <a-radio-group v-model:value="settings.duration">
                       <a-radio-button v-for="second in durationOptions" :key="second" :value="second">
                         {{ second }}秒
@@ -85,13 +84,14 @@
                   <div class="form-section-spacer" aria-hidden="true"></div>
 
                   <a-form-item >
-                    <div>转场风格</div>
+                    <div class="mb-2">转场风格</div>
                     <a-select v-model:value="settings.transition" placeholder="随机（跟随节奏）">
                       <a-select-option v-for="item in transitions" :key="item.value || 'random'" :value="item.value">
                         {{ item.label }}
                       </a-select-option>
                     </a-select>
-                    <p>共 15 种风格，留空时按输出节奏随机匹配。</p>
+                    <p class="pt-2 font_size_12">共 15 种风格，留空时按输出节奏随机匹配。</p>
+
                   </a-form-item>
 
                   <a-row :gutter="12">
@@ -110,7 +110,7 @@
                   <div class="form-section-spacer" aria-hidden="true"></div>
 
                   <a-form-item >
-                    <div>背景音乐</div>
+                    <div class="mb-2">背景音乐</div>
                     <div
                       class="bgm"
                       :class="{ 'is-filled': bgm, 'is-dragover': bgmDragOver }"
@@ -155,7 +155,7 @@
                       </div>
                     </div>
                   </a-form-item>
-                  <p>最多 1 首，作为音频轨参与合成。</p>
+                  <p class="font_size_12">最多 1 首，作为音频轨参与合成。</p>
                 </a-form>
               </div>
             </aside>
@@ -2261,5 +2261,16 @@ export default {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
   }
+}
+/* 1. 让 radio-group 占满 100% 宽度，并设置为 flex 布局 */
+.custom-radio-group {
+  width: 100% !important;
+  display: flex !important;
+}
+
+/* 2. 让内部的每个 radio-button 平分宽度 */
+.custom-radio-group :deep(.ant-radio-button-wrapper) {
+  flex: 1;
+  text-align: center; /* 文字居中 */
 }
 </style>

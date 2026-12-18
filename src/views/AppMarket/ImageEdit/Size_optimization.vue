@@ -27,9 +27,7 @@
             <div class="panel-head">
               <div>
                 <h2>处理设置</h2>
-                <p>设置输出尺寸、缩放方式与格式</p>
               </div>
-              <a-tag color="blue">{{ outW }} × {{ outH }}</a-tag>
             </div>
 
             <div class="panel-body settings-body">
@@ -223,33 +221,48 @@
           </section>
 
           <section class="queue-card">
-            <div class="panel-head">
+            
+            <div class="panel-head" style="height: 49px;">
               <div>
                 <h2>图片队列</h2>
-                <p>支持 JPG / PNG / WebP，最多 20 张</p>
               </div>
-              <div class="queue-head-actions">
-                <span class="meta">{{ queue.length }} 张</span>
-                <a-button type="text" size="small" @click="openSaveFolder">
-                  <FolderOpenOutlined />
-                  <span>打开保存文件夹</span>
-                </a-button>
-                <a-button type="text" size="small" :disabled="processing || counts.processing > 0" @click="clearQueue">清空</a-button>
-              </div>
-            </div>
 
-            <div class="panel-body queue-body">
               <a-radio-group
                 v-model:value="sourceMode"
                 button-style="solid"
                 size="small"
-                class="full-segment source-segment"
                 @change="handleSourceChange"
               >
-                <a-radio-button value="local" @click="pickLocalFiles">本地图片</a-radio-button>
-                <a-radio-button value="asset" @click="openAssetSelector">素材中心</a-radio-button>
+              
+                <a-radio-button 
+                  class="font_size_12" 
+                  value="local" 
+                  @click="pickLocalFiles">添加本地图片</a-radio-button>
+
+                <a-radio-button 
+                  class="font_size_12" 
+                  value="asset" 
+                  @click="openAssetSelector">添加素材中心</a-radio-button>
               </a-radio-group>
 
+              <div class="queue-head-actions">
+
+                <span class="meta">{{ queue.length }} 张</span>
+
+                <a-button type="text" size="small" @click="openSaveFolder">
+                  <FolderOpenOutlined />
+                  <span>打开保存文件夹</span>
+                </a-button>
+
+                <a-button 
+                  type="dashed" 
+                  size="small" 
+                  :disabled="processing || counts.processing > 0" @click="clearQueue">清空队列</a-button>
+              </div>
+              
+            </div>
+
+            <div class="panel-body queue-body">
               <input
                 ref="localFileInput"
                 class="local-file-input"
@@ -260,6 +273,8 @@
               />
 
               <div class="queue-list">
+
+
                 <a-empty
                   v-if="!queue.length"
                   :description="sourceMode === 'asset'
@@ -269,21 +284,21 @@
 
                 <div v-for="item in queue" :key="item.id" class="q-item" :class="'is-' + item.status">
                   <div class="q-thumbs">
-                    <a-image
-                      v-if="item.url"
-                      class="q-thumb"
-                      :src="item.url"
-                      :alt="item.name"
-                      :preview="{ title: '原图' }"
-                    />
+                    <div v-if="item.url" class="q-thumb">
+                      <a-image
+                        :src="item.url"
+                        :alt="item.name"
+                        :preview="{ title: '原图' }"
+                      />
+                    </div>
                     <div v-else class="q-thumb q-thumb-empty"><PictureOutlined /></div>
-                    <a-image
-                      v-if="item.resultUrl"
-                      class="q-thumb"
-                      :src="item.resultUrl"
-                      :alt="'处理后 ' + item.name"
-                      :preview="{ title: '处理后' }"
-                    />
+                    <div v-if="item.resultUrl" class="q-thumb">
+                      <a-image
+                        :src="item.resultUrl"
+                        :alt="'处理后 ' + item.name"
+                        :preview="{ title: '处理后' }"
+                      />
+                    </div>
                   </div>
                   <div class="q-info">
                     <div class="q-name" :title="item.name">
@@ -352,47 +367,54 @@
   <a-drawer v-model:open="folderFilesOpen" placement="right" :width="460" @close="closeFolderFiles">
     <template #title>
       <div class="drawer-title">
-        <span class="drawer-eyebrow">????</span>
-        <span class="drawer-title-text">{{ folderName || '????????' }}</span>
+        <span class="drawer-eyebrow">保存目录</span>
+        <span class="drawer-title-text">{{ folderName || '本地文件夹' }}</span>
       </div>
     </template>
 
     <div class="history-toolbar">
-      <span class="meta">? <b>{{ folderFiles.length }}</b> ?????</span>
-      <a-button size="small" :loading="folderFilesLoading" @click="loadFolderFiles">??</a-button>
+      <span class="meta">共 <b>{{ folderFiles.length }}</b> 个文件</span>
+      <a-button size="small" :loading="folderFilesLoading" @click="loadFolderFiles">刷新</a-button>
     </div>
 
     <div v-if="!folderSet" class="history-empty">
-      ???????????????????????????
+      请先选择一个本地文件夹
     </div>
     <div v-else-if="folderFilesLoading" class="history-empty">
-      ?????????...
+      正在读取文件...
     </div>
     <div v-else-if="!folderFiles.length" class="history-empty">
-      ??????????????
+      文件夹中暂无文件
     </div>
     <div v-else class="history-list">
       <div v-for="file in folderFiles" :key="file.name + '-' + file.lastModified" class="history-item">
         <div class="history-thumb">
-          <img v-if="file.thumb" :src="file.thumb" :alt="file.name" loading="lazy" />
+          <a-image
+            v-if="file.thumb"
+            :src="file.thumb"
+            :alt="file.name"
+            :preview="{ title: file.name }"
+            class="folder-file-preview"
+          />
         </div>
         <div class="history-info">
           <div class="history-name" :title="file.name">{{ file.name }}</div>
           <div class="history-meta">
             <span>{{ fmtSize(file.size) }}</span>
-            <span v-if="file.lastModified"> ? {{ fmtTime(file.lastModified) }}</span>
+            <span v-if="file.lastModified"> · {{ fmtTime(file.lastModified) }}</span>
           </div>
         </div>
         <div class="history-act">
-          <a-button size="small" @click="saveFolderFileAs(file)">??</a-button>
+          <a-button size="small" @click="saveFolderFileAs(file)">下载</a-button>
+          <a-button size="small" danger @click="deleteFolderFile(file)">删除</a-button>
         </div>
       </div>
     </div>
 
     <template #footer>
       <div class="drawer-footer">
-        <span class="drawer-note">???????????????</span>
-        <a-button @click="closeFolderFiles">??</a-button>
+        <span class="drawer-note">仅显示当前文件夹下的文件</span>
+        <a-button @click="closeFolderFiles">关闭</a-button>
       </div>
     </template>
   </a-drawer>
@@ -461,7 +483,7 @@
 <script>
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { useStore } from 'vuex';
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 import {
   CloseOutlined,
   DownloadOutlined,
@@ -824,20 +846,22 @@ export default {
         }
         const list = [];
         for await (const entry of dirHandle.value.values()) {
-          if (!entry || entry.kind !== 'file' || !isImageFileName(entry.name)) continue;
+          // 展示当前文件夹下的所有文件；子文件夹不递归展开
+          if (!entry || entry.kind !== 'file') continue;
           const file = await entry.getFile();
           list.push({
             name: entry.name,
             size: file.size,
             lastModified: file.lastModified,
             thumb: '',
+            isImage: isImageFileName(entry.name),
             _file: file
           });
         }
         list.sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
         folderFiles.value = list.slice(0, 200);
 
-        const previewItems = folderFiles.value.slice(0, 40);
+        const previewItems = folderFiles.value.filter((item) => item.isImage).slice(0, 40);
         for (const item of previewItems) {
           try {
             item.thumb = await readFileThumb(item._file);
@@ -872,6 +896,31 @@ export default {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+    }
+
+    function deleteFolderFile(item) {
+      if (!item || !dirHandle.value) return;
+      Modal.confirm({
+        title: '确认删除文件？',
+        content: '删除后无法从当前文件夹恢复：“' + item.name + '”',
+        okText: '删除',
+        cancelText: '取消',
+        okType: 'danger',
+        async onOk() {
+          const granted = await ensureFolder();
+          if (!granted) {
+            message.warning('文件夹未授权写入，无法删除文件');
+            return;
+          }
+          try {
+            await dirHandle.value.removeEntry(item.name);
+            message.success('已删除“' + item.name + '”');
+            await loadFolderFiles();
+          } catch (error) {
+            message.error('删除失败：' + ((error && error.message) || '未知错误'));
+          }
+        }
+      });
     }
 
     async function pickFolder() {
@@ -1422,6 +1471,7 @@ export default {
       closeFolderFiles,
       loadFolderFiles,
       saveFolderFileAs,
+      deleteFolderFile,
       applySquare,
       applyRatio34,
       toggleDouyin,
@@ -1507,12 +1557,6 @@ export default {
   line-height: 1.3;
 }
 
-.panel-head p {
-  margin: 4px 0 0;
-  color: #8c8c8c;
-  font-size: 11px;
-  line-height: 1.4;
-}
 
 .panel-body {
   padding: 16px 18px;
@@ -1960,6 +2004,12 @@ export default {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+:global(.q-thumb .ant-image) {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .q-thumb-empty {

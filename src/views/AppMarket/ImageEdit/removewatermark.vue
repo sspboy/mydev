@@ -2108,7 +2108,7 @@ export default {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(312px, 360px) minmax(0, 1fr);
+  grid-template-columns: 340px minmax(0, 1fr);
   gap: 0;
   padding: 0;
   background: var(--surface);
@@ -2128,11 +2128,13 @@ export default {
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--border);
+  background: #f7f8fa;
 }
 
 .panel-scroll {
   flex: 1;
   min-height: 0;
+  padding: 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -2150,12 +2152,15 @@ export default {
 }
 
 .control-section {
-  padding: 17px 18px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
 }
 
 .control-section:last-child {
-  border-bottom: 0;
+  margin-bottom: 0;
 }
 
 .section-heading {
